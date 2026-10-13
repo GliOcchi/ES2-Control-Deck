@@ -1,9 +1,26 @@
 # Native build — experimental
 
-The C++ source in native/ES2RewardsNative is a **fail-closed diagnostic**: no loot, XP, enemy color or level hooks are implemented.
+The C++ source in `native/ES2RewardsNative` is a **fail-closed diagnostic**: no loot, XP, enemy color or level hooks are implemented.
 
-The GitHub Actions workflow will pin RE-UE4SS to commit e3ba1016562d6c0868c410d0a71e88bfcdbf691b (matching the user's UE4SS beta).
+The GitHub Actions workflow pins RE-UE4SS to commit `e3ba1016562d6c0868c410d0a71e88bfcdbf691b` (matching the tested UE4SS beta).
 
-The upstream RE-UE4SS source includes a UEPseudo submodule. If Actions fails fetching it, access may require a GitHub token with read permission to that dependency. Store it only as a repository Actions secret named **UEPSEUDO_PAT**; never commit or paste tokens.
+## UEPseudo private dependency — required setup
 
-A passing build is **not proof of game compatibility**. Test the compiled DLL on a backed-up save and exact UE4SS runtime before enabling anything. Until further testing, the bridge always reports loot and XP features as unavailable.
+RE-UE4SS references `git@github.com:Re-UE4SS/UEPseudo.git` as a private submodule. An ordinary Actions `GITHUB_TOKEN` can read this Control Deck repository but **cannot automatically read a different private repository**.
+
+1. Connect your GitHub account to Epic Games using the official Epic account Connections/Apps page.
+2. Accept the GitHub organization invitation that follows; check https://github.com/settings/organizations and your GitHub notifications/email. The UE4SS upstream docs require this access.
+3. While signed in to the authorized GitHub account, open https://github.com/Re-UE4SS/UEPseudo . Confirm the source is visible. Do not continue if it says 404; an Actions token cannot fix missing repository permission.
+4. Create a GitHub personal access token with the narrowest possible read-only scope for `Re-UE4SS/UEPseudo` (fine-grained, **Contents: read**, if the organization permits it).
+5. On https://github.com/luccasfs/ES2-Control-Deck/settings/secrets/actions choose **New repository secret**, name `UEPSEUDO_PAT`, paste the token value **there only**, and save.
+6. Trigger a fresh workflow run by pushing a commit on `dev/native-bridge` (automatic); GitHub Actions manual dispatch may require the workflow also to be present on the default branch.
+
+Never paste a token in ChatGPT, an issue, a commit, a workflow file, or a log. The workflow uses ephemeral Git configuration environment variables so the token isn't written to persistent git config. GitHub masks registered Actions secrets in logs.
+
+## Troubleshooting
+
+- **Missing `UEPSEUDO_PAT`**: the workflow now stops immediately with a clear missing-authorization error.
+- **403 / 404 even with a token**: check that the GitHub account has actually accepted the Epic/organization invitation and that the token can read the `Re-UE4SS/UEPseudo` repository.
+- **Other compile errors after UEPseudo succeeds**: a separate C++/UE4SS compatibility investigation will be necessary. Do not conflate access errors with compiler errors.
+
+A passing build is **not proof of game compatibility**. Test any compiled DLL separately on an exact matching UE4SS runtime and backed-up save. Until further testing, the bridge always reports loot and XP features as unavailable.
