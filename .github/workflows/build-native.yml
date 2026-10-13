@@ -25,6 +25,8 @@ jobs:
     steps:
       - name: Checkout Control Deck
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false # Do not override UEPSEUDO_PAT for external private dependency
 
       - name: Verify installed compilers
         run: |
