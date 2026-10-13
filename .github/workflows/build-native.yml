@@ -32,22 +32,30 @@ jobs:
           rustc --version
           git --version
 
-      - name: Configure UE4SS submodule authentication
+      - name: Fetch UE4SS and authorized private dependency
         env:
           UEPSEUDO_PAT: ${{ secrets.UEPSEUDO_PAT }}
         run: |
-          if ($env:UEPSEUDO_PAT) {
-            git config --global "url.https://x-access-token:$($env:UEPSEUDO_PAT)@github.com/.insteadOf" "git@github.com:"
-          } else {
-            git config --global "url.https://github.com/.insteadOf" "git@github.com:"
-            Write-Host "UEPSEUDO_PAT not configured; private dependency checkout may fail."
+          if ([string]::IsNullOrWhiteSpace($env:UEPSEUDO_PAT)) {
+            throw "UEPseudo requires GitHub authorization. Link GitHub to Epic, accept the invitation, and set repository Actions secret UEPSEUDO_PAT (read access to Re-UE4SS/UEPseudo). See docs/NATIVE_BUILD.md."
           }
-
-      - name: Fetch exact matching UE4SS source
-        run: |
+          # Avoid writing tokens to disk or global git configuration.
+          $env:GIT_TERMINAL_PROMPT = "0"
+          $env:GIT_CONFIG_COUNT = "1"
+          $env:GIT_CONFIG_KEY_0 = "url.https://x-access-token:$($env:UEPSEUDO_PAT)@github.com/.insteadOf"
+          $env:GIT_CONFIG_VALUE_0 = "git@github.com:"
+          git ls-remote git@github.com:Re-UE4SS/UEPseudo.git HEAD | Out-Null
+          if ($LASTEXITCODE -ne 0) {
+            throw "UEPSEUDO_PAT cannot access Re-UE4SS/UEPseudo. Verify Epic invitation acceptance and token Contents: read permission."
+          }
           git clone https://github.com/UE4SS-RE/RE-UE4SS.git .ue4ss-src
+          if ($LASTEXITCODE -ne 0) { throw "Unable to clone RE-UE4SS" }
           git -C .ue4ss-src checkout e3ba1016562d6c0868c410d0a71e88bfcdbf691b
+          if ($LASTEXITCODE -ne 0) { throw "Unable to checkout pinned UE4SS commit" }
           git -C .ue4ss-src submodule update --init --recursive
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to initialize UE4SS submodules. Confirm private UEPseudo access."
+          }
 
       - name: Register experimental mod in UE4SS build
         run: |
