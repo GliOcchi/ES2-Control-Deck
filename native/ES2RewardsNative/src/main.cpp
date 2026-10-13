@@ -18,7 +18,7 @@ class ES2RewardsNative final : public RC::CppUserModBase {
 public:
     ES2RewardsNative() {
         ModName = STR("ES2RewardsNative");
-        ModVersion = STR("0.1.0-dev");
+        ModVersion = STR("0.2.0-dev");
         ModDescription = STR("Fail-closed Lua bridge; no gameplay patches");
         ModAuthors = STR("ES2 Control Deck contributors");
     }
@@ -31,13 +31,17 @@ public:
                       RC::LuaMadeSimple::Lua& async_lua,
                       RC::LuaMadeSimple::Lua* hook_lua) -> void override {
         (void)main_lua; (void)async_lua; (void)hook_lua;
-        if (mod_name != STR("CheatMenu")) return;
+        if (mod_name != STR("CheatMenu") && mod_name != STR("ES2RewardsBridgeTest")) return;
         lua.register_function("ES2RewardsBridge_Ping", ping);
         lua.register_function("ES2RewardsBridge_Status", status);
         lua.register_function("ES2RewardsBridge_Capability", capability);
         lua.register_function("ES2RewardsBridge_Get", get);
         lua.register_function("ES2RewardsBridge_Set", set);
-        RC::Output::send<RC::LogLevel::Verbose>(STR("[ES2RewardsNative] bridge registered for CheatMenu\n"));
+        if (mod_name == STR("CheatMenu")) {
+            RC::Output::send<RC::LogLevel::Verbose>(STR("[ES2RewardsNative] bridge registered for CheatMenu\n"));
+        } else {
+            RC::Output::send<RC::LogLevel::Verbose>(STR("[ES2RewardsNative] bridge registered for ES2RewardsBridgeTest\n"));
+        }
     }
 };
 } // namespace

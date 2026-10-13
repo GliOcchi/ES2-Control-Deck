@@ -24,3 +24,7 @@ Never paste a token in ChatGPT, an issue, a commit, a workflow file, or a log. T
 - **Other compile errors after UEPseudo succeeds**: a separate C++/UE4SS compatibility investigation will be necessary. Do not conflate access errors with compiler errors.
 
 A passing build is **not proof of game compatibility**. Test any compiled DLL separately on an exact matching UE4SS runtime and backed-up save. Until further testing, the bridge always reports loot and XP features as unavailable.
+
+## Smoke test — native bridge v0.2.0-dev
+
+The Actions artifact includes `ES2RewardsBridgeTest` (Lua-only diagnostics). Install both `ES2RewardsNative` and `ES2RewardsBridgeTest` folders into `ue4ss/Mods`. The native mod registers functions for the existing `CheatMenu` and the isolated diagnostic Lua state; neither the game's files nor the Control Deck UI are changed. Look for `[ES2RewardsBridgeTest] SUMMARY 6/6 passed; failures=0` in UE4SS.log. Disable/remove the test folder after validation. Keep the original Control Deck intact. Both reward features remain unavailable.

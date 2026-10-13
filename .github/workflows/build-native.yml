@@ -79,7 +79,8 @@ jobs:
           New-Item -ItemType Directory -Force -Path artifact/ES2RewardsNative/dlls | Out-Null
           Copy-Item $dlls[0].FullName artifact/ES2RewardsNative/dlls/main.dll
           Set-Content artifact/ES2RewardsNative/enabled.txt "1"
-          Set-Content artifact/README_TEST_ONLY.txt "Bridge-only DEV build; no loot or XP hooks. Do not overwrite a working UE4SS installation."
+          Copy-Item -Recurse native/ES2RewardsBridgeTest artifact/ES2RewardsBridgeTest
+          Set-Content artifact/README_TEST_ONLY.txt "Bridge-only DEV build. Install ES2RewardsNative and ES2RewardsBridgeTest under ue4ss/Mods. No loot or XP hooks. After launch, search UE4SS.log for [ES2RewardsBridgeTest] PASS. Do not overwrite working UE4SS files."
 
       - name: Upload diagnostic DLL
         uses: actions/upload-artifact@v4
