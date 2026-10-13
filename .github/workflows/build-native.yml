@@ -1,0 +1,80 @@
+name: Build ES2RewardsNative (experimental)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev/native-bridge]
+    paths:
+      - "native/**"
+      - ".github/workflows/build-native.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: es2-native-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout Control Deck
+        uses: actions/checkout@v4
+
+      - name: Verify installed compilers
+        run: |
+          cmake --version
+          rustc --version
+          git --version
+
+      - name: Configure UE4SS submodule authentication
+        env:
+          UEPSEUDO_PAT: ${{ secrets.UEPSEUDO_PAT }}
+        run: |
+          if ($env:UEPSEUDO_PAT) {
+            git config --global "url.https://x-access-token:$($env:UEPSEUDO_PAT)@github.com/.insteadOf" "git@github.com:"
+          } else {
+            git config --global "url.https://github.com/.insteadOf" "git@github.com:"
+            Write-Host "UEPSEUDO_PAT not configured; private dependency checkout may fail."
+          }
+
+      - name: Fetch exact matching UE4SS source
+        run: |
+          git clone https://github.com/UE4SS-RE/RE-UE4SS.git .ue4ss-src
+          git -C .ue4ss-src checkout e3ba1016562d6c0868c410d0a71e88bfcdbf691b
+          git -C .ue4ss-src submodule update --init --recursive
+
+      - name: Register experimental mod in UE4SS build
+        run: |
+          Copy-Item -Recurse native/ES2RewardsNative .ue4ss-src/cppmods/ES2RewardsNative
+          Add-Content .ue4ss-src/cppmods/CMakeLists.txt 'add_subdirectory("ES2RewardsNative")'
+
+      - name: Configure MSVC/CMake
+        run: |
+          cmake -S .ue4ss-src -B .ue4ss-build -G "Visual Studio 17 2022" -A x64
+
+      - name: Compile DLL (Game__Shipping__Win64)
+        run: |
+          cmake --build .ue4ss-build --config Game__Shipping__Win64 --target ES2RewardsNative --parallel 2
+
+      - name: Create diagnostic test package
+        run: |
+          $dlls = @(Get-ChildItem .ue4ss-build -Recurse -File -Filter ES2RewardsNative.dll)
+          if ($dlls.Count -eq 0) { throw "ES2RewardsNative.dll not produced" }
+          New-Item -ItemType Directory -Force -Path artifact/ES2RewardsNative/dlls | Out-Null
+          Copy-Item $dlls[0].FullName artifact/ES2RewardsNative/dlls/main.dll
+          Set-Content artifact/ES2RewardsNative/enabled.txt "1"
+          Set-Content artifact/README_TEST_ONLY.txt "Bridge-only DEV build; no loot or XP hooks. Do not overwrite a working UE4SS installation."
+
+      - name: Upload diagnostic DLL
+        uses: actions/upload-artifact@v4
+        with:
+          name: ES2RewardsNative-bridge-DEV-Win64
+          path: artifact/
+          if-no-files-found: error
+          retention-days: 14
