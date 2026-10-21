@@ -2767,7 +2767,31 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
             ItemMgr.fp=nil
             ItemMgr.Tick(true)
         end
-        local function tile(row)
+        local function nativeIcons(rows)
+            local wanted,icons={},{}
+            for _,row in ipairs(rows) do if row.item then wanted[Addr(row.item)]=true end end
+            local ok,widgets=pcall(function() return FindAllOf("WG_Item_Icon_C") end)
+            if not ok or not widgets then return icons end
+            for _,widget in ipairs(widgets) do
+                pcall(function()
+                    if not Valid(widget) then return end
+                    local item=widget.ItemRef
+                    if not Valid(item) or not wanted[Addr(item)] then return end
+                    local image=widget.Image_Icon
+                    if not Valid(image) then return end
+                    local texture=image.Brush.ResourceObject
+                    if Valid(texture) and texture:GetClass():GetFullName()=="Class /Script/Engine.Texture2D" then icons[Addr(item)]=texture end
+                end)
+            end
+            local count=0;for _ in pairs(icons) do count=count+1 end
+            local status=tostring(#widgets)..":"..count
+            if ItemLayout.iconDiagnostic~=status and (ItemLayout.iconDiagnosticCount or 0)<6 then
+                ItemLayout.iconDiagnostic=status;ItemLayout.iconDiagnosticCount=(ItemLayout.iconDiagnosticCount or 0)+1
+                print("[ES2 Control Deck] ITEM_ICONS native_widgets="..#widgets.." matched_textures="..count)
+            end
+            return icons
+        end
+        local function tile(row,icons)
             local item=row.item
             local level=ItemNum(item,"ItemLevel")
             local amount=ItemNum(item,"Amount")
@@ -2776,11 +2800,12 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
             if category=="" then category=row.name end
             local fallback=tostring(category):sub(1,3):upper()
             return {type="button",id="im_slot_"..row.arrName.."_"..row.idx,label=level>0 and tostring(level) or "",
-                tile=true,tileFallback=fallback,tileQuantity=amount>1 and tostring(amount) or "",
-                rarity=ItemNum(item,"Rarity"),tooltip=row.name..(level>0 and ("  ·  Lv "..level) or ""),
+                tile=true,tileTexture=icons[Addr(item)],tileFallback=fallback,tileQuantity=amount>1 and tostring(amount) or "",
+                rarity=ItemNum(item,"Rarity"),tooltip=row.name,
                 variant="secondary",onClick=function() end}
         end
         function ItemLayout.Append(items,rows)
+            local icons=nativeIcons(rows) -- Current UI hard textures only; no cross-travel cache.
             local equipment,consumables,devices,cargo={},{},{},{}
             for _,row in ipairs(rows) do
                 if not row.heading then
@@ -2809,7 +2834,7 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
                         local line={type="row",id="im_grid_"..title.."_"..n,items=controls}
                         items[#items+1]=line;gridRows[#gridRows+1]=line
                     end
-                    controls[#controls+1]=tile(row)
+                    controls[#controls+1]=tile(row,icons)
                     previousBand=band
                 end
                 if title=="EQUIPMENT" then

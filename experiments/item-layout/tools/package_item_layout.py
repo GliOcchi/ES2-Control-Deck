@@ -8,10 +8,10 @@ files={p:(ROOT/p).read_bytes() for p in [
     'CheatMenu/Scripts/main.lua','shared/ES2TrainerUI/ES2TrainerUI.lua']}
 files['README_ITEM_LAYOUT_CANDIDATE.md']=(ROOT/'docs/ITEM_LAYOUT_CANDIDATE.md').read_bytes()
 files['BASELINE_SHA256.txt']=(
-    'DBDF4BE182D6B9E53A22764D087EF2ADE0F535704D989835654161DB55D31AD6  CheatMenu/Scripts/main.lua\n'
-    '9D88414F14B69D2B4E5F21310E2493A419B199A2D9F8CC7EA11EB4D822DDE465  shared/ES2TrainerUI/ES2TrainerUI.lua\n').encode()
+    '2368DFB01BE3593891F4CF9380CD959CB58F703F287849B6CEE3440291F5DA80  CheatMenu/Scripts/main.lua\n'
+    '14AD280B7D73909BCED2C40EB20C40D7DE0613FCB06D865864EBC2B107177976  shared/ES2TrainerUI/ES2TrainerUI.lua\n').encode()
 files['SHA256_MANIFEST.txt']=''.join(hashlib.sha256(v).hexdigest()+'  '+k+'\n' for k,v in sorted(files.items())).encode()
-destination=ROOT/'deliverables/ES2_Control_Deck_Item_Layout_CANDIDATE_r3.zip'
+destination=ROOT/'deliverables/ES2_Control_Deck_Item_Layout_CANDIDATE_r4.zip'
 destination.parent.mkdir(exist_ok=True)
 with zipfile.ZipFile(destination,'w',zipfile.ZIP_DEFLATED) as z:
     for name,data in sorted(files.items()):
