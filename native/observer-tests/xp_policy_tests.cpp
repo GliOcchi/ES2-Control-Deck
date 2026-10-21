@@ -5,10 +5,12 @@
 #include <stdexcept>
 #include <limits>
 #include <vector>
+#include <xmmintrin.h>
 namespace es2::observer { bool ready() noexcept { return false; } }
 struct Snapshot {
     std::uint64_t ax,cx,dx,r8,r10,r11,flags_before,flags_after;
     std::array<std::uint32_t,24> xmm;
+    std::uint32_t mxcsr_before,mxcsr_after;
 };
 extern "C" float xp_fixture(void*,void*,void*,void*,Snapshot*);
 void require(bool ok,const char* msg) { if(!ok) throw std::runtime_error(msg); }
@@ -59,6 +61,7 @@ int main() {
                     s.r11==0x5566778899aabbcc,"other volatile registers preserved");
                 require(((s.flags_before^s.flags_after)&0x8d5)==0,"arithmetic flags preserved");
                 for(auto lane:s.xmm) require(lane==0xffffffffu,"XMM0-5 preserved");
+                require(s.mxcsr_before==s.mxcsr_after,"MXCSR control and status preserved");
             }
             return value;
         };
@@ -75,6 +78,13 @@ int main() {
         for(double v:{-1.,101.,std::numeric_limits<double>::infinity(),std::numeric_limits<double>::quiet_NaN()})
             require(!configure(true,true,v) && settings().multiplier==2,"invalid input leaves state intact");
         require(run(0,std::numeric_limits<float>::max(),false)==std::numeric_limits<float>::max(),"overflow falls back to original");
+        const auto mxcsr=_mm_getcsr();
+        _mm_setcsr((mxcsr | 0x1f80u) & ~0x43fu); // Unmask overflow; clear pending status.
+        const auto unmasked=_mm_getcsr();
+        const auto fallback=run(0,std::numeric_limits<float>::max(),false);
+        const auto restored=_mm_getcsr();
+        _mm_setcsr(mxcsr);
+        require(fallback==std::numeric_limits<float>::max() && restored==unmasked,"unmasked overflow safely falls back and restores FP state");
         require(run(0,-100,false)==-100,"negative base falls back");
         require(std::isnan(run(0,std::numeric_limits<float>::quiet_NaN(),false)),"NaN base falls back");
         std::atomic<bool> bad_snapshot{false};
@@ -89,7 +99,7 @@ int main() {
         require(run(3,100,false)==25,"original restored after stop");
         require(MH_RemoveHook(code)==MH_OK,"remove fixture hook");
         MH_Uninitialize(); VirtualFree(code,0,MEM_RELEASE);
-        std::cout<<"PASS: exact inline trampoline, OFF/penalty/multiplier/combined, all level gaps, no actor writes, GPR/XMM/flags/LastError preservation, invalid/overflow fallback, concurrent snapshots, stop\n";
+        std::cout<<"PASS: exact inline trampoline, OFF/penalty/multiplier/combined, all level gaps, no actor writes, GPR/XMM/flags/MXCSR/LastError preservation, invalid/unmasked-overflow fallback, concurrent snapshots, stop\n";
         return 0;
     } catch(const std::exception& e) { std::cerr<<"FAIL: "<<e.what()<<"\n"; return 1; }
 }

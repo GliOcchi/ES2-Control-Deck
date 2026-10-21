@@ -45,7 +45,10 @@ trampoline before activation. Its 32-byte entry is rechecked before enabling.
 
 A small call-free MASM adapter takes one aligned atomic 64-bit snapshot of the
 options and float bits. It preserves RAX/RCX/RDX, all other GPRs, XMM0/XMM1 and
-RFLAGS, with no C++ calls, logging, allocation, Win32 API or engine-object cache.
+RFLAGS and MXCSR control/status, with no C++ calls, logging, allocation, Win32 API or engine-object cache.
+Optional arithmetic locally masks FP exceptions so a rejected overflow safely
+falls back even if the caller unmasked overflow; the original FP state is restored
+before original/continuation execution, including on the OFF path.
 The remaining vector registers are untouched. The next native instruction
 assigns RCX and calls GetESGameModeBase; replaced-block ECX/XMM0/flags are not
 live inputs there. The options affect calculations beginning after the snapshot;
@@ -86,6 +89,7 @@ Deck toggles until the experiment passes runtime validation.
   plus fractional/zero factors, invalid settings, overflow and nonfinite fallback.
 - Fixtures verify only the component XP slot changes; owner/player memory,
   RAX/RCX/RDX/R8/R10/R11, XMM0-5, arithmetic flags and LastError are preserved.
+- Unmasked-overflow and MXCSR fixtures verify safe fallback and restored FP state.
 - A 10000-iteration concurrent configuration fixture checks untorn snapshots.
 - Stop restores original arithmetic.
 - Lua 5.4 tests verify default OFF, bad-input refusal, enable/disable callbacks

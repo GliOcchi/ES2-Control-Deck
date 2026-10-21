@@ -33,6 +33,7 @@ xp_fixture PROC FRAME
     test rax,rax
     pushfq
     pop qword ptr [r9+48]
+    stmxcsr dword ptr [r9+160]
     call r10
     mov qword ptr [r9],rax
     mov qword ptr [r9+8],rcx
@@ -48,6 +49,7 @@ xp_fixture PROC FRAME
     movdqu xmmword ptr [r9+112],xmm3
     movdqu xmmword ptr [r9+128],xmm4
     movdqu xmmword ptr [r9+144],xmm5
+    stmxcsr dword ptr [r9+164]
     movss xmm0,dword ptr [rbx+0b8h]
     add rsp,20h
     pop rdi

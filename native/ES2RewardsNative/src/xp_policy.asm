@@ -16,14 +16,22 @@ es2_xp_scale_detour PROC
     push rax
     push rcx
     push rdx
-    sub rsp,20h
+    sub rsp,30h
     movdqu xmmword ptr [rsp],xmm0
     movdqu xmmword ptr [rsp+10h],xmm1
+    stmxcsr dword ptr [rsp+20h]
     mov rax,qword ptr [es2_xp_policy_bits]
     mov rdx,rax
     shr rdx,32
     test edx,3
     jz vanilla
+    ; Optional arithmetic cannot leak FP status or trap on a rejected overflow.
+    ; Keep rounding/DAZ/FTZ settings, mask exceptions locally, restore before leaving.
+    mov ecx,dword ptr [rsp+20h]
+    or ecx,1f80h
+    and ecx,0ffffffc0h
+    mov dword ptr [rsp+24h],ecx
+    ldmxcsr dword ptr [rsp+24h]
     mov ecx,dword ptr [rbx+0b8h]
     test ecx,80000000h
     jnz vanilla
@@ -64,7 +72,8 @@ checked:
     movss dword ptr [rbx+0b8h],xmm0
     movdqu xmm0,xmmword ptr [rsp]
     movdqu xmm1,xmmword ptr [rsp+10h]
-    add rsp,20h
+    ldmxcsr dword ptr [rsp+20h]
+    add rsp,30h
     pop rdx
     pop rcx
     pop rax
@@ -73,7 +82,8 @@ checked:
 vanilla:
     movdqu xmm0,xmmword ptr [rsp]
     movdqu xmm1,xmmword ptr [rsp+10h]
-    add rsp,20h
+    ldmxcsr dword ptr [rsp+20h]
+    add rsp,30h
     pop rdx
     pop rcx
     pop rax
