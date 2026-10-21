@@ -1,8 +1,9 @@
 # Loot options — offline design notes after XP 0.4.0
 
-Status: analysis only. No loot modifier or additional game hook was implemented.
-The active test build remains focused on XP. Keep this analysis separate from its
-runtime result. Source evidence is local disassembly from the exact matching EXE/PDB.
+Status: static evidence retained for the implemented 0.5.0 candidate; see
+`NATIVE_LOOT_0_5_0.md` for the final interception design and validation status.
+The installed test build remains XP 0.4.0. Keep the loot candidate separate from
+its runtime result. Source evidence is local disassembly from the matching EXE/PDB.
 
 ## Confirmed generation points
 
@@ -48,15 +49,17 @@ quantity experiment. Item level should remain native.
 
 - Separate OFF-by-default remove-penalty and multiplier flags, independent of XP.
 - Scope a coherent settings snapshot to a single natural InitLootDrop invocation.
-- A local harmless-gate adapter can restore only ordinary generation; do not
-  globally detour the shared predicate or write its threshold.
+- Override the harmless result only at the verified ordinary init call site
+  inside an eligible NPC scope. The final candidate uses a function-boundary
+  detour with an exact return-address filter; other callers receive the original
+  result. Never write the global threshold.
 - For quantity, alter only the argument on the two verified ordinary call paths,
   forwarding the original generator exactly once. Never replay generation/drop.
 - Restrict quantity changes to ESPawn/NPC owners: components on crates, asteroids
   and other actors must not be changed merely because they use InitLootDrop.
-- Before implementing that restriction, verify the exact ESPawn class-check helper
-  ABI and lifetime against the matching native code. Do not assume any raw owner
-  class pointer is validated solely because ReadProcessMemory succeeded.
+- Use the verified native ESPawn class and IsPlayerPawn queries for this filter;
+  the candidate guards both helper bodies and their callees. Do not assume a raw
+  owner class pointer is validated solely because ReadProcessMemory succeeded.
 - Preserve random-stream identity, item level, rarity, fixed/unique branches,
   normal list ownership and the hidden-return-buffer ABI of TArray.
 - Refuse unsupported EXE/modified entries; test native trampoline layouts,
@@ -64,9 +67,9 @@ quantity experiment. Item level should remain native.
 - Existing generated lists remain unchanged after toggling. A future runtime test
   must enable the option before spawning a fresh area's actors.
 
-Unresolved until a future focused implementation: the minimal NPC-only filter
-and best interception point for the quantity argument. No new in-game test is
-needed to finish this static design work. XP runtime validation comes first.
+The NPC filter and quantity boundary are now implemented and covered by native
+fixtures. In-game reward behavior remains unverified. XP runtime validation
+comes first, followed by a separate fresh-area loot test.
 
 Local evidence:
 validation/phase_b/native_reward_symbols_loot_quantity.tsv

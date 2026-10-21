@@ -18,6 +18,11 @@ float received_xp{}, received_delay{};
 bool received_hide{}, received_ignore{};
 DWORD init_error{}, drop_error{}, death_error{};
 DWORD grant_error{};
+unsigned init_fp{};
+unsigned enter_calls{},leave_calls{};
+std::uintptr_t entered_component{};
+std::uint64_t leave_token{};
+bool throw_init{};
 bool nested_grant_tls_ok{};
 
 void require(bool condition, const char* message) {
@@ -29,6 +34,14 @@ template<class T> void fixture_write(void* object, std::size_t offset, T value) 
 void capture(const wchar_t* line) noexcept {
     try { std::lock_guard lock(lines_mutex); lines.emplace_back(line); } catch (...) {}
     SetLastError(0xfeedbeef); // Deliberately hostile logger; observer must preserve native TLS state.
+    _mm_setcsr(0x1fa0); // Also disturb FP status/control; do not leak it into native code.
+}
+std::uint64_t scope_enter(void* component) noexcept {
+    ++enter_calls; entered_component=reinterpret_cast<std::uintptr_t>(component);
+    SetLastError(0xbad); _mm_setcsr(0x1fa0); return 77;
+}
+void scope_leave(std::uint64_t token) noexcept {
+    ++leave_calls; leave_token=token; SetLastError(0xbad); _mm_setcsr(0x1fa0);
 }
 bool contains(std::wstring_view fragment) {
     return std::any_of(lines.begin(), lines.end(), [&](const auto& line) { return line.find(fragment) != std::wstring::npos; });
@@ -36,9 +49,12 @@ bool contains(std::wstring_view fragment) {
 
 __declspec(noinline) void fixture_init(void* object, std::int32_t level, std::int32_t seed) {
     init_error = GetLastError();
+    init_fp = _mm_getcsr();
     ++init_calls; received_level = level; received_seed = seed;
     fixture_write<std::int32_t>(object, build::loot_entries_num, 3);
+    if (throw_init) throw std::runtime_error("fixture original exception");
     SetLastError(0x9876);
+    _mm_setcsr(0x3f80);
 }
 __declspec(noinline) void fixture_drop(void* object, bool subsequent) {
     drop_error = GetLastError();
@@ -118,6 +134,12 @@ void run_contracts() {
     original_grant = reinterpret_cast<XpGrant>(originals[3]);
     require(MH_ApplyQueued() == MH_OK, "fixture batch activation");
     accepting.store(true);
+    const InitScopeCallbacks callback_pair{&scope_enter,&scope_leave};
+    const InitScopeCallbacks other_pair{&scope_enter,&scope_leave};
+    require(!attach_init_scope(nullptr) && attach_init_scope(&callback_pair),"attach one valid scope owner");
+    require(!attach_init_scope(&other_pair),"never replace an existing scope owner");
+    detach_init_scope(&other_pair);
+    require(!attach_init_scope(&other_pair),"foreign detach must not remove owned callbacks");
     std::array<unsigned char, 512> component{};
     fixture_write<std::uintptr_t>(component.data(), build::owner, 0xabc);
     fixture_write<float>(component.data(), build::xp, 100.f);
@@ -133,8 +155,11 @@ void run_contracts() {
     require(!grant(12.f, false, true, 1.25f), "bool return must be forwarded unchanged");
     require(received_xp==12.f && !received_hide && received_ignore && received_delay==1.25f, "float/bool ABI forwarding");
     require(!contains(L"xp.grant"), "unrelated XP must not be labeled enemy XP");
+    _mm_setcsr(0x5f80);
     SetLastError(0x1234); init(component.data(), 17, 12345);
     require(init_error==0x1234 && GetLastError()==0x9876, "loot init must preserve original LastError before/after logging");
+    require(init_fp==0x5f80 && _mm_getcsr()==0x3f80,"scope callbacks and diagnostics must preserve original FP state");
+    require(enter_calls==1 && leave_calls==1 && leave_token==77 && entered_component==reinterpret_cast<std::uintptr_t>(component.data()),"scope covers exactly one original init");
     SetLastError(0x1234); drop(component.data(), true);
     require(drop_error==0x1234 && GetLastError()==0x9876, "loot drop must preserve original LastError before/after logging");
     SetLastError(0x1234); death(component.data(), reinterpret_cast<void*>(0xabc), reinterpret_cast<void*>(0xdef), reinterpret_cast<void*>(0x123));
@@ -153,6 +178,12 @@ void run_contracts() {
         return line.find(L"BEGIN")!=std::wstring::npos && line.find(L"loot.init")!=std::wstring::npos;
     });
     require(count==32 && init_calls==81, "sample cap must not suppress original execution");
+    require(enter_calls==81 && leave_calls==81,"scope lifetime must not depend on diagnostic caps");
+    throw_init=true;
+    bool caught=false;
+    try { init(component.data(),17,12345); } catch(const std::runtime_error&) { caught=true; }
+    throw_init=false;
+    require(caught && enter_calls==82 && leave_calls==82,"scope leave must run when the original throws");
     for (std::size_t i=0; i<fixtures.size(); ++i) {
         addresses[i] = fixtures[i];
         active_entries[i] = *read_at<std::array<unsigned char, 32>>(fixtures[i], 0);
@@ -161,7 +192,8 @@ void run_contracts() {
     const auto before_stop = lines.size();
     stop();
     init(component.data(), 17, 12345);
-    require(init_calls==82 && lines.size()==before_stop, "stop must disable observation without suppressing originals");
+    require(init_calls==83 && lines.size()==before_stop && enter_calls==82 && leave_calls==82, "stop must disable observation and callbacks without suppressing originals");
+    _mm_setcsr(0x1f80);
     require(MH_Uninitialize()==MH_OK, "fixture cleanup after all calls joined");
     std::cout << "PASS: executable/opt-in refusal, prologue conflicts, all four native trampoline layouts, "
                  "real detour forwarding, unchanged state/args/return/LastError, per-thread XP scopes, bounded logging, safe stop\n";

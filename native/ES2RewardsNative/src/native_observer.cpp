@@ -7,6 +7,7 @@
 #include <array>
 #include <atomic>
 #include <cmath>
+#include <xmmintrin.h>
 #include <cstring>
 #include <filesystem>
 #include <format>
@@ -28,6 +29,7 @@ XpGrant original_grant{};
 std::atomic<LogSink> output{};
 std::atomic<bool> accepting{false};
 std::atomic<bool> started{false};
+std::atomic<const InitScopeCallbacks*> init_scope_callbacks{};
 std::atomic<std::uint64_t> sequence{0}, init_count{0}, drop_count{0}, death_count{0};
 std::array<void*, 4> addresses{};
 std::array<std::array<unsigned char, 32>, 4> active_entries{};
@@ -71,12 +73,23 @@ bool sample(std::atomic<std::uint64_t>& counter, std::uint64_t limit) noexcept {
 
 template<class F> void diagnostic(F&& function) noexcept {
     const DWORD previous_error = GetLastError();
+    const auto previous_fp = _mm_getcsr();
+    _mm_setcsr((previous_fp | 0x1f80u) & ~0x3fu);
     try { function(); } catch (...) {}
     // Logging and failed memory reads must not change the original call's Win32 TLS state.
     SetLastError(previous_error);
+    _mm_setcsr(previous_fp);
 }
 
 void detour_init(void* component, std::int32_t level, std::int32_t seed) {
+    const auto* callbacks = init_scope_callbacks.load();
+    std::uint64_t token{};
+    if (callbacks) diagnostic([&] { token = callbacks->enter(component); });
+    struct ScopedLeave {
+        const InitScopeCallbacks* callbacks;
+        std::uint64_t token;
+        ~ScopedLeave() { if (callbacks) diagnostic([&] { callbacks->leave(token); }); }
+    } leave{callbacks,token};
     const bool capture = sample(init_count, 32);
     const auto id = capture ? sequence.fetch_add(1) + 1 : 0;
     if (capture) diagnostic([&] { say(std::format(L"BEGIN id={} loot.init thread={} level_override={} seed={} {}",
@@ -268,8 +281,18 @@ void start(LogSink sink) noexcept {
 
 bool ready() noexcept { return accepting.load(); }
 
+bool attach_init_scope(const InitScopeCallbacks* callbacks) noexcept {
+    if (!callbacks || !callbacks->enter || !callbacks->leave) return false;
+    const InitScopeCallbacks* expected{};
+    return init_scope_callbacks.compare_exchange_strong(expected,callbacks);
+}
+void detach_init_scope(const InitScopeCallbacks* callbacks) noexcept {
+    if (callbacks) init_scope_callbacks.compare_exchange_strong(callbacks,nullptr);
+}
+
 void stop() noexcept {
     accepting.store(false);
+    init_scope_callbacks.store(nullptr);
     output.store(nullptr);
     if (enable_attempted) disable_owned_hooks();
     // Do not free trampolines: an original call may still be using one on another thread.
