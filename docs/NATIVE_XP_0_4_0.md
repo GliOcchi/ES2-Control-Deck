@@ -81,6 +81,13 @@ Deck toggles until the experiment passes runtime validation.
 
 ## Tests completed before packaging
 
+Pinned UE4SS applies C++ flags to every ordinary target after adding mods.
+The initial full build compiled C++ and passed contracts but failed to link the
+MASM object because those flags reached ml64. AddMasmObject.cmake now assembles
+the adapter through an explicit custom command, outside target compile flags.
+Both DLL and standalone CMake fixtures use that same helper; the fixture adds
+the offending C++ flags deliberately to catch regressions before building UE4SS.
+
 - Existing native observer contract suite still passes.
 - Production adapter and actual MinHook execute copied, isolated arithmetic from
   the supported block, with all branch targets/constants relocated to test memory.

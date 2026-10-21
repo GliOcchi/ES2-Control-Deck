@@ -8,7 +8,12 @@ target_link_libraries(observer_contract_tests PRIVATE es2_minhook bcrypt)
 # Keep fixture entry points available for real trampoline/ABI tests.
 target_compile_options(observer_contract_tests PRIVATE /Od /W4 /EHsc)
 add_test(NAME observer_contracts COMMAND observer_contract_tests)
-add_executable(xp_policy_tests xp_policy_tests.cpp xp_fixture.asm ../ES2RewardsNative/src/xp_policy.asm)
+add_executable(xp_policy_tests xp_policy_tests.cpp)
+include(../ES2RewardsNative/cmake/AddMasmObject.cmake)
+es2_add_masm_object(xp_policy_tests xp_policy_adapter ../ES2RewardsNative/src/xp_policy.asm)
+es2_add_masm_object(xp_policy_tests xp_fixture xp_fixture.asm)
+# Reproduce pinned UE4SS's unconditional C++ options; these MUST NOT reach ml64.
+target_compile_options(xp_policy_tests PRIVATE /Zc:preprocessor /permissive- /Zc:lambda /wd4201)
 target_compile_features(xp_policy_tests PRIVATE cxx_std_23)
 target_compile_options(xp_policy_tests PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/Od> $<$<COMPILE_LANGUAGE:CXX>:/W4> $<$<COMPILE_LANGUAGE:CXX>:/EHsc>)
 target_link_libraries(xp_policy_tests PRIVATE es2_minhook)
