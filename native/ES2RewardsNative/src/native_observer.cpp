@@ -68,22 +68,29 @@ bool sample(std::atomic<std::uint64_t>& counter, std::uint64_t limit) noexcept {
     return accepting.load() && counter.fetch_add(1) < limit;
 }
 
+template<class F> void diagnostic(F&& function) noexcept {
+    const DWORD previous_error = GetLastError();
+    try { function(); } catch (...) {}
+    // Logging and failed memory reads must not change the original call's Win32 TLS state.
+    SetLastError(previous_error);
+}
+
 void detour_init(void* component, std::int32_t level, std::int32_t seed) {
     const bool capture = sample(init_count, 32);
     const auto id = capture ? sequence.fetch_add(1) + 1 : 0;
-    if (capture) try { say(std::format(L"BEGIN id={} loot.init thread={} level_override={} seed={} {}",
-        id, GetCurrentThreadId(), level, seed, loot_snapshot(component))); } catch (...) {}
+    if (capture) diagnostic([&] { say(std::format(L"BEGIN id={} loot.init thread={} level_override={} seed={} {}",
+        id, GetCurrentThreadId(), level, seed, loot_snapshot(component))); });
     original_init(component, level, seed); // Exactly one original call, unchanged arguments.
-    if (capture) try { say(std::format(L"END id={} loot.init {}", id, loot_snapshot(component))); } catch (...) {}
+    if (capture) diagnostic([&] { say(std::format(L"END id={} loot.init {}", id, loot_snapshot(component))); });
 }
 
 void detour_drop(void* component, bool subsequent) {
     const bool capture = sample(drop_count, 16);
     const auto id = capture ? sequence.fetch_add(1) + 1 : 0;
-    if (capture) try { say(std::format(L"BEGIN id={} loot.drop thread={} subsequent={} {}",
-        id, GetCurrentThreadId(), subsequent, loot_snapshot(component))); } catch (...) {}
+    if (capture) diagnostic([&] { say(std::format(L"BEGIN id={} loot.drop thread={} subsequent={} {}",
+        id, GetCurrentThreadId(), subsequent, loot_snapshot(component))); });
     original_drop(component, subsequent);
-    if (capture) try { say(std::format(L"END id={} loot.drop {}", id, loot_snapshot(component))); } catch (...) {}
+    if (capture) diagnostic([&] { say(std::format(L"END id={} loot.drop {}", id, loot_snapshot(component))); });
 }
 
 struct XpScope {
@@ -103,21 +110,21 @@ void detour_death(void* component, void* owner, void* causer, void* instigator) 
     const bool capture = sample(death_count, 16);
     XpScope scope{xp_scope, capture ? sequence.fetch_add(1) + 1 : 0, reinterpret_cast<std::uintptr_t>(owner)};
     ScopeGuard guard{&scope};
-    if (capture) try { say(std::format(L"BEGIN id={} xp.death thread={} component=0x{:x} owner=0x{:x} xp_before={}",
+    if (capture) diagnostic([&] { say(std::format(L"BEGIN id={} xp.death thread={} component=0x{:x} owner=0x{:x} xp_before={}",
         scope.id, GetCurrentThreadId(), reinterpret_cast<std::uintptr_t>(component), scope.owner,
-        display(read_at<float>(component, build::xp)))); } catch (...) {}
+        display(read_at<float>(component, build::xp)))); });
     original_death(component, owner, causer, instigator);
-    if (capture) try { say(std::format(L"END id={} xp.death xp_after={} native_grants={}", scope.id,
-        display(read_at<float>(component, build::xp)), scope.grants)); } catch (...) {}
+    if (capture) diagnostic([&] { say(std::format(L"END id={} xp.death xp_after={} native_grants={}", scope.id,
+        display(read_at<float>(component, build::xp)), scope.grants)); });
 }
 
 bool detour_grant(float xp, bool hide, bool ignore_cap, float delay) {
     auto* scope = xp_scope;
     const bool capture = accepting.load() && scope && scope->id && ++scope->grants <= 4;
-    if (capture) try { say(std::format(L"BEGIN id={} xp.grant thread={} owner=0x{:x} xp={} hide={} ignore_cap={} delay={}",
-        scope->id, GetCurrentThreadId(), scope->owner, xp, hide, ignore_cap, delay)); } catch (...) {}
+    if (capture) diagnostic([&] { say(std::format(L"BEGIN id={} xp.grant thread={} owner=0x{:x} xp={} hide={} ignore_cap={} delay={}",
+        scope->id, GetCurrentThreadId(), scope->owner, xp, hide, ignore_cap, delay)); });
     const bool result = original_grant(xp, hide, ignore_cap, delay);
-    if (capture) try { say(std::format(L"END id={} xp.grant result={}", scope->id, result)); } catch (...) {}
+    if (capture) diagnostic([&] { say(std::format(L"END id={} xp.grant result={}", scope->id, result)); });
     return result;
 }
 

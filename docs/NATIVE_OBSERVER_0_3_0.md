@@ -14,8 +14,9 @@ The last function is logged only within a synchronous, same-thread native XP
 death scope. Unrelated mission/exploration XP is not labeled enemy XP.
 
 The observer forwards each original invocation exactly once with the original
-arguments and return value. It does not change reward parameters, properties,
-global level thresholds, enemy level/health/color, or vanilla eligibility checks.
+arguments and return value. Diagnostic logging also preserves the native call's
+Win32 LastError value. It does not change reward parameters, properties, global
+level thresholds, enemy level/health/color, or vanilla eligibility checks.
 MinHook installs code detours to observe execution; the diagnostic does not make
 gameplay-data writes. No artificial pickups or XP grants are generated.
 

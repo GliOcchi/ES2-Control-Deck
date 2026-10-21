@@ -16,6 +16,9 @@ bool received_subsequent{};
 std::array<void*, 4> received_death{};
 float received_xp{}, received_delay{};
 bool received_hide{}, received_ignore{};
+DWORD init_error{}, drop_error{}, death_error{};
+DWORD grant_error{};
+bool nested_grant_tls_ok{};
 
 void require(bool condition, const char* message) {
     if (!condition) throw std::runtime_error(message);
@@ -25,33 +28,44 @@ template<class T> void fixture_write(void* object, std::size_t offset, T value) 
 }
 void capture(const wchar_t* line) noexcept {
     try { std::lock_guard lock(lines_mutex); lines.emplace_back(line); } catch (...) {}
+    SetLastError(0xfeedbeef); // Deliberately hostile logger; observer must preserve native TLS state.
 }
 bool contains(std::wstring_view fragment) {
     return std::any_of(lines.begin(), lines.end(), [&](const auto& line) { return line.find(fragment) != std::wstring::npos; });
 }
 
 __declspec(noinline) void fixture_init(void* object, std::int32_t level, std::int32_t seed) {
+    init_error = GetLastError();
     ++init_calls; received_level = level; received_seed = seed;
     fixture_write<std::int32_t>(object, build::loot_entries_num, 3);
+    SetLastError(0x9876);
 }
 __declspec(noinline) void fixture_drop(void* object, bool subsequent) {
+    drop_error = GetLastError();
     ++drop_calls; received_subsequent = subsequent;
     fixture_write<std::int32_t>(object, build::spawned_pickups_num, 1);
+    SetLastError(0x9876);
 }
 __declspec(noinline) bool fixture_grant(float xp, bool hide, bool ignore, float delay) {
+    grant_error = GetLastError();
     ++grant_calls;
     // The foreign thread is joined before the main-thread grant, avoiding fixture data races.
     received_xp = xp; received_hide = hide; received_ignore = ignore; received_delay = delay;
+    SetLastError(0x7654);
     return false;
 }
 __declspec(noinline) void fixture_death(void* object, void* owner, void* causer, void* instigator) {
+    death_error = GetLastError();
     ++death_calls;
     received_death = {object, owner, causer, instigator};
     fixture_write<float>(object, build::xp, 25.f); // Simulated vanilla calculation, not observer behavior.
     std::thread other([] { XpGrant volatile grant = &fixture_grant; grant(42.f, false, true, 0.f); });
     other.join();
     XpGrant volatile grant = &fixture_grant;
+    SetLastError(0x2468);
     grant(25.f, true, false, .5f);
+    nested_grant_tls_ok = grant_error==0x2468 && GetLastError()==0x7654;
+    SetLastError(0x9876);
 }
 
 void run_contracts() {
@@ -119,14 +133,18 @@ void run_contracts() {
     require(!grant(12.f, false, true, 1.25f), "bool return must be forwarded unchanged");
     require(received_xp==12.f && !received_hide && received_ignore && received_delay==1.25f, "float/bool ABI forwarding");
     require(!contains(L"xp.grant"), "unrelated XP must not be labeled enemy XP");
-    init(component.data(), 17, 12345);
-    drop(component.data(), true);
-    death(component.data(), reinterpret_cast<void*>(0xabc), reinterpret_cast<void*>(0xdef), reinterpret_cast<void*>(0x123));
+    SetLastError(0x1234); init(component.data(), 17, 12345);
+    require(init_error==0x1234 && GetLastError()==0x9876, "loot init must preserve original LastError before/after logging");
+    SetLastError(0x1234); drop(component.data(), true);
+    require(drop_error==0x1234 && GetLastError()==0x9876, "loot drop must preserve original LastError before/after logging");
+    SetLastError(0x1234); death(component.data(), reinterpret_cast<void*>(0xabc), reinterpret_cast<void*>(0xdef), reinterpret_cast<void*>(0x123));
+    require(death_error==0x1234 && GetLastError()==0x9876, "XP death must preserve original LastError before/after logging");
     require(init_calls==1 && drop_calls==1 && death_calls==1 && grant_calls==3, "exactly-once original calls");
     require(received_level==17 && received_seed==12345 && received_subsequent, "loot arguments unchanged");
     require(received_death==std::array<void*,4>{component.data(),reinterpret_cast<void*>(0xabc),reinterpret_cast<void*>(0xdef),reinterpret_cast<void*>(0x123)}, "death arguments unchanged");
     require(component==expected, "observer must not write any fixture gameplay data");
     require(contains(L"xp_before=100") && contains(L"xp_after=25") && contains(L"native_grants=1"), "native XP snapshots and thread-local attribution");
+    require(nested_grant_tls_ok, "nested XP grant must preserve original LastError before/after logging");
     require(contains(L"xp.grant result=false"), "native grant result observation");
     require(!contains(L"xp=42"), "foreign-thread XP must not be attributed to this enemy");
     require(xp_scope==nullptr, "scope cleanup after native death");
@@ -146,7 +164,7 @@ void run_contracts() {
     require(init_calls==82 && lines.size()==before_stop, "stop must disable observation without suppressing originals");
     require(MH_Uninitialize()==MH_OK, "fixture cleanup after all calls joined");
     std::cout << "PASS: executable/opt-in refusal, prologue conflicts, all four native trampoline layouts, "
-                 "real detour forwarding, unchanged state/args/return, per-thread XP scopes, bounded logging, safe stop\n";
+                 "real detour forwarding, unchanged state/args/return/LastError, per-thread XP scopes, bounded logging, safe stop\n";
 }
 } // namespace
 } // namespace es2::observer
