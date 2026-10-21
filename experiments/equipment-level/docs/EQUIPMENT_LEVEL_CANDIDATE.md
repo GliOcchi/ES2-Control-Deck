@@ -94,3 +94,33 @@ Actual generated callbacks pass inventory/item/template/seed change fixtures.
 A negative control runs the same fixtures against the archived prior overlay
 and fails specifically at STALE_RENDER_ROW_ACCEPTED for both candidates.
 This is offline behavioral evidence; gameplay remains pending.
+
+
+## Revision 4 — equipment stored in general Cargo
+
+Runtime r3 revealed that the usable unequipped item leaves the equipped-slot
+arrays. r3 only attached editing controls to those arrays; Cargo rows had no edit
+button, even though the general cargo scanner already enumerated Cargo. Do not
+remove the equipped-item exclusion to work around this.
+
+r4 admits Cargo as a selection origin only after the native reflected
+InventoryLib:IsItemValidForInventoryCategory(Item,Category) confirms an equipment
+slot in exact EInventoryCategory 0..7. Devices/consumables/commodities/unknowns are
+excluded. The same classification runs before rendering the button and again
+when opening/applying. Source inventory, exact slot and scalar identity checks
+remain mandatory. Actual items stay in their native cargo slots; no transfer or
+array mutation is used to make them editable. Look under CARGO for the stored
+item's EDIT LEVEL button. Equipped items remain refused.
+
+A bounded LEVEL_CARGO diagnostic records slots/valid count on changed cargo
+fingerprints, at most eight lines per session. This distinguishes a missing
+Cargo enumeration from a missing editor control without per-tick log spam.
+
+Actual ScanCargo + editor callbacks reproduce moving an item out of an equipped
+array into Cargo, show its control, apply once and reject non-equipment, changed
+classification and native classification errors. The archived r3 fails this new
+case at CARGO_EQUIPMENT_EDIT_MISSING; r4 passes full monolith and earlier fixtures.
+Live classification/layout/level recalculation/persistence still need validation.
+The r3 game session only logged selection refusals, no confirmed level update.
+Other staged editor overlays need the same Cargo origin policy before testing;
+do not assume their previous isolated offline fixtures covered this layout.

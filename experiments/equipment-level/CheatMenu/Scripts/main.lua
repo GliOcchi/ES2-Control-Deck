@@ -2453,19 +2453,23 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
         return "x" .. FormatLocalizedNumber(qty)
     end
 
+    local LevelCargoDiagnostics={count=0}
     local function ScanCargo()
         local inv, err = GetShipInventory()
         if not inv then return {}, "!" .. tostring(err), err end
         local rows, parts = {}, {"ship=" .. Addr(inv)}
         local total = 0
+        local cargoSlots,cargoValid=0,0
         for _, cat in ipairs(CATS) do
             local group = {}
             for _, arrName in ipairs(cat.arrays) do
                 local arr = ReadProp(inv, arrName)
                 local n = ArrayLen(arr)
+                if arrName=="Cargo" then cargoSlots=n end
                 for i = 1, n do
                     local item = ArrayAt(arr, i)
                     if Valid(item) then
+                        if arrName=="Cargo" then cargoValid=cargoValid+1 end
                         group[#group+1] = { item=item, name=ItemName(item), arrName=arrName, idx=i, inventory=Addr(inv) }
                     end
                 end
@@ -2482,7 +2486,13 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
                 end
             end
         end
-        return rows, table.concat(parts, "|"), nil, total
+        local fingerprint=table.concat(parts, "|")
+        if LevelCargoDiagnostics.last~=fingerprint and LevelCargoDiagnostics.count<8 then
+            LevelCargoDiagnostics.last=fingerprint
+            LevelCargoDiagnostics.count=LevelCargoDiagnostics.count+1
+            print("[ES2 Control Deck] LEVEL_CARGO inventory="..Addr(inv).." slots="..cargoSlots.." valid="..cargoValid)
+        end
+        return rows, fingerprint, nil, total
     end
 
     local function ScanMaterials()
@@ -2578,6 +2588,19 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
     do
         local allowed = {}
         for _, name in ipairs(CATS[1].arrays) do allowed[name] = true end
+        allowed.Cargo=true
+
+        local function cargoEquipment(item)
+            local found,host=pcall(StaticFindObject,"/Script/ES2.Default__InventoryLib")
+            if not found or not Valid(host) then return false end
+            -- Exact reflected EInventoryCategory equipment slots, not ID heuristics.
+            for category=0,7 do
+                local ok,accepted=pcall(function() return host:IsItemValidForInventoryCategory(item,category) end)
+                if not ok then return false end
+                if accepted==true then return true end
+            end
+            return false
+        end
 
         local function identity(object)
             if not Valid(object) then return nil end
@@ -2596,6 +2619,7 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
             local array = Valid(inv) and ReadProp(inv, arrayName) or nil
             local item = index <= ArrayLen(array) and ArrayAt(array,index) or nil
             if not (Valid(pd) and Valid(inv) and Valid(item)) then return nil end
+            if arrayName=="Cargo" and not cargoEquipment(item) then return nil end
             local ok, equipped = pcall(function() return item:IsEquipped() end)
             if not ok or equipped ~= false then return nil end
             local template = FTextStr(ReadProp(item,"ItemTemplateID"))
@@ -2686,6 +2710,7 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
 
         function LevelEditor.Append(items,row,number)
             if not allowed[row.arrName] then return end
+            if row.arrName=="Cargo" and not cargoEquipment(row.item) then return end
             local expected={inv=row.inventory,item=identity(row.item),
                 template=FTextStr(ReadProp(row.item,"ItemTemplateID")),seed=ReadProp(row.item,"Seed")}
             local arrayName,index=row.arrName,row.idx

@@ -11,6 +11,19 @@ code=r'''    -- LEVEL_EDITOR_CANDIDATE_BEGIN: inline, no runtime module loader.
     do
         local allowed = {}
         for _, name in ipairs(CATS[1].arrays) do allowed[name] = true end
+        allowed.Cargo=true
+
+        local function cargoEquipment(item)
+            local found,host=pcall(StaticFindObject,"/Script/ES2.Default__InventoryLib")
+            if not found or not Valid(host) then return false end
+            -- Exact reflected EInventoryCategory equipment slots, not ID heuristics.
+            for category=0,7 do
+                local ok,accepted=pcall(function() return host:IsItemValidForInventoryCategory(item,category) end)
+                if not ok then return false end
+                if accepted==true then return true end
+            end
+            return false
+        end
 
         local function identity(object)
             if not Valid(object) then return nil end
@@ -29,6 +42,7 @@ code=r'''    -- LEVEL_EDITOR_CANDIDATE_BEGIN: inline, no runtime module loader.
             local array = Valid(inv) and ReadProp(inv, arrayName) or nil
             local item = index <= ArrayLen(array) and ArrayAt(array,index) or nil
             if not (Valid(pd) and Valid(inv) and Valid(item)) then return nil end
+            if arrayName=="Cargo" and not cargoEquipment(item) then return nil end
             local ok, equipped = pcall(function() return item:IsEquipped() end)
             if not ok or equipped ~= false then return nil end
             local template = FTextStr(ReadProp(item,"ItemTemplateID"))
@@ -119,6 +133,7 @@ code=r'''    -- LEVEL_EDITOR_CANDIDATE_BEGIN: inline, no runtime module loader.
 
         function LevelEditor.Append(items,row,number)
             if not allowed[row.arrName] then return end
+            if row.arrName=="Cargo" and not cargoEquipment(row.item) then return end
             local expected={inv=row.inventory,item=identity(row.item),
                 template=FTextStr(ReadProp(row.item,"ItemTemplateID")),seed=ReadProp(row.item,"Seed")}
             local arrayName,index=row.arrName,row.idx
@@ -148,6 +163,23 @@ source=source.replace(anchor,code+anchor)
 row_anchor='group[#group+1] = { item=item, name=ItemName(item), arrName=arrName, idx=i }'
 assert source.count(row_anchor)==1
 source=source.replace(row_anchor,'group[#group+1] = { item=item, name=ItemName(item), arrName=arrName, idx=i, inventory=Addr(inv) }')
+# Bound diagnostics to changed snapshots, never periodic log spam or mutations.
+scan_start=source.index('    local function ScanCargo()')
+scan_end=source.index('    local function ScanMaterials()',scan_start)
+scan=source[scan_start:scan_end]
+scan=scan.replace('        local total = 0','        local total = 0\n        local cargoSlots,cargoValid=0,0',1)
+scan=scan.replace('                local n = ArrayLen(arr)','                local n = ArrayLen(arr)\n                if arrName=="Cargo" then cargoSlots=n end',1)
+scan=scan.replace('                    if Valid(item) then','                    if Valid(item) then\n                        if arrName=="Cargo" then cargoValid=cargoValid+1 end',1)
+anchor='        return rows, table.concat(parts, "|"), nil, total'
+assert scan.count(anchor)==1
+scan=scan.replace(anchor,'''        local fingerprint=table.concat(parts, "|")
+        if LevelCargoDiagnostics.last~=fingerprint and LevelCargoDiagnostics.count<8 then
+            LevelCargoDiagnostics.last=fingerprint
+            LevelCargoDiagnostics.count=LevelCargoDiagnostics.count+1
+            print("[ES2 Control Deck] LEVEL_CARGO inventory="..Addr(inv).." slots="..cargoSlots.." valid="..cargoValid)
+        end
+        return rows, fingerprint, nil, total''')
+source=source[:scan_start]+'    local LevelCargoDiagnostics={count=0}\n'+scan+source[scan_end:]
 source=source.replace('        ItemMgr.view = view','        ItemMgr.levelSelection = nil\n        ItemMgr.view = view')
 source=source.replace('{type="label",id="im_status",label=""}', '{type="label",id="im_status",label=ItemMgr.levelStatus or ""}')
 source=source.replace('SHIP CARGO  /  READ ONLY','SHIP CARGO  /  EQUIPMENT LEVEL EDITOR')
