@@ -30,6 +30,8 @@ not retain a UObject. Every write resolves InventoryLib:GetInventoryOfCurrentShi
 again, validates the allowed equipment array and compares every identifier.
 Slot replacement, inventory/ship changes, equipping or an intervening level edit
 cancel the request. Failed reads are never treated as a valid identity.
+Revision 2 also clears the previous form when a new selection is rejected, so
+an earlier target cannot remain active after an unsuccessful selection change.
 
 Apply queues one pinned one-shot game-thread callback. The callback checks the
 master switch, menu, active tab/view and exact active selection, then consumes

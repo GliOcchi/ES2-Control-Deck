@@ -58,8 +58,14 @@ code=r'''    -- LEVEL_EDITOR_CANDIDATE_BEGIN: inline, no runtime module loader.
 
         function LevelEditor.Open(arrayName,index)
             if TrainerMasterEnabled ~= true or ItemMgr.view ~= "cargo" then return end
+            ItemMgr.levelSelection=nil
+            ItemMgr.fp=nil
             local item,snapshot=resolve(arrayName,index)
-            if not item then report("[WAIT] Select unequipped equipment in the current ship."); return end
+            if not item then
+                report("[WAIT] Select unequipped equipment in the current ship.")
+                ItemMgr.Tick(true)
+                return
+            end
             ItemMgr.levelSelection=snapshot
             ItemMgr.levelStatus=""
             ItemMgr.fp=nil

@@ -27,7 +27,11 @@ Do not overwrite the installed XP experiment while the user is away.
    a nearby level, then equip/unequip, travel and reload. Confirm native level
    recalculation, correct selection and persistence. Attribute/catalyst editing
    is not part of this candidate. Restore stable script afterward.
-5. **Auto-Harvest** — begin near one spare ordinary mineral node, leave
+5. **Bounded attribute range phase** — use a spare unequipped item with no affix,
+   chip or catalyst. Adjust one eligible native range position, then inspect the
+   game's tooltip and travel/save reload. Reject changed attribute/item forms;
+   native readback alone does not prove save persistence. Restore stable script.
+6. **Auto-Harvest** — begin near one spare ordinary mineral node, leave
    Auto-Collect OFF, compare OFF/ON within 2 km and inspect native pickups/yield.
    Test OFF and travel cancellation. Read capped native-event samples. Restore
    stable script afterward.

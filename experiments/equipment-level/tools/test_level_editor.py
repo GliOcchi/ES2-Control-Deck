@@ -139,6 +139,11 @@ run('''
 local s=f.select(); f.scheduler(true); f.editor.Apply(s)
 assert(f.calls()==0 and f.queued()==0 and f.pinned()==0 and not f.state.levelBusy)
 ''')
+run('''
+local s=f.select(); assert(s)
+f.editor.Open('Cargo',1); f.editor.Apply(s)
+assert(f.state.levelSelection==nil and f.calls()==0 and f.queued()==0)
+''')
 assert source.count('            ItemMgr.levelSelection = nil\n            AB.seen')==2
 print('PASS: full monolith compiles; game-thread-only writes, current ship/item '
       'identity, optimistic level checks, equipped exclusion, invalid numbers, '
