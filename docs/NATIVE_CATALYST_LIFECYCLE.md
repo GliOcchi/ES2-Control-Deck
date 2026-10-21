@@ -196,3 +196,15 @@ catalysts and affix, maps/seed consistency, amount/ammo/condition/cooldown/custo
 state, replacement membership and native equipment/inventory/delegate lifecycle.
 No item replacement or save mutation was attempted. Keep removal unavailable
 until a bounded native sequence is proved; do not trial unrelated reset APIs.
+
+
+## Confirmed dual-mode scope and transaction candidate
+
+The user selected both free application and normal resource-consuming crafting.
+The actions must remain explicit and independent; no fallback after failure.
+CatalystTransactionCandidate now contains a standalone engine-independent request/
+dispatch core with compiled behavioral fixtures. It freezes mode/ID/selection,
+rechecks state after preflight, consumes before effects and verifies the chosen
+mode's native/resource outcome without retry. It is not a native adapter or a
+catalyst-install feature. The existing Lua editor remains inspection-only until
+actual native object/ABI/resource/derived-state validation is implemented.
