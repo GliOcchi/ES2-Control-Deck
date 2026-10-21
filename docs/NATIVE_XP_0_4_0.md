@@ -114,7 +114,13 @@ Load a save below the game level cap. Ctrl+Alt+F8 enables BOTH XP options at 2x.
 Defeat one ordinary near-level enemy and, if available, one at least four levels
 below the player. Do not use Numpad 5. Ctrl+Alt+F9 returns BOTH options OFF;
 defeat one more ordinary enemy to capture restoration. The native observer logs
-entry XP, resulting XP and the single original grant. The expected combined
+entry XP, resulting XP and the single original grant.
+The grant observation also reads PlayerData level/XP before and after the original
+call, resolving current game-instance/player-data pointers each time. It logs
+player_delta only when both reads succeed for the same PlayerData address;
+unavailable is not interpreted as zero. No object is retained beyond that call.
+This can distinguish actual progression from AddXP's non-success-indicating bool.
+The expected combined
 value for an eligible ordinary enemy is entry XP times 2, with no level reduction.
 The user should report completion; read UE4SS.log directly.
 

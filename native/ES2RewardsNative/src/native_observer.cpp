@@ -6,6 +6,7 @@
 #include <MinHook.h>
 #include <array>
 #include <atomic>
+#include <cmath>
 #include <cstring>
 #include <filesystem>
 #include <format>
@@ -118,13 +119,38 @@ void detour_death(void* component, void* owner, void* causer, void* instigator) 
         display(read_at<float>(component, build::xp)), scope.grants)); });
 }
 
+struct PlayerSnapshot {
+    std::uintptr_t address{};
+    std::optional<std::int32_t> level;
+    std::optional<float> xp;
+};
+PlayerSnapshot player_snapshot() noexcept {
+    const auto module = reinterpret_cast<void*>(GetModuleHandleW(nullptr));
+    const auto instance = read_at<std::uintptr_t>(module, build::game_instance_pointer);
+    if (!instance || !*instance) return {};
+    const auto player = read_at<std::uintptr_t>(reinterpret_cast<void*>(*instance), build::player_data);
+    if (!player || !*player) return {};
+    auto* data = reinterpret_cast<void*>(*player);
+    return {*player, read_at<std::int32_t>(data, build::player_level), read_at<float>(data, build::player_xp)};
+}
+
 bool detour_grant(float xp, bool hide, bool ignore_cap, float delay) {
     auto* scope = xp_scope;
     const bool capture = accepting.load() && scope && scope->id && ++scope->grants <= 4;
-    if (capture) diagnostic([&] { say(std::format(L"BEGIN id={} xp.grant thread={} owner=0x{:x} xp={} hide={} ignore_cap={} delay={}",
-        scope->id, GetCurrentThreadId(), scope->owner, xp, hide, ignore_cap, delay)); });
+    PlayerSnapshot before{};
+    if (capture) diagnostic([&] {
+        before = player_snapshot();
+        say(std::format(L"BEGIN id={} xp.grant thread={} owner=0x{:x} xp={} hide={} ignore_cap={} delay={} player_level={} player_xp={}",
+        scope->id, GetCurrentThreadId(), scope->owner, xp, hide, ignore_cap, delay,display(before.level),display(before.xp))); });
     const bool result = original_grant(xp, hide, ignore_cap, delay);
-    if (capture) diagnostic([&] { say(std::format(L"END id={} xp.grant result={}", scope->id, result)); });
+    if (capture) diagnostic([&] {
+        const auto after = player_snapshot();
+        std::optional<float> delta;
+        if (before.address && before.address==after.address && before.xp && after.xp &&
+            std::isfinite(*before.xp) && std::isfinite(*after.xp) && std::isfinite(*after.xp-*before.xp))
+            delta = *after.xp-*before.xp;
+        say(std::format(L"END id={} xp.grant result={} player_level={} player_xp={} player_delta={}",
+            scope->id,result,display(after.level),display(after.xp),display(delta))); });
     return result;
 }
 

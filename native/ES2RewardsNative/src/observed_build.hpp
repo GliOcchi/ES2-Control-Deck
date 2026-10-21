@@ -18,4 +18,9 @@ inline constexpr std::uintptr_t loot_entries_num = 0x140;
 inline constexpr std::uintptr_t spawned_pickups_num = 0x130;
 inline constexpr std::uintptr_t loot_quantity = 0x124;
 inline constexpr std::uintptr_t xp = 0xb8;
+// AddXP's verified RIP-relative InstancePointer load, then the same fields it uses.
+inline constexpr std::uintptr_t game_instance_pointer = 0x9957938;
+inline constexpr std::uintptr_t player_data = 0x1c0;
+inline constexpr std::uintptr_t player_level = 0x128;
+inline constexpr std::uintptr_t player_xp = 0x12c;
 }

@@ -19,6 +19,9 @@ sections_start = pe + 24 + struct.unpack_from("<H", image, pe + 20)[0]
 sections = [struct.unpack_from("<8sIIIIIIHHI", image, sections_start + i * 40) for i in range(section_count)]
 targets = re.findall(r'\{L"([^"]+)",\s*(0x[0-9a-f]+),\s*\{([^}]+)\}', source)
 assert len(targets) == 4
+grant_data = bytes(int(x,16) for x in re.findall(r"0x[0-9a-f]+", next(t[2] for t in targets if t[0]=="xp.grant")))
+assert grant_data[4:7] == bytes.fromhex("488b0d")
+assert 0x60779c0 + 11 + struct.unpack_from("<i",grant_data,7)[0] == 0x9957938
 verified = []
 for name, value, data in targets:
     rva = int(value, 16)
