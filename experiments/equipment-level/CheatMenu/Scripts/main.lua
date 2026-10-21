@@ -2466,7 +2466,7 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
                 for i = 1, n do
                     local item = ArrayAt(arr, i)
                     if Valid(item) then
-                        group[#group+1] = { item=item, name=ItemName(item), arrName=arrName, idx=i }
+                        group[#group+1] = { item=item, name=ItemName(item), arrName=arrName, idx=i, inventory=Addr(inv) }
                     end
                 end
             end
@@ -2623,12 +2623,15 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
             print("[ES2 Control Deck] Level editor: " .. message)
         end
 
-        function LevelEditor.Open(arrayName,index)
+        function LevelEditor.Open(arrayName,index,expected)
             if TrainerMasterEnabled ~= true or ItemMgr.view ~= "cargo" then return end
             ItemMgr.levelSelection=nil
             ItemMgr.fp=nil
             local item,snapshot=resolve(arrayName,index)
-            if not item then
+            if not item or type(expected)~="table" or not expected.inv or not expected.item
+                or not expected.template or type(expected.seed)~="number"
+                or snapshot.inv~=expected.inv or snapshot.item~=expected.item
+                or snapshot.template~=expected.template or snapshot.seed~=expected.seed then
                 report("[WAIT] Select unequipped equipment in the current ship.")
                 ItemMgr.Tick(true)
                 return
@@ -2683,10 +2686,13 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
 
         function LevelEditor.Append(items,row,number)
             if not allowed[row.arrName] then return end
+            local expected={inv=row.inventory,item=identity(row.item),
+                template=FTextStr(ReadProp(row.item,"ItemTemplateID")),seed=ReadProp(row.item,"Seed")}
+            local arrayName,index=row.arrName,row.idx
             local controls=items[#items].items
             controls[#controls+1]={type="button",id="im_edit_open"..number,label="EDIT LEVEL",
                 variant="secondary",tooltip="Edit unequipped equipment. Level changes recalculate item attributes.",
-                onClick=function() LevelEditor.Open(row.arrName,row.idx) end}
+                onClick=function() LevelEditor.Open(arrayName,index,expected) end}
             local selection=ItemMgr.levelSelection
             if not selection or selection.arrayName~=row.arrName or selection.index~=row.idx then return end
             local item,current=resolve(selection.arrayName,selection.index)

@@ -78,3 +78,19 @@ path with its semantics made explicit before enabling controls.
 
 Control Deck is based on EVERSPACE 2 Cheat Menu by Jackzxy123:
 https://www.nexusmods.com/everspace2/mods/19 . Existing MIT UI notices are retained.
+
+
+## Rendered-row identity correction (2026-10-21)
+
+The rendered button now captures scalar inventory/item address, template and
+seed identity. Clicking re-resolves the live slot and refuses a different item
+or inventory before opening the form. This closes a race where inventory
+compaction or a ship switch could select a new item under an old row label.
+The old form is cleared on refusal; no native mutation is queued. Later apply
+and readback identity checks remain in place. No UObject is retained by this
+new selection snapshot.
+
+Actual generated callbacks pass inventory/item/template/seed change fixtures.
+A negative control runs the same fixtures against the archived prior overlay
+and fails specifically at STALE_RENDER_ROW_ACCEPTED for both candidates.
+This is offline behavioral evidence; gameplay remains pending.

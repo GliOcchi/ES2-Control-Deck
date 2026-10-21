@@ -67,7 +67,13 @@ local function print() end
 expose=r'''
 return {
  editor=LevelEditor,state=ItemMgr,item=item,inv=inv,gi=gi,pd=pd,
- select=function() LevelEditor.Open('PrimaryWeapons',1); return ItemMgr.levelSelection end,
+ row=function() return {arrName='PrimaryWeapons',idx=1,item=item,inventory=tostring(inv.address)} end,
+ select=function()
+  local items={{type='row',items={{type='label',label='Weapon'}}}}
+  LevelEditor.Append(items,{arrName='PrimaryWeapons',idx=1,item=item,inventory=tostring(inv.address)},1)
+  items[1].items[2].onClick()
+  return ItemMgr.levelSelection
+ end,
  input=function(v) value=v end,
  calls=function() return nativeCalls end,
  mode=function(m) mode=m end,
@@ -115,12 +121,12 @@ f.item.equipped=nil; assert(f.select()==nil)
 ''')
 run('''
 local items={{type='row',items={{type='label',label='Weapon'}}}}
-f.editor.Append(items,{arrName='PrimaryWeapons',idx=1},1)
+f.editor.Append(items,f.row(),1)
 assert(#items==1 and #items[1].items==2)
 assert(items[1].items[2].id=='im_edit_open1')
 items[1].items[2].onClick(); assert(f.state.levelSelection)
 items={{type='row',items={{type='label',label='Weapon'}}}}
-f.editor.Append(items,{arrName='PrimaryWeapons',idx=1},1)
+f.editor.Append(items,f.row(),1)
 assert(#items==3 and items[3].id=='im_edit_level_row')
 assert(items[3].items[1].default==10)
 assert(f.calls()==0 and f.queued()==0)
@@ -143,6 +149,17 @@ run('''
 local s=f.select(); assert(s)
 f.editor.Open('Cargo',1); f.editor.Apply(s)
 assert(f.state.levelSelection==nil and f.calls()==0 and f.queued()==0)
+''')
+for mutation in [
+    'f.switchInventory()', 'f.inv.PrimaryWeapons[1]=setmetatable({address=888},{__index=f.item})',
+    'f.item.Seed=124', 'f.item.ItemTemplateID="reused_address"',
+]:
+    run('''
+local items={{type='row',items={{type='label',label='Weapon'}}}}
+f.editor.Append(items,f.row(),1)
+''' + mutation + '''
+items[1].items[2].onClick()
+assert(f.state.levelSelection==nil and f.calls()==0 and f.queued()==0,'STALE_RENDER_ROW_ACCEPTED')
 ''')
 assert source.count('            ItemMgr.levelSelection = nil\n            AB.seen')==2
 print('PASS: full monolith compiles; game-thread-only writes, current ship/item '

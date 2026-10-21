@@ -75,10 +75,14 @@ expose=r'''
 return {
  editor=AttributeEditor,state=ItemMgr,item=item,inv=inv,gi=gi,
  attribute=backing,value=valueBacking,
+ row=function() return {arrName='PrimaryWeapons',idx=1,item=item,inventory=tostring(inv.address)} end,
  form=function()
-  AttributeEditor.Open('PrimaryWeapons',1)
   local items={{type='row',items={{type='label',label='Weapon'}}}}
-  AttributeEditor.Append(items,{arrName='PrimaryWeapons',idx=1},1)
+  local row={arrName='PrimaryWeapons',idx=1,item=item,inventory=tostring(inv.address)}
+  AttributeEditor.Append(items,row,1)
+  items[1].items[2].onClick()
+  items={{type='row',items={{type='label',label='Weapon'}}}}
+  AttributeEditor.Append(items,row,1)
   return items
  end,
  apply=function(items)
@@ -165,6 +169,17 @@ run('''
 local form=f.form(); assert(f.state.attributeSelection)
 f.editor.Open('Cargo',1); f.apply(form)
 assert(f.state.attributeSelection==nil and f.calls()==0 and f.queued()==0)
+''')
+for mutation in [
+    'f.switchInventory()', 'f.inv.PrimaryWeapons[1]=setmetatable({address=888},{__index=f.item})',
+    'f.item.Seed=124', 'f.item.ItemTemplateID="reused_address"',
+]:
+    run('''
+local items={{type='row',items={{type='label',label='Weapon'}}}}
+f.editor.Append(items,f.row(),1)
+''' + mutation + '''
+items[1].items[2].onClick()
+assert(f.state.attributeSelection==nil and f.calls()==0 and f.queued()==0,'STALE_RENDER_ROW_ACCEPTED')
 ''')
 assert source.count('            ItemMgr.attributeSelection = nil\n            AB.seen')==2
 print('PASS: full Lua 5.4 monolith; actual UI callbacks, scalar current-ship identity, '

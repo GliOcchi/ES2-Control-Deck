@@ -82,12 +82,15 @@
             Status(message)
             print("[ES2 Control Deck] Attribute editor: "..message)
         end
-        function AttributeEditor.Open(arrayName,index)
+        function AttributeEditor.Open(arrayName,index,expected)
             if TrainerMasterEnabled~=true or ItemMgr.view~="cargo" then return end
             ItemMgr.attributeSelection=nil
             ItemMgr.fp=nil
             local item,snapshot=resolve(arrayName,index)
-            if not item then
+            if not item or type(expected)~="table" or not expected.inv or not expected.item
+                or not expected.template or not finite(expected.seed)
+                or snapshot.inv~=expected.inv or snapshot.item~=expected.item
+                or snapshot.template~=expected.template or snapshot.seed~=expected.seed then
                 report("[WAIT] Select unequipped equipment without affixes, chips or catalysts.")
                 ItemMgr.Tick(true)
                 return
@@ -141,10 +144,13 @@
         end
         function AttributeEditor.Append(items,row,number)
             if not allowed[row.arrName] then return end
+            local expected={inv=row.inventory,item=address(row.item),
+                template=FTextStr(ReadProp(row.item,"ItemTemplateID")),seed=ReadProp(row.item,"Seed")}
+            local arrayName,index=row.arrName,row.idx
             local controls=items[#items].items
             controls[#controls+1]={type="button",id="im_attr_open"..number,label="ATTRIBUTES",variant="secondary",
                 tooltip="Adjust native attribute ranges on unequipped equipment without affixes, chips or catalysts.",
-                onClick=function() AttributeEditor.Open(row.arrName,row.idx) end}
+                onClick=function() AttributeEditor.Open(arrayName,index,expected) end}
             local selection=ItemMgr.attributeSelection
             if not selection or selection.item.arrayName~=row.arrName or selection.item.index~=row.idx then return end
             local item,current=resolve(row.arrName,row.idx)

@@ -23,11 +23,11 @@ Do not overwrite the installed XP experiment while the user is away.
    OFF/ON and travel around initialization. Inspect retained one-shot behavior,
    full inventory handling and ordinary container interaction. Restore stable
    main.lua before another independent Lua candidate.
-4. **Equipment native level phase** — use spare unequipped ordinary equipment,
+4. **Equipment native level phase (candidate r3)** — use spare unequipped ordinary equipment,
    a nearby level, then equip/unequip, travel and reload. Confirm native level
    recalculation, correct selection and persistence. Attribute/catalyst editing
    is not part of this candidate. Restore stable script afterward.
-5. **Bounded attribute range phase** — use a spare unequipped item with no affix,
+5. **Bounded attribute range phase (candidate r2)** — use a spare unequipped item with no affix,
    chip or catalyst. Adjust one eligible native range position, then inspect the
    game's tooltip and travel/save reload. Reject changed attribute/item forms;
    native readback alone does not prove save persistence. Restore stable script.

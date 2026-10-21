@@ -6,6 +6,9 @@ parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--baseline',type=Path,default=ROOT.parents[1]/'ControlDeck/CheatMenu/Scripts/main.lua')
 source=parser.parse_args().baseline.read_text(encoding='utf-8')
 fragment=(ROOT/'tools/attribute_editor.fragment.lua').read_text(encoding='utf-8')
+row_anchor='group[#group+1] = { item=item, name=ItemName(item), arrName=arrName, idx=i }'
+assert source.count(row_anchor)==1
+source=source.replace(row_anchor,'group[#group+1] = { item=item, name=ItemName(item), arrName=arrName, idx=i, inventory=Addr(inv) }')
 source=source.replace('    function ItemMgr.Select(view)',fragment+'\n    function ItemMgr.Select(view)')
 source=source.replace('        ItemMgr.view = view','        ItemMgr.attributeSelection = nil\n        ItemMgr.view = view')
 source=source.replace('{type="label",id="im_status",label=""}','{type="label",id="im_status",label=ItemMgr.attributeStatus or ""}')
