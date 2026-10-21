@@ -1,4 +1,4 @@
-# Compact item overview and cargo sorting candidate r5
+# Compact item overview and cargo sorting candidate r6
 
 Separate candidate based on Equipment Level r4 (source commit
 0b7d903d007c51707df73f93ce304ce1867b1d8a) and the frozen shared UI. Not installed.
@@ -24,6 +24,15 @@ retain session collapse state across content rebuilds. Cargo sort controls are
 siblings of the header button, so their clicks do not toggle the fold and they
 remain available when cargo rows are hidden. Other fold users retain their
 existing behavior. No menu settings, item data or save mutations are added.
+R6 preserves that behavior with an opt-in divider header: a transparent 14x18
+leading minus/plus hit target, plain muted left-aligned name and a one-pixel
+hairline matching the former section label. Only the leading mark toggles the
+body. The title and line are not buttons. Legacy Fold headers are unchanged.
+Cargo sort controls stay adjacent to the title before the extending rule.
+Their 24px size is retained. A dark one-pixel frame matches common/device tile
+colors; transparent input chrome removes the extra pale Button outline. Four
+one-pixel dark edge strips mask the original art's bright outer rim without
+tinting its inner glyph or loading/replacing its texture.
 Shorter equipment rows are centered against the longest equipment row. Four
 weapons above six modules use a 62px leading spacer (56px slots, 6px gaps).
 Consumables and devices remain separate rows. R2 opened successfully in game,
@@ -93,6 +102,8 @@ refusal, level badge alignment and art/text outside the button content subtree.
 R5 also tests module order, four fold specifications, the actual Fold validator,
 collapse/reopen and state retention across rebuild, separate header-sort hit
 targets, 24/18px geometry and badge contrast across all six rarities.
+R6 exercises the leading-only toggle hierarchy, persistent divider fold state,
+legacy-header compatibility and four one-pixel sorting-art edge strips.
 The original level-editor lifecycle and classification suite also passes.
 Fixtures do not validate UMG pixel layout or frame timing. R1's mocked successful
 soft pointer did not reproduce the runtime native copy failure; r2 explicitly
@@ -103,14 +114,14 @@ show Nano Plating armor changing from 2034 at level 17 to 3174 at level 20.
 Save/reload persistence is not established by that evidence alone.
 
 R3 remained playable but the screenshot exposed layout/resource problems.
-The r4 screenshot confirms item and sorting icons now render. Next: inspect r5
-dark borders/level readability, native module order, compact sort controls and
-minus/plus groups; then check
+The user approved r5 item colors and asked to restore the old divider appearance
+with only the first mark clickable. Next: inspect r6 divider headers, leading
+minus/plus toggles and thin dark sorting-control rims; then check
 sorting and EDIT LEVEL scroll retention low in the list.
 Keep rewards OFF for this UI check. Applying another level change is optional.
 Install only after game closure and exclusive rewards-DLL readiness, with fresh
 verified backups of both installed Lua files and all existing saves. Rollback
-restores the two backed-up Lua files together. R5 expects the installed r4 pair
+restores the two backed-up Lua files together. R6 expects the installed r5 pair
 as its baseline, although generation still derives from r4/frozen UI. Do not overwrite the pending
 installation while the game is running.
 

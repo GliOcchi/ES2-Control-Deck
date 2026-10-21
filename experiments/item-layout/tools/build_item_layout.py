@@ -31,6 +31,10 @@ ui=ui.replace(anchor,anchor+'\n'+(ROOT/'tools/grid_leading.fragment.lua').read_t
 anchor='    umg.AddToContent(ctx, headerBtn, { fillVertical = true })'
 assert ui.count(anchor)==1
 ui=ui.replace(anchor,(ROOT/'tools/fold_header.fragment.lua').read_text(encoding='utf-8'))
+start=ui.index('    local headerBtn =',ui.index('function Fold.build('))
+end=ui.index('\n    local body =',start)
+old_header=ui[start:end].replace('    local headerBtn =','    headerBtn =',1).replace('    local mark =','    mark =',1)
+ui=ui[:start]+'    local headerBtn,mark\n    if item.dividerHeader==true then\n'+(ROOT/'tools/divider_header.fragment.lua').read_text(encoding='utf-8')+'\n    else\n'+old_header+'\n    end\n'+ui[end:]
 anchor='    local reg = Registry()\n    for i, child in ipairs(item.items) do'
 start=ui.index('function Fold.validate(');end=ui.index('function Fold.seed(',start)
 chunk=ui[start:end];assert chunk.count(anchor)==1

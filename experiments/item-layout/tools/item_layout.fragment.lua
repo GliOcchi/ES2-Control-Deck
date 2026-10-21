@@ -89,7 +89,7 @@
                 if #group==0 then return end
                 table.sort(group,slotsLess)
                 local body={}
-                items[#items+1]={type="fold",id="im_group_"..title,label=title,collapsed=false,items=body}
+                items[#items+1]={type="fold",id="im_group_"..title,label=title,dividerHeader=true,collapsed=false,items=body}
                 local controls=nil
                 local previousBand=nil
                 local gridRows={}
@@ -114,7 +114,7 @@
             grid("DEVICES",devices)
             table.sort(cargo,ItemLayout.Less)
             local cargoBody={}
-            items[#items+1]={type="fold",id="im_group_CARGO",label="CARGO",collapsed=false,items=cargoBody,headerItems={
+            items[#items+1]={type="fold",id="im_group_CARGO",label="CARGO",dividerHeader=true,collapsed=false,items=cargoBody,headerItems={
                 {type="button",id="im_sort_type",label="#",sortIcon="type",active=ItemLayout.sort=="type",
                     tooltip="Type first, then name A–Z. Click again for name A–Z only.",onClick=function() ItemLayout.Sort("type") end},
                 {type="button",id="im_sort_level",label="*",sortIcon="level",active=ItemLayout.sort=="level",

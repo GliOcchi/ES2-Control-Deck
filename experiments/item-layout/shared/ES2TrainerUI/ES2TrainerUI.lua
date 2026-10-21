@@ -2903,6 +2903,8 @@ function Button.build(ctx)
         umg.SetLabelText(label,item.label);umg.StyleText(label,14,ctx.config.colors.textPrimary)
         size:SetWidthOverride(24);size:SetHeightOverride(24);size:SetContent(frame)
         frame:SetPadding({Left=1,Top=1,Right=1,Bottom=1});frame:SetContent(overlay)
+        local rimColor={R=.10,G=.12,B=.13,A=1}
+        frame:SetBrushColor(rimColor)
         local buttonSlot=overlay:AddChildToOverlay(button)
         buttonSlot:SetHorizontalAlignment(0);buttonSlot:SetVerticalAlignment(0)
         local stem="icon_sorting_"..item.sortIcon.."_28x28_2x"
@@ -2920,7 +2922,20 @@ function Button.build(ctx)
         if ok and texture then
             local image=umg.Construct("/Script/UMG.Image",overlay,ctx.namePrefix.."_SortArt")
             image:SetBrushFromTexture(texture,false)
-            image:SetDesiredSizeOverride({X=18,Y=18});visual=image
+            image:SetDesiredSizeOverride({X=18,Y=18})
+            local artSize=umg.Construct("/Script/UMG.SizeBox",overlay,ctx.namePrefix.."_ArtSize")
+            local artOverlay=umg.Construct("/Script/UMG.Overlay",artSize,ctx.namePrefix.."_ArtOverlay")
+            artSize:SetWidthOverride(18);artSize:SetHeightOverride(18);artSize:SetContent(artOverlay)
+            local artSlot=artOverlay:AddChildToOverlay(image)
+            artSlot:SetHorizontalAlignment(0);artSlot:SetVerticalAlignment(0)
+            for i,edge in ipairs({{2,1,18,1},{2,3,18,1},{1,2,1,18},{3,2,1,18}}) do
+                local edgeSize=umg.Construct("/Script/UMG.SizeBox",artOverlay,ctx.namePrefix.."_EdgeSize_"..i)
+                local line=umg.Construct("/Script/UMG.Border",edgeSize,ctx.namePrefix.."_Edge_"..i)
+                line:SetBrushColor(rimColor);edgeSize:SetWidthOverride(edge[3]);edgeSize:SetHeightOverride(edge[4]);edgeSize:SetContent(line)
+                local slot=artOverlay:AddChildToOverlay(edgeSize)
+                slot:SetHorizontalAlignment(edge[1]);slot:SetVerticalAlignment(edge[2])
+            end
+            visual=artSize
         end
         visual:SetVisibility(3)
         local visualSlot=overlay:AddChildToOverlay(visual)
@@ -2930,6 +2945,7 @@ function Button.build(ctx)
         local ctrl={kind="button",sectionId=ctx.section.id,item=item,widget=button,
             labelWidget=label,sizer=size,enabled=true,wasPressed=false}
         Button.applyChrome(ctrl,ctx)
+        button:SetBackgroundColor({R=0,G=0,B=0,A=0})
         table.insert(ctx.liveControls,ctrl)
         return
     end
@@ -4030,7 +4046,44 @@ function Fold.build(ctx)
     local fontSize = ctx.config.fontHint or ctx.config.fontSection or 14
     local namePrefix = ctx.namePrefix
 
-    local headerBtn = umg.Construct("/Script/UMG.Button", ctx.contentBox, namePrefix .. "_Hdr")
+    local headerBtn,mark
+    if item.dividerHeader==true then
+    -- ITEM_DIVIDER_HEADER_BEGIN: only the leading +/- is interactive.
+    local headerRow=umg.Construct("/Script/UMG.HorizontalBox",ctx.contentBox,namePrefix.."_Divider")
+    local markSize=umg.Construct("/Script/UMG.SizeBox",headerRow,namePrefix.."_MarkSize")
+    local markOverlay=umg.Construct("/Script/UMG.Overlay",markSize,namePrefix.."_MarkOverlay")
+    headerBtn=umg.Construct("/Script/UMG.Button",markOverlay,namePrefix.."_Toggle")
+    headerBtn:SetBackgroundColor({R=0,G=0,B=0,A=0});headerBtn:SetClickMethod(1)
+    markSize:SetWidthOverride(14);markSize:SetHeightOverride(18);markSize:SetContent(markOverlay)
+    local inputSlot=markOverlay:AddChildToOverlay(headerBtn)
+    inputSlot:SetHorizontalAlignment(0);inputSlot:SetVerticalAlignment(0)
+    mark=umg.Construct("/Script/UMG.TextBlock",markOverlay,namePrefix.."_Mark")
+    umg.StyleText(mark,fontSize,colors.sectionMark);umg.SetLabelText(mark,Mark(collapsed));mark:SetVisibility(3)
+    local markSlot=markOverlay:AddChildToOverlay(mark)
+    markSlot:SetHorizontalAlignment(2);markSlot:SetVerticalAlignment(2)
+    local leading=headerRow:AddChildToHorizontalBox(markSize)
+    leading:SetVerticalAlignment(2);leading:SetPadding({Left=0,Top=0,Right=4,Bottom=0})
+    local title=umg.Construct("/Script/UMG.TextBlock",headerRow,namePrefix.."_Title")
+    umg.StyleText(title,fontSize,colors.textMuted);umg.SetLabelText(title,tostring(item.label))
+    local titleSlot=headerRow:AddChildToHorizontalBox(title)
+    titleSlot:SetVerticalAlignment(2);titleSlot:SetPadding({Left=0,Top=0,Right=9,Bottom=0})
+    local oldBox,oldItem,oldPrefix,oldLayout=ctx.contentBox,ctx.item,ctx.namePrefix,ctx.layout
+    ctx.contentBox=headerRow;ctx.layout="horizontal"
+    for i,control in ipairs(item.headerItems or {}) do
+        ctx.item=control;ctx.namePrefix=namePrefix.."_HeaderAction_"..i
+        Registry().get(control.type).build(ctx)
+    end
+    ctx.contentBox,ctx.item,ctx.namePrefix,ctx.layout=oldBox,oldItem,oldPrefix,oldLayout
+    local ruleSize=umg.Construct("/Script/UMG.SizeBox",headerRow,namePrefix.."_RuleSize")
+    local rule=umg.Construct("/Script/UMG.Border",ruleSize,namePrefix.."_Rule")
+    ruleSize:SetHeightOverride(1);rule:SetBrushColor({R=.227,G=.271,B=.298,A=.36});ruleSize:SetContent(rule)
+    local ruleSlot=headerRow:AddChildToHorizontalBox(ruleSize)
+    ruleSlot:SetSize({SizeRule=1,Value=1});ruleSlot:SetVerticalAlignment(2)
+    umg.AddToContent(ctx,headerRow);umg.AddItemPad(ctx,namePrefix.."_HeaderPad",7)
+    -- ITEM_DIVIDER_HEADER_END
+
+    else
+    headerBtn = umg.Construct("/Script/UMG.Button", ctx.contentBox, namePrefix .. "_Hdr")
     pcall(function()
         headerBtn:SetBackgroundColor(colors.sectionHeaderBg)
         if headerBtn.SetClickMethod then
@@ -4049,7 +4102,7 @@ function Fold.build(ctx)
         titleSlot:SetVerticalAlignment(2)
     end)
 
-    local mark = umg.Construct("/Script/UMG.TextBlock", headerRow, namePrefix .. "_Mark")
+    mark = umg.Construct("/Script/UMG.TextBlock", headerRow, namePrefix .. "_Mark")
     umg.StyleText(mark, fontSize, colors.sectionMark)
     umg.SetLabelText(mark, Mark(collapsed))
     local markSlot = headerRow:AddChildToHorizontalBox(mark)
@@ -4080,6 +4133,8 @@ function Fold.build(ctx)
     end
     -- ITEM_FOLD_HEADER_END
 
+
+    end
 
     local body = umg.Construct("/Script/UMG.VerticalBox", ctx.contentBox, namePrefix .. "_Body")
     umg.AddToContent(ctx, body)

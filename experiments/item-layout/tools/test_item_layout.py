@@ -223,7 +223,7 @@ local function widget(kind)
  return setmetatable(o,{__index=function(self,k)
   if k=='SetPadding' and kind=='Button' then return nil end
   if k=='AddChildToOverlay' then return function(_,child) child.parent=self;return widget('slot') end end
-  if k=='SetContent' then return function(_,child) self.content=child end end
+  if k=='SetContent' then return function(_,child) self.content=child;child.parent=self end end
   if k=='SetBrushFromTexture' then return function(_,value,match) assert(value==texture and match==false);self.texture=value end end
   if k=='SetDesiredSizeOverride' then return function(_,v) self.desired=v end end
   if k=='SetWidthOverride' or k=='SetHeightOverride' then return function(_,v) self[k]=v end end
@@ -247,9 +247,13 @@ rt.globals().icons=rt.execute(icon_fixture)
 rt.execute(r'''
 icons.build();local c=icons.ctx.liveControls[1]
 assert(c.widget.tooltip=='Sort by type')
-local art=nil;for _,w in ipairs(icons.created) do if w.texture then art=w end end
-assert(art and art.parent==c.widget.parent and art.parent.kind=='/Script/UMG.Overlay')
+local art=nil;for _,w in ipairs(icons.created) do if rawget(w,'texture') then art=w end end
+assert(art and art.parent.parent.parent==c.widget.parent and art.parent.kind=='/Script/UMG.Overlay')
 assert(c.sizer.SetWidthOverride==24 and c.sizer.SetHeightOverride==24 and art.desired.X==18 and art.desired.Y==18)
+local edges=0;for _,w in ipairs(icons.created) do
+ local x,y=rawget(w,'SetWidthOverride'),rawget(w,'SetHeightOverride')
+ if (x==18 and y==1) or (x==1 and y==18) then edges=edges+1 end
+end;assert(edges==4)
 assert(icons.lookups[1]=='/Game/UI/Images/Icons/Sort/icon_sorting_type_28x28_2x.icon_sorting_type_28x28_2x')
 icons.setMode('missing');icons.ctx.item.sortIcon='level';icons.ctx.item.label='*';icons.build()
 assert(icons.ctx.liveControls[2].labelWidget.text=='*' and icons.ctx.liveControls[2].labelWidget.parent==icons.ctx.liveControls[2].widget.parent)
@@ -263,7 +267,7 @@ local hovered=nil
 local function widget(kind)
  local o={kind=kind}
  return setmetatable(o,{__index=function(self,k)
-  if k=='AddChildToHorizontalBox' then return function(_,child) child.parent=self;return widget('slot') end end
+  if k=='AddChildToHorizontalBox' or k=='AddChildToOverlay' then return function(_,child) child.parent=self;return widget('slot') end end
   if k=='SetContent' then return function(_,child) child.parent=self;self.content=child end end
   if k=='SetVisibility' then return function(_,v) self.visibility=v end end
   return function() end
@@ -291,7 +295,7 @@ end
 local fold=(function()
 MODULE
 end)()
-local item={type='fold',id='cargo',label='CARGO',collapsed=false,
+local item={type='fold',id='cargo',label='CARGO',dividerHeader=true,collapsed=false,
  items={{type='label',label='Body'}},headerItems={{type='button',id='sort',label='#'}}}
 local ctx={umg=umg,item=item,contentBox=widget('root'),namePrefix='fold',config={},liveControls={},
  section={id='items'},foldCollapsedByKey={},ValueKey=function(s,i) return s..'.'..i end,Input=input,ReclaimMenuInput=function() end}
@@ -303,7 +307,7 @@ local f,c=foldtest.fold,foldtest.ctx
 f.validate(c.item,'items',1);f.build(c)
 local sort,ctrl=c.liveControls[1],c.liveControls[#c.liveControls]
 assert(ctrl.kind=='fold' and ctrl.body.visibility==0 and ctrl.mark.text=='-')
-assert(sort.widget.parent==ctrl.widget.parent and ctrl.body.parent~=sort.widget.parent)
+assert(sort.widget.parent==ctrl.widget.parent.parent.parent and ctrl.body.parent~=sort.widget.parent)
 foldtest.hover(sort.widget);assert(f.pollClick(ctrl,c)==false and ctrl.body.visibility==0)
 foldtest.hover(ctrl.widget);assert(f.pollClick(ctrl,c)==true)
 assert(ctrl.body.visibility==1 and ctrl.mark.text=='+' and c.foldCollapsedByKey['items.cargo']==true)
@@ -311,5 +315,7 @@ c.liveControls={};f.build(c);ctrl=c.liveControls[#c.liveControls]
 assert(ctrl.collapsed==true and ctrl.body.visibility==1,'Rebuild must preserve fold state')
 foldtest.hover(ctrl.widget);f.pollClick(ctrl,c);assert(ctrl.body.visibility==0 and ctrl.mark.text=='-')
 c.item.headerItems[1].type='label';assert(not pcall(function() f.validate(c.item,'items',1) end))
+c.item.headerItems[1].type='button';c.item.dividerHeader=false;c.liveControls={};f.build(c)
+assert(c.liveControls[#c.liveControls].kind=='fold','Legacy fold header still builds')
 ''')
-print('PASS r5: native module order; four expanded-by-default folds, persistent collapse/reopen and sibling sort controls; 24px buttons/18px art; opaque rarity badges contrast >6.5:1 with white across all rarities; prior name/icon/geometry/sort/slot/scroll fixtures and monolith compilation retained. Runtime visual verification pending.')
+print('PASS r6: divider headers with leading-only toggle, state retention and independent cargo sort; legacy fold compatibility; 24px/18px geometry and art edge cover; approved palette/order/icon/scroll tests and both monolith compilations retained. Runtime visual verification pending.')
