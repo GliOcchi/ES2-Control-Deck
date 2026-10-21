@@ -24,7 +24,10 @@ ui=(ROOT.parents[1]/'ControlDeck/shared/ES2TrainerUI/ES2TrainerUI.lua').read_tex
 assert hashlib.sha256(ui.encode()).hexdigest().upper()=='601397287D17E9248B69BBC0D3EDFAD077D4C37CE6712F64BB71064F749A0E4C'
 anchor='    local iid = tostring(item.id or "")'
 assert ui.count(anchor)==1
-ui=ui.replace(anchor,(ROOT/'tools/tile_build.fragment.lua').read_text(encoding='utf-8')+'\n'+anchor)
+ui=ui.replace(anchor,(ROOT/'tools/sort_icon.fragment.lua').read_text(encoding='utf-8')+'\n'+(ROOT/'tools/tile_build.fragment.lua').read_text(encoding='utf-8')+'\n'+anchor)
+anchor='    local parentLayout = ctx.layout\n    ctx.layout = nil\n    umg.AddToContent(ctx, rowBox, { fillVertical = false })'
+assert ui.count(anchor)==1
+ui=ui.replace(anchor,anchor+'\n'+(ROOT/'tools/grid_leading.fragment.lua').read_text(encoding='utf-8'))
 anchor='        onToggle = section.onToggle,\n        tab = Tabs.ResolveSectionTab(S, section),'
 assert ui.count(anchor)==1
 ui=ui.replace(anchor,'        onToggle = section.onToggle,\n        preserveScroll = section.preserveScroll==true,\n        tab = Tabs.ResolveSectionTab(S, section),')

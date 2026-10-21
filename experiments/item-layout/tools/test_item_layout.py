@@ -44,7 +44,8 @@ scan=main[main.index('    local LevelCargoDiagnostics='):main.index('    local f
 tick=main[main.index('    function ItemMgr.Tick(force)'):main.index('    -- Seed a hidden-tab placeholder;')]
 expose=r'''
 local function render() local items={};ViewRows={};ItemLayout.Append(items,rows);return items end
-return {render=render,layout=ItemLayout,state=ItemMgr,rows=rows,tick=ItemMgr.Tick,registered=function() return lastRegistered end,templateReads=function() return templateReads end}
+return {render=render,layout=ItemLayout,state=ItemMgr,rows=rows,tick=ItemMgr.Tick,registered=function() return lastRegistered end,templateReads=function() return templateReads end,
+ entry=entry,renderRows=function(rows) local items={};ItemLayout.Append(items,rows);return items end}
 '''
 rt.globals().f=rt.execute(fixture+setup+level+layout+scan+tick+expose)
 rt.execute(r'''
@@ -81,6 +82,15 @@ f.state.renderedView=nil;f.state.fp=nil;f.tick(true);assert(f.registered().prese
 f.tick(true);assert(f.registered().preserveScroll==true)
 controls(f.render(),'im_sort_level').onClick();assert(f.layout.sort=='name')
 assert(f.templateReads()==0,'Native template access must be absent, not protected with pcall')
+assert(controls(items,'im_sort_type').label=='#' and controls(items,'im_sort_type').sortIcon=='type')
+assert(controls(items,'im_sort_level').label=='*' and controls(items,'im_sort_level').tooltip)
+local gear={}
+for i=1,4 do gear[#gear+1]=f.entry(100+i,'Gun','Weapon',20,'PrimaryWeapons',i,true) end
+for i=1,6 do gear[#gear+1]=f.entry(110+i,'Module','Armor',20,'Shields',i,true) end
+local lines={}
+for _,line in ipairs(f.renderRows(gear)) do if line.id and line.id:match('im_grid_EQUIPMENT') then lines[#lines+1]=line end end
+assert(#lines==2 and #lines[1].items==4 and #lines[2].items==6)
+assert(lines[1].gridLeading==62 and lines[2].gridLeading==0)
 ''')
 
 capture=block(ui,'ITEM_SCROLL_CAPTURE_BEGIN','ITEM_SCROLL_CAPTURE_END')
@@ -126,6 +136,9 @@ local function widget(kind,name)
  local o={kind=kind,name=name}
  return setmetatable(o,{__index=function(self,k)
   if k=='SetBrushFromSoftTexture' then return function() softCalls=softCalls+1;error('unsafe soft texture setter') end end
+  if k=='SetPadding' and kind=='Button' then return nil end
+  if k=='SetWidthOverride' then return function(_,v) self.width=v end end
+  if k=='SetHeightOverride' then return function(_,v) self.height=v end end
   if k=='AddChildToOverlay' then return function(_,child) child.parent=self;return widget('slot',name..'_slot') end end
   if k=='SetContent' then return function(_,child) self.content=child end end
   return function() end
@@ -147,6 +160,9 @@ rt.globals().t=rt.execute(tile_fixture)
 rt.execute(r'''
 t.build();assert(#t.ctx.liveControls==1 and t.tooltip()=='Weapon')
 assert(t.ctx.liveControls[1].labelWidget.text=='20')
+assert(t.ctx.liveControls[1].sizer.width==56 and t.ctx.liveControls[1].sizer.height==56)
+assert(t.ctx.liveControls[1].widget.content.kind=='/Script/UMG.Overlay','Overlay detached when unsupported button padding aborts attachment')
+assert(t.ctx.liveControls[1].labelWidget.parent==t.ctx.liveControls[1].widget.content)
 t.build()
 local fallback=false;for _,w in ipairs(t.created) do if w.text=='GUN' then fallback=true end end
 assert(fallback and #t.ctx.liveControls==2 and t.softCalls()==0)
@@ -154,4 +170,44 @@ for _,w in ipairs(t.created) do assert(w.kind~='/Script/UMG.Image') end
 ''')
 assert 'GetItemTemplate' not in layout and '.Icon' not in layout
 assert 'SetBrushFromSoftTexture' not in tile and '/Script/UMG.Image' not in tile
-print('PASS r2 full main/UI compilation; compact read-only text slots, type/level primary + alphabetical ties, original cargo-slot selection, same-view opt-in, clamped/delayed/multiple scroll rebuilds, stale tab/root cancellation; zero template/icon/soft-texture calls. Runtime visual verification pending.')
+sort_icon=block(ui,'ITEM_SORT_ICON_BEGIN','ITEM_SORT_ICON_END')
+icon_fixture=r'''
+local mode='valid'
+local lookups,created={},{}
+local class={GetFullName=function() return mode=='wrongclass' and 'Class /Script/Engine.Material' or 'Class /Script/Engine.Texture2D' end}
+local texture={IsValid=function() return true end,GetClass=function() return class end}
+local function StaticFindObject(path) lookups[#lookups+1]=path;if mode~='missing' then return texture end end
+local function widget(kind)
+ local o={kind=kind}
+ return setmetatable(o,{__index=function(self,k)
+  if k=='SetPadding' and kind=='Button' then return nil end
+  if k=='SetContent' then return function(_,child) self.content=child end end
+  if k=='SetBrushFromTexture' then return function(_,value,match) assert(value==texture and match==false);self.texture=value end end
+  if k=='SetWidthOverride' or k=='SetHeightOverride' then return function(_,v) self[k]=v end end
+  return function() end
+ end})
+end
+local umg={Construct=function(kind) local o=widget(kind);created[#created+1]=o;return o end,
+ CreateTextButton=function(_,_,text) local b,l=widget('Button'),widget('Text');l.text=text;b.content=l;return b,l end,
+ ApplyNativeTooltip=function(b,text) b.tooltip=text end,AddToContent=function() end}
+local Button={applyChrome=function() end}
+local ctx={item={sortIcon='type',label='#',tooltip='Sort by type'},contentBox={},namePrefix='sort',liveControls={},section={id='items'}}
+local function build()
+ local item=ctx.item
+SORT
+end
+ctx.umg=umg
+return {build=build,ctx=ctx,created=created,lookups=lookups,setMode=function(m) mode=m end}
+'''.replace('SORT',sort_icon)
+rt.globals().icons=rt.execute(icon_fixture)
+rt.execute(r'''
+icons.build();local c=icons.ctx.liveControls[1]
+assert(c.widget.tooltip=='Sort by type')
+assert(c.widget.content.kind=='/Script/UMG.SizeBox' and c.widget.content.content.texture)
+assert(icons.lookups[1]=='/Game/UI/Images/Icons/Sort/icon_sorting_type_28x28_2x.icon_sorting_type_28x28_2x')
+icons.setMode('missing');icons.ctx.item.sortIcon='level';icons.ctx.item.label='*';icons.build()
+assert(icons.ctx.liveControls[2].widget.content.text=='*')
+icons.setMode('wrongclass');icons.build();assert(icons.ctx.liveControls[3].widget.content.text=='*')
+''')
+assert 'SoftTexture' not in sort_icon and 'LoadAsset' not in sort_icon
+print('PASS r3: both monoliths compile; 56px connected tiles without UButton.SetPadding, 4-over-6 centering, native type/level Texture2D identity and missing/wrong-class fallback, icon-only sort tooltips; prior sorting/original-slot/scroll/lifecycle fixtures pass. No template or soft-texture calls. Runtime visual verification pending.')

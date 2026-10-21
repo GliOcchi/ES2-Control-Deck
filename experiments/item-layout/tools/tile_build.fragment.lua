@@ -9,12 +9,13 @@
             [3]={R=.15,G=.61,B=.70,A=1},[4]={R=.72,G=.20,B=.48,A=1},
             [5]={R=.77,G=.26,B=.21,A=1},[6]={R=.77,G=.57,B=.24,A=1}}
         pcall(function()
-            size:SetWidthOverride(72);size:SetHeightOverride(72);size:SetContent(rim)
+            size:SetWidthOverride(56);size:SetHeightOverride(56);size:SetContent(rim)
             rim:SetPadding({Left=2,Top=2,Right=2,Bottom=2})
             rim:SetBrushColor(colorsByRarity[item.rarity] or colorsByRarity[1])
-            rim:SetContent(button);button:SetPadding({Left=2,Top=2,Right=2,Bottom=2})
+            rim:SetContent(button)
             button:SetContent(overlay)
         end)
+        -- UButton has no SetPadding in this build; never gate content attachment on it.
         local fallback=umg.Construct("/Script/UMG.TextBlock",overlay,ctx.namePrefix.."_Fallback")
         umg.SetLabelText(fallback,item.tileFallback or "ITEM")
         umg.StyleText(fallback,ctx.config.fontHint,ctx.config.colors.textMuted)

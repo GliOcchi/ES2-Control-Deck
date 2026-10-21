@@ -1,15 +1,22 @@
-# Compact item overview and cargo sorting candidate r2
+# Compact item overview and cargo sorting candidate r3
 
 Separate candidate based on Equipment Level r4 (source commit
 0b7d903d007c51707df73f93ce304ce1867b1d8a) and the frozen shared UI. Not installed.
 Native rewards DLL, save files, settings and the UI shim are not changed.
 
-Equipment, consumables and devices use 72px read-only slot buttons, grouped by
+Equipment, consumables and devices use 56px read-only slot buttons, grouped by
 native inventory slot order. Equipment separates weapons from ship modules.
 Text abbreviations identify each slot. Names appear in native tooltips, levels
 at top left, stack quantities at bottom right. No equipped-item edit buttons
 remain. Cargo keeps editable list rows.
 Rarity borders are approximate theme colors rather than a copy of the game UI.
+Shorter equipment rows are centered against the longest equipment row. Four
+weapons above six modules use a 62px leading spacer (56px slots, 6px gaps).
+Consumables and devices remain separate rows. R2 opened successfully in game,
+but its text/level overlays were blank: UButton has no SetPadding function in
+this build, and that call interrupted overlay attachment inside a pcall. R3
+removes the unsupported call; regression fixtures model its absence and require
+the label to be attached to the visible button overlay.
 
 R1 caused an access violation when opening Item Manager. The crash stack and
 narrow offline disassembly strongly implicate UE4SS copying the template Icon
@@ -17,11 +24,19 @@ soft pointer, before UMG could display it. Lua pcall cannot contain native acces
 violations. R1 was rolled back to the verified level-r4 main and frozen UI.
 R2 removes both GetItemTemplate/Icon reads and Image/soft-texture setters from
 the new tile path. It does not merely disable them with a setting or pcall.
-Native thumbnails are deferred; no asset extraction, engine update, replacement
+Item thumbnails are deferred; no asset extraction, engine update, replacement
 DLL, or save repair is required by the available evidence.
 
-Cargo sort controls use readable TYPE / LEVEL captions with small Unicode
-symbols, rather than claiming to reproduce the game's exact sort artwork.
+Cargo sort controls are matching 32px icon-only buttons with explanatory native
+hover tooltips. The local pakchunk6 directory index proves the exact assets:
+/Game/UI/Images/Icons/Sort/icon_sorting_type_28x28_2x and
+/Game/UI/Images/Icons/Sort/icon_sorting_level_28x28_2x. R3 resolves only already
+loaded objects with StaticFindObject, checks Texture2D class, and passes the
+hard object to Image:SetBrushFromTexture (the existing header renderer uses
+the same native setter). No template/Icon/soft pointer, MapProperty copying,
+forced loading, art extraction or bundled game textures. If an asset is not
+loaded or fails class validation, a small # or * remains as a fallback; names
+appear only in tooltips. Real artwork availability needs the user's check.
 TYPE uses localized category/subcategory as the primary key, then name A-Z.
 LEVEL uses level descending as the primary key, then name A-Z. Remaining ties
 use type, level, original inventory category/index and address for a strict,
@@ -42,7 +57,9 @@ Actual Lua 5.4 code fixtures pass: both monoliths compile; cargo type/level
 sorting and name ties; stable original-slot selection; no edit callbacks on
 overview slots; same-view registration; multiple rebuilds whose early offsets
 are clamped to zero; stale tab/root cancellation; zero template/icon/soft-texture
-calls even if an icon is supplied to the renderer.
+calls even if an icon is supplied to the item-slot renderer. R3 also tests
+56px geometry, 4-over-6 row centering, missing UButton.SetPadding, exact native
+sorting texture paths and Texture2D identity/missing/wrong-class cases.
 The original level-editor lifecycle and classification suite also passes.
 Fixtures do not validate UMG pixel layout or frame timing. R1's mocked successful
 soft pointer did not reproduce the runtime native copy failure; r2 explicitly
@@ -52,12 +69,14 @@ The r4 live log reports Equipment level updated to 20; the user's screenshots
 show Nano Plating armor changing from 2034 at level 17 to 3174 at level 20.
 Save/reload persistence is not established by that evidence alone.
 
-First runtime check: open Item Manager without a crash. Then review text slots,
-hover names/levels, cargo sorts and EDIT LEVEL scroll retention low in the list.
+R2 passed the first runtime opening check. Next: inspect r3 smaller centered
+slots, visible levels, native icon-only sort controls and hover text; then check
+sorting and EDIT LEVEL scroll retention low in the list.
 Keep rewards OFF for this UI check. Applying another level change is optional.
 Install only after game closure and exclusive rewards-DLL readiness, with fresh
 verified backups of both installed Lua files and all existing saves. Rollback
-restores the two backed-up Lua files together. Do not overwrite the pending
+restores the two backed-up Lua files together. R3 expects the installed r2 pair
+as its baseline, although generation still derives from r4/frozen UI. Do not overwrite the pending
 installation while the game is running.
 
 Attribution: derived from Jackzxy123's ES2 CheatMenu (Nexus Mods mod 19) and

@@ -2801,14 +2801,21 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
                 items[#items+1]={type="label",label=title,sectionLabel=true}
                 local controls=nil
                 local previousBand=nil
+                local gridRows={}
                 for n,row in ipairs(group) do
                     local band=(slotOrder[row.arrName] or 99)<=2 and "weapons" or "modules"
                     if not controls or #controls>=6 or band~=previousBand then
                         controls={}
-                        items[#items+1]={type="row",id="im_grid_"..title.."_"..n,items=controls}
+                        local line={type="row",id="im_grid_"..title.."_"..n,items=controls}
+                        items[#items+1]=line;gridRows[#gridRows+1]=line
                     end
                     controls[#controls+1]=tile(row)
                     previousBand=band
+                end
+                if title=="EQUIPMENT" then
+                    local columns=0
+                    for _,line in ipairs(gridRows) do columns=math.max(columns,#line.items) end
+                    for _,line in ipairs(gridRows) do line.gridLeading=(columns-#line.items)*62/2 end
                 end
             end
             grid("EQUIPMENT",equipment)
@@ -2817,9 +2824,9 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
             table.sort(cargo,ItemLayout.Less)
             items[#items+1]={type="row",id="im_cargo_sort",items={
                 {type="label",label="CARGO",fill=true},
-                {type="button",id="im_sort_type",label="▦ TYPE",keycap=true,active=ItemLayout.sort=="type",
+                {type="button",id="im_sort_type",label="#",sortIcon="type",active=ItemLayout.sort=="type",
                     tooltip="Type first, then name A–Z. Click again for name A–Z only.",onClick=function() ItemLayout.Sort("type") end},
-                {type="button",id="im_sort_level",label="★ LEVEL",keycap=true,active=ItemLayout.sort=="level",
+                {type="button",id="im_sort_level",label="*",sortIcon="level",active=ItemLayout.sort=="level",
                     tooltip="Level high to low, then name A–Z. Click again for name A–Z only.",onClick=function() ItemLayout.Sort("level") end},
             }}
             for n,row in ipairs(cargo) do

@@ -2893,6 +2893,36 @@ function Button.build(ctx)
     local item = ctx.item
     item.variant = Button.NormalizeVariant(item.variant) or "default"
 
+    -- ITEM_SORT_ICON_BEGIN: existing native Texture2D only, never a soft pointer.
+    if item.sortIcon=="type" or item.sortIcon=="level" then
+        local size=umg.Construct("/Script/UMG.SizeBox",ctx.contentBox,ctx.namePrefix.."_IconSize")
+        local frame=umg.Construct("/Script/UMG.Border",size,ctx.namePrefix.."_IconFrame")
+        local button,label=umg.CreateTextButton(frame,ctx.namePrefix,item.label)
+        size:SetWidthOverride(32);size:SetHeightOverride(32);size:SetContent(frame)
+        frame:SetPadding({Left=1,Top=1,Right=1,Bottom=1});frame:SetContent(button)
+        local stem="icon_sorting_"..item.sortIcon.."_28x28_2x"
+        local ok,texture=pcall(function()
+            local value=StaticFindObject("/Game/UI/Images/Icons/Sort/"..stem.."."..stem)
+            if value and value:IsValid() and value:GetClass():GetFullName()=="Class /Script/Engine.Texture2D" then return value end
+        end)
+        if ok and texture then
+            local iconSize=umg.Construct("/Script/UMG.SizeBox",button,ctx.namePrefix.."_ArtSize")
+            local image=umg.Construct("/Script/UMG.Image",iconSize,ctx.namePrefix.."_SortArt")
+            image:SetBrushFromTexture(texture,false)
+            image:SetVisibility(4)
+            iconSize:SetWidthOverride(24);iconSize:SetHeightOverride(24);iconSize:SetContent(image)
+            button:SetContent(iconSize)
+        end
+        umg.ApplyNativeTooltip(button,item.tooltip)
+        umg.AddToContent(ctx,size,{fill=false,padRight=6,vAlign=2})
+        local ctrl={kind="button",sectionId=ctx.section.id,item=item,widget=button,
+            labelWidget=label,sizer=size,enabled=true,wasPressed=false}
+        Button.applyChrome(ctrl,ctx)
+        table.insert(ctx.liveControls,ctrl)
+        return
+    end
+    -- ITEM_SORT_ICON_END
+
     -- ITEM_TILE_BEGIN: text-only UMG pseudo slot; no soft texture marshalling.
     if item.tile==true then
         local size=umg.Construct("/Script/UMG.SizeBox",ctx.contentBox,ctx.namePrefix.."_TileSize")
@@ -2904,12 +2934,13 @@ function Button.build(ctx)
             [3]={R=.15,G=.61,B=.70,A=1},[4]={R=.72,G=.20,B=.48,A=1},
             [5]={R=.77,G=.26,B=.21,A=1},[6]={R=.77,G=.57,B=.24,A=1}}
         pcall(function()
-            size:SetWidthOverride(72);size:SetHeightOverride(72);size:SetContent(rim)
+            size:SetWidthOverride(56);size:SetHeightOverride(56);size:SetContent(rim)
             rim:SetPadding({Left=2,Top=2,Right=2,Bottom=2})
             rim:SetBrushColor(colorsByRarity[item.rarity] or colorsByRarity[1])
-            rim:SetContent(button);button:SetPadding({Left=2,Top=2,Right=2,Bottom=2})
+            rim:SetContent(button)
             button:SetContent(overlay)
         end)
+        -- UButton has no SetPadding in this build; never gate content attachment on it.
         local fallback=umg.Construct("/Script/UMG.TextBlock",overlay,ctx.namePrefix.."_Fallback")
         umg.SetLabelText(fallback,item.tileFallback or "ITEM")
         umg.StyleText(fallback,ctx.config.fontHint,ctx.config.colors.textMuted)
@@ -4654,6 +4685,15 @@ function Row.build(ctx)
     local parentLayout = ctx.layout
     ctx.layout = nil
     umg.AddToContent(ctx, rowBox, { fillVertical = false })
+    -- ITEM_GRID_LEADING_BEGIN
+    if type(item.gridLeading)=="number" and item.gridLeading>0 then
+        local spacer=umg.Construct("/Script/UMG.Spacer",rowBox,ctx.namePrefix.."_Leading")
+        spacer:SetSize({X=item.gridLeading,Y=1})
+        local slot=rowBox:AddChildToHorizontalBox(spacer)
+        slot:SetSize({SizeRule=0,Value=0})
+    end
+    -- ITEM_GRID_LEADING_END
+
     umg.AddItemPad(ctx, ctx.namePrefix .. "_Pad", 8)
 
     local savedBox = ctx.contentBox
