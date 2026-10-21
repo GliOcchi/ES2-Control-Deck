@@ -42,3 +42,15 @@ independent scenarios above describe available tests, not a mandate to run
 Auto-Collect first. Native validation remains required; do not mix candidates. Existing
 stable material scrolling, hotkeys and partial-container checks remain required
 regression observations where the edited monolith is installed.
+
+
+Additional separate candidates, after reward validation and editor priority:
+- CatalystInspectorCandidate: query installed/native compatible catalysts on two
+  different unequipped spare items. Check localized names, no player cargo/resource
+  changes, explicit refresh and travel/selection refusal. No installation/removal.
+- ContainerWorldCandidate: inspect an ordinary and streamed-level crate, partial
+  collection and travel. Confirm real current-world crates remain listed and
+  template/foreign-world entries are absent. No native opened/interaction writes.
+
+The ordered equipment track is level r3, attribute r2, catalyst inspection,
+then a future justified catalyst mutation phase. Each overlay is independent.
