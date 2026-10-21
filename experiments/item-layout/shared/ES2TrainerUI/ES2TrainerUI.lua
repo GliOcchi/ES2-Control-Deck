@@ -2901,7 +2901,7 @@ function Button.build(ctx)
         local button=umg.CreateTextButton(overlay,ctx.namePrefix,"")
         local label=umg.Construct("/Script/UMG.TextBlock",overlay,ctx.namePrefix.."_IconFallback")
         umg.SetLabelText(label,item.label);umg.StyleText(label,14,ctx.config.colors.textPrimary)
-        size:SetWidthOverride(32);size:SetHeightOverride(32);size:SetContent(frame)
+        size:SetWidthOverride(24);size:SetHeightOverride(24);size:SetContent(frame)
         frame:SetPadding({Left=1,Top=1,Right=1,Bottom=1});frame:SetContent(overlay)
         local buttonSlot=overlay:AddChildToOverlay(button)
         buttonSlot:SetHorizontalAlignment(0);buttonSlot:SetVerticalAlignment(0)
@@ -2920,13 +2920,13 @@ function Button.build(ctx)
         if ok and texture then
             local image=umg.Construct("/Script/UMG.Image",overlay,ctx.namePrefix.."_SortArt")
             image:SetBrushFromTexture(texture,false)
-            image:SetDesiredSizeOverride({X=24,Y=24});visual=image
+            image:SetDesiredSizeOverride({X=18,Y=18});visual=image
         end
         visual:SetVisibility(3)
         local visualSlot=overlay:AddChildToOverlay(visual)
         visualSlot:SetHorizontalAlignment(2);visualSlot:SetVerticalAlignment(2)
         umg.ApplyNativeTooltip(button,item.tooltip)
-        umg.AddToContent(ctx,size,{fill=false,padRight=6,vAlign=2})
+        umg.AddToContent(ctx,size,{fill=false,padRight=4,vAlign=2})
         local ctrl={kind="button",sectionId=ctx.section.id,item=item,widget=button,
             labelWidget=label,sizer=size,enabled=true,wasPressed=false}
         Button.applyChrome(ctrl,ctx)
@@ -2939,15 +2939,20 @@ function Button.build(ctx)
     if item.tile==true then
         local size=umg.Construct("/Script/UMG.SizeBox",ctx.contentBox,ctx.namePrefix.."_TileSize")
         local rim=umg.Construct("/Script/UMG.Border",size,ctx.namePrefix.."_TileRim")
-        local overlay=umg.Construct("/Script/UMG.Overlay",rim,ctx.namePrefix.."_TileOverlay")
+        local surface=umg.Construct("/Script/UMG.Border",rim,ctx.namePrefix.."_TileSurface")
+        local overlay=umg.Construct("/Script/UMG.Overlay",surface,ctx.namePrefix.."_TileOverlay")
         local button=umg.CreateTextButton(overlay,ctx.namePrefix,"")
         local colorsByRarity={
-            [1]={R=.38,G=.42,B=.44,A=1},[2]={R=.20,G=.55,B=.39,A=1},
-            [3]={R=.15,G=.61,B=.70,A=1},[4]={R=.72,G=.20,B=.48,A=1},
-            [5]={R=.77,G=.26,B=.21,A=1},[6]={R=.77,G=.57,B=.24,A=1}}
+            [1]={R=.10,G=.12,B=.13,A=1},[2]={R=.025,G=.17,B=.07,A=1},
+            [3]={R=.018,G=.19,B=.23,A=1},[4]={R=.27,G=.018,B=.10,A=1},
+            [5]={R=.28,G=.055,B=.025,A=1},[6]={R=.30,G=.17,B=.025,A=1}}
         size:SetWidthOverride(56);size:SetHeightOverride(56);size:SetContent(rim)
         rim:SetPadding({Left=2,Top=2,Right=2,Bottom=2})
-        rim:SetBrushColor(colorsByRarity[item.rarity] or colorsByRarity[1]);rim:SetContent(overlay)
+        local rarityColor=colorsByRarity[item.rarity] or colorsByRarity[1]
+        rim:SetBrushColor(rarityColor);rim:SetContent(surface)
+        surface:SetPadding({Left=0,Top=0,Right=0,Bottom=0})
+        surface:SetBrushColor({R=rarityColor.R*.22,G=rarityColor.G*.22,B=rarityColor.B*.22,A=1});surface:SetContent(overlay)
+        button:SetBackgroundColor({R=0,G=0,B=0,A=0}) -- Remove the pale native Button outline.
         local clickSlot=overlay:AddChildToOverlay(button)
         clickSlot:SetHorizontalAlignment(0);clickSlot:SetVerticalAlignment(0)
         local function addVisual(widget,horizontal,vertical)
@@ -2976,7 +2981,7 @@ function Button.build(ctx)
         umg.SetLabelText(label,item.label);umg.StyleText(label,12,ctx.config.colors.textPrimary)
         local badge=umg.Construct("/Script/UMG.Border",overlay,ctx.namePrefix.."_LevelBadge")
         badge:SetPadding({Left=2,Top=0,Right=2,Bottom=0})
-        badge:SetBrushColor(colorsByRarity[item.rarity] or colorsByRarity[1]);badge:SetContent(label)
+        badge:SetBrushColor({R=rarityColor.R*.55,G=rarityColor.G*.55,B=rarityColor.B*.55,A=1});badge:SetContent(label)
         label:SetVisibility(3)
         if item.label~="" then addVisual(badge,1,1) end
         if item.tileQuantity and item.tileQuantity~="" then
@@ -3976,6 +3981,10 @@ function Fold.validate(item, sectionId, index)
         error(prefix .. " collapsed must be a boolean")
     end
     local reg = Registry()
+    for i, control in ipairs(item.headerItems or {}) do
+        if control.type~="button" then error(prefix.." headerItems supports buttons only") end
+        reg.get("button").validate(control,sectionId,i)
+    end
     for i, child in ipairs(item.items) do
         local childPrefix = string.format("%s.items[%d]", prefix, i)
         if type(child) ~= "table" then
@@ -4053,7 +4062,24 @@ function Fold.build(ctx)
     pcall(function()
         headerBtn:SetContent(headerRow)
     end)
-    umg.AddToContent(ctx, headerBtn, { fillVertical = true })
+    -- ITEM_FOLD_HEADER_BEGIN: sibling sort controls never toggle the fold header.
+    if type(item.headerItems)=="table" and #item.headerItems>0 then
+        local headerBox=umg.Construct("/Script/UMG.HorizontalBox",ctx.contentBox,namePrefix.."_HeaderBox")
+        local headerSlot=headerBox:AddChildToHorizontalBox(headerBtn)
+        headerSlot:SetSize({SizeRule=0,Value=0});headerSlot:SetVerticalAlignment(2)
+        umg.AddToContent(ctx,headerBox)
+        local oldBox,oldItem,oldPrefix,oldLayout=ctx.contentBox,ctx.item,ctx.namePrefix,ctx.layout
+        ctx.contentBox=headerBox;ctx.layout="horizontal"
+        for i,control in ipairs(item.headerItems) do
+            ctx.item=control;ctx.namePrefix=namePrefix.."_HeaderAction_"..i
+            Registry().get(control.type).build(ctx)
+        end
+        ctx.contentBox,ctx.item,ctx.namePrefix,ctx.layout=oldBox,oldItem,oldPrefix,oldLayout
+    else
+        umg.AddToContent(ctx,headerBtn,{fillVertical=true})
+    end
+    -- ITEM_FOLD_HEADER_END
+
 
     local body = umg.Construct("/Script/UMG.VerticalBox", ctx.contentBox, namePrefix .. "_Body")
     umg.AddToContent(ctx, body)

@@ -2736,8 +2736,8 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
     -- ITEM_LAYOUT_BEGIN: compact read-only equipped overview; Cargo editing only.
     local ItemLayout = {sort="name"}
     do
-        local slotOrder={PrimaryWeapons=1,SecondaryWeapons=2,EnergyCores=3,Sensors=4,
-            Shields=5,Platings=6,thrusters=7,CargoUnits=8,Consumables=9,Devices=10}
+        local slotOrder={PrimaryWeapons=1,SecondaryWeapons=2,EnergyCores=3,Shields=4,
+            Platings=5,Sensors=6,thrusters=7,CargoUnits=8,Consumables=9,Devices=10}
         local function textCall(item,method)
             local ok,value=pcall(function() return item[method](item) end)
             return ok and FTextStr(value) or nil
@@ -2823,7 +2823,8 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
             local function grid(title,group)
                 if #group==0 then return end
                 table.sort(group,slotsLess)
-                items[#items+1]={type="label",label=title,sectionLabel=true}
+                local body={}
+                items[#items+1]={type="fold",id="im_group_"..title,label=title,collapsed=false,items=body}
                 local controls=nil
                 local previousBand=nil
                 local gridRows={}
@@ -2832,7 +2833,7 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
                     if not controls or #controls>=6 or band~=previousBand then
                         controls={}
                         local line={type="row",id="im_grid_"..title.."_"..n,items=controls}
-                        items[#items+1]=line;gridRows[#gridRows+1]=line
+                        body[#body+1]=line;gridRows[#gridRows+1]=line
                     end
                     controls[#controls+1]=tile(row,icons)
                     previousBand=band
@@ -2847,8 +2848,8 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
             grid("CONSUMABLES",consumables)
             grid("DEVICES",devices)
             table.sort(cargo,ItemLayout.Less)
-            items[#items+1]={type="row",id="im_cargo_sort",items={
-                {type="label",label="CARGO",fill=true},
+            local cargoBody={}
+            items[#items+1]={type="fold",id="im_group_CARGO",label="CARGO",collapsed=false,items=cargoBody,headerItems={
                 {type="button",id="im_sort_type",label="#",sortIcon="type",active=ItemLayout.sort=="type",
                     tooltip="Type first, then name A–Z. Click again for name A–Z only.",onClick=function() ItemLayout.Sort("type") end},
                 {type="button",id="im_sort_level",label="*",sortIcon="level",active=ItemLayout.sort=="level",
@@ -2857,14 +2858,14 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
             for n,row in ipairs(cargo) do
                 local qid="im_cargo_q"..n
                 ViewRows[#ViewRows+1]={item=row.item,qid=qid}
-                items[#items+1]={type="row",id="im_crow"..n,items={
+                cargoBody[#cargoBody+1]={type="row",id="im_crow"..n,items={
                     {type="label",label=row.name,fill=true},
                     {type="label",id=qid,label=CargoText(row.item),width=70},
                 }}
                 local ok,equipped=pcall(function() return row.item:IsEquipped() end)
-                if ok and equipped==false then LevelEditor.Append(items,row,n) end
+                if ok and equipped==false then LevelEditor.Append(cargoBody,row,n) end
             end
-            if #cargo==0 then items[#items+1]={type="label",label="Cargo is empty."} end
+            if #cargo==0 then cargoBody[#cargoBody+1]={type="label",label="Cargo is empty."} end
         end
     end
     -- ITEM_LAYOUT_END

@@ -6,7 +6,7 @@
         local button=umg.CreateTextButton(overlay,ctx.namePrefix,"")
         local label=umg.Construct("/Script/UMG.TextBlock",overlay,ctx.namePrefix.."_IconFallback")
         umg.SetLabelText(label,item.label);umg.StyleText(label,14,ctx.config.colors.textPrimary)
-        size:SetWidthOverride(32);size:SetHeightOverride(32);size:SetContent(frame)
+        size:SetWidthOverride(24);size:SetHeightOverride(24);size:SetContent(frame)
         frame:SetPadding({Left=1,Top=1,Right=1,Bottom=1});frame:SetContent(overlay)
         local buttonSlot=overlay:AddChildToOverlay(button)
         buttonSlot:SetHorizontalAlignment(0);buttonSlot:SetVerticalAlignment(0)
@@ -25,13 +25,13 @@
         if ok and texture then
             local image=umg.Construct("/Script/UMG.Image",overlay,ctx.namePrefix.."_SortArt")
             image:SetBrushFromTexture(texture,false)
-            image:SetDesiredSizeOverride({X=24,Y=24});visual=image
+            image:SetDesiredSizeOverride({X=18,Y=18});visual=image
         end
         visual:SetVisibility(3)
         local visualSlot=overlay:AddChildToOverlay(visual)
         visualSlot:SetHorizontalAlignment(2);visualSlot:SetVerticalAlignment(2)
         umg.ApplyNativeTooltip(button,item.tooltip)
-        umg.AddToContent(ctx,size,{fill=false,padRight=6,vAlign=2})
+        umg.AddToContent(ctx,size,{fill=false,padRight=4,vAlign=2})
         local ctrl={kind="button",sectionId=ctx.section.id,item=item,widget=button,
             labelWidget=label,sizer=size,enabled=true,wasPressed=false}
         Button.applyChrome(ctrl,ctx)

@@ -28,6 +28,14 @@ ui=ui.replace(anchor,(ROOT/'tools/sort_icon.fragment.lua').read_text(encoding='u
 anchor='    local parentLayout = ctx.layout\n    ctx.layout = nil\n    umg.AddToContent(ctx, rowBox, { fillVertical = false })'
 assert ui.count(anchor)==1
 ui=ui.replace(anchor,anchor+'\n'+(ROOT/'tools/grid_leading.fragment.lua').read_text(encoding='utf-8'))
+anchor='    umg.AddToContent(ctx, headerBtn, { fillVertical = true })'
+assert ui.count(anchor)==1
+ui=ui.replace(anchor,(ROOT/'tools/fold_header.fragment.lua').read_text(encoding='utf-8'))
+anchor='    local reg = Registry()\n    for i, child in ipairs(item.items) do'
+start=ui.index('function Fold.validate(');end=ui.index('function Fold.seed(',start)
+chunk=ui[start:end];assert chunk.count(anchor)==1
+chunk=chunk.replace(anchor,'    local reg = Registry()\n    for i, control in ipairs(item.headerItems or {}) do\n        if control.type~="button" then error(prefix.." headerItems supports buttons only") end\n        reg.get("button").validate(control,sectionId,i)\n    end\n    for i, child in ipairs(item.items) do')
+ui=ui[:start]+chunk+ui[end:]
 anchor='        onToggle = section.onToggle,\n        tab = Tabs.ResolveSectionTab(S, section),'
 assert ui.count(anchor)==1
 ui=ui.replace(anchor,'        onToggle = section.onToggle,\n        preserveScroll = section.preserveScroll==true,\n        tab = Tabs.ResolveSectionTab(S, section),')

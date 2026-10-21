@@ -51,18 +51,23 @@ return {render=render,layout=ItemLayout,state=ItemMgr,rows=rows,tick=ItemMgr.Tic
 '''
 rt.globals().f=rt.execute(fixture+setup+level+layout+scan+tick+expose)
 rt.execute(r'''
+local function walk(items)
+ local result={}
+ local function visit(nodes) for _,node in ipairs(nodes or {}) do result[#result+1]=node;visit(node.headerItems);visit(node.items) end end
+ visit(items);return result
+end
 local function cargoNames(items)
- local names={};for _,row in ipairs(items) do
+ local names={};for _,row in ipairs(walk(items)) do
   if row.id and row.id:match('^im_crow') then names[#names+1]=row.items[1].label end
  end;return table.concat(names,',')
 end
 local function controls(items,id)
- for _,row in ipairs(items) do for _,c in ipairs(row.items or {}) do if c.id==id then return c end end end
+ for _,c in ipairs(walk(items)) do if c.id==id then return c end end
 end
 local items=f.render()
 assert(cargoNames(items)=='Alpha,Alpha,Beta,Medkit,Zebra')
 local tiles=0
-for _,row in ipairs(items) do
+for _,row in ipairs(walk(items)) do
  if row.id and row.id:match('^im_grid_') then
   for _,c in ipairs(row.items) do
    tiles=tiles+1;assert(c.tile and c.tooltip and c.id:match('^im_slot_'))
@@ -90,7 +95,7 @@ local gear={}
 for i=1,4 do gear[#gear+1]=f.entry(100+i,'Gun','Weapon',20,'PrimaryWeapons',i,true) end
 for i=1,6 do gear[#gear+1]=f.entry(110+i,'Module','Armor',20,'Shields',i,true) end
 local lines={}
-for _,line in ipairs(f.renderRows(gear)) do if line.id and line.id:match('im_grid_EQUIPMENT') then lines[#lines+1]=line end end
+for _,line in ipairs(walk(f.renderRows(gear))) do if line.id and line.id:match('im_grid_EQUIPMENT') then lines[#lines+1]=line end end
 assert(#lines==2 and #lines[1].items==4 and #lines[2].items==6)
 assert(lines[1].gridLeading==62 and lines[2].gridLeading==0)
 local widget,image,texture=f.makeObject(500),f.makeObject(501),f.makeObject(502)
@@ -99,12 +104,21 @@ image.Brush={ResourceObject=texture};widget.ItemRef=gear[1].item;widget.Image_Ic
 f.nativeWidgets[1]=widget
 lines=f.renderRows(gear)
 local found=false
-for _,line in ipairs(lines) do for _,c in ipairs(line.items or {}) do
+for _,line in ipairs(walk(lines)) do for _,c in ipairs(line.items or {}) do
  if c.tile then assert(c.tooltip=='Gun' or c.tooltip=='Module');if c.tileTexture==texture then found=true end end
 end end
 assert(found,'Read current item icon hard texture from matching native widget')
 widget.ItemRef=f.makeObject(9999)
-for _,line in ipairs(f.renderRows(gear)) do for _,c in ipairs(line.items or {}) do assert(c.tileTexture==nil) end end
+for _,line in ipairs(walk(f.renderRows(gear))) do for _,c in ipairs(line.items or {}) do assert(c.tileTexture==nil) end end
+local groups=0
+for _,group in ipairs(f.render()) do if group.type=='fold' then groups=groups+1;assert(group.id and group.collapsed==false and #group.items>0) end end
+assert(groups==4)
+local moduleArrays={'CargoUnits','Sensors','Platings','Shields','EnergyCores','thrusters'}
+local moduleRows={}
+for i,name in ipairs(moduleArrays) do moduleRows[#moduleRows+1]=f.entry(600+i,name,'Armor',20,name,1,true) end
+local ids={}
+for _,node in ipairs(walk(f.renderRows(moduleRows))) do if node.tile then ids[#ids+1]=node.id end end
+assert(table.concat(ids,',')=='im_slot_EnergyCores_1,im_slot_Shields_1,im_slot_Platings_1,im_slot_Sensors_1,im_slot_thrusters_1,im_slot_CargoUnits_1')
 ''')
 
 capture=block(ui,'ITEM_SCROLL_CAPTURE_BEGIN','ITEM_SCROLL_CAPTURE_END')
@@ -153,6 +167,8 @@ local function widget(kind,name)
   if k=='SetPadding' and kind=='Button' then return nil end
   if k=='SetWidthOverride' then return function(_,v) self.width=v end end
   if k=='SetHeightOverride' then return function(_,v) self.height=v end end
+  if k=='SetBrushColor' then return function(_,v) self.color=v end end
+  if k=='SetBackgroundColor' then return function(_,v) self.background=v end end
   if k=='AddChildToOverlay' then return function(_,child) child.parent=self;local slot=widget('slot',name..'_slot');child.slot=slot;return slot end end
   if k=='SetHorizontalAlignment' then return function(_,v) self.halign=v end end
   if k=='SetVerticalAlignment' then return function(_,v) self.valign=v end end
@@ -178,14 +194,20 @@ t.build();assert(#t.ctx.liveControls==1 and t.tooltip()=='Weapon')
 assert(t.ctx.liveControls[1].labelWidget.text=='20')
 assert(t.ctx.liveControls[1].sizer.width==56 and t.ctx.liveControls[1].sizer.height==56)
 local ctrl=t.ctx.liveControls[1]
-local overlay=ctrl.sizer.content.content
+local overlay=ctrl.sizer.content.content.content
 assert(overlay.kind=='/Script/UMG.Overlay' and ctrl.widget.parent==overlay)
+assert(ctrl.widget.background.A==0,'Native pale button outline must not cover rarity colors')
 assert(ctrl.labelWidget.parent.parent==overlay,'Level badge must be outside Button padding')
 assert(ctrl.labelWidget.parent.slot.halign==1 and ctrl.labelWidget.parent.slot.valign==1)
 t.build()
 local fallback=false;for _,w in ipairs(t.created) do if w.text=='GUN' then fallback=true end end
 assert(fallback and #t.ctx.liveControls==2 and t.softCalls()==0)
 for _,w in ipairs(t.created) do assert(w.kind~='/Script/UMG.Image') end
+for rarity=1,6 do
+ t.ctx.item.rarity=rarity;t.build();local badge=t.ctx.liveControls[#t.ctx.liveControls].labelWidget.parent
+ local c=badge.color;local lum=.2126*c.R+.7152*c.G+.0722*c.B
+ assert(c.A==1 and 1.05/(lum+.05)>6.5,'White-number contrast too low')
+end
 ''')
 assert 'GetItemTemplate' not in layout and '.Icon' not in layout
 assert 'SetBrushFromSoftTexture' not in tile
@@ -203,6 +225,7 @@ local function widget(kind)
   if k=='AddChildToOverlay' then return function(_,child) child.parent=self;return widget('slot') end end
   if k=='SetContent' then return function(_,child) self.content=child end end
   if k=='SetBrushFromTexture' then return function(_,value,match) assert(value==texture and match==false);self.texture=value end end
+  if k=='SetDesiredSizeOverride' then return function(_,v) self.desired=v end end
   if k=='SetWidthOverride' or k=='SetHeightOverride' then return function(_,v) self[k]=v end end
   return function() end
  end})
@@ -226,10 +249,67 @@ icons.build();local c=icons.ctx.liveControls[1]
 assert(c.widget.tooltip=='Sort by type')
 local art=nil;for _,w in ipairs(icons.created) do if w.texture then art=w end end
 assert(art and art.parent==c.widget.parent and art.parent.kind=='/Script/UMG.Overlay')
+assert(c.sizer.SetWidthOverride==24 and c.sizer.SetHeightOverride==24 and art.desired.X==18 and art.desired.Y==18)
 assert(icons.lookups[1]=='/Game/UI/Images/Icons/Sort/icon_sorting_type_28x28_2x.icon_sorting_type_28x28_2x')
 icons.setMode('missing');icons.ctx.item.sortIcon='level';icons.ctx.item.label='*';icons.build()
 assert(icons.ctx.liveControls[2].labelWidget.text=='*' and icons.ctx.liveControls[2].labelWidget.parent==icons.ctx.liveControls[2].widget.parent)
 icons.setMode('wrongclass');icons.build();assert(icons.ctx.liveControls[3].labelWidget.text=='*')
 ''')
 assert 'SoftTexture' not in sort_icon and 'LoadAsset' not in sort_icon
-print('PASS r4: full compilation; name-only hover, native widget item/texture matching, no stale/foreign-item icon reuse; fixed outer overlays with level top-left and sort art outside Button padding; 56px/4-over-6 and sort/slot/scroll fixtures retained. No template or soft-texture calls. Runtime visual verification pending.')
+fold_start=ui.index('package.preload["ES2TrainerUI.widgets.fold"] = function(...)\n')
+fold_source=ui[fold_start:].split('\n',1)[1].split('\nreturn Fold\nend',1)[0]+'\nreturn Fold\n'
+fold_fixture=r'''
+local hovered=nil
+local function widget(kind)
+ local o={kind=kind}
+ return setmetatable(o,{__index=function(self,k)
+  if k=='AddChildToHorizontalBox' then return function(_,child) child.parent=self;return widget('slot') end end
+  if k=='SetContent' then return function(_,child) child.parent=self;self.content=child end end
+  if k=='SetVisibility' then return function(_,v) self.visibility=v end end
+  return function() end
+ end})
+end
+local umg={Construct=function(kind) return widget(kind) end,StyleText=function() end,
+ SetLabelText=function(w,v) w.text=v end,AddItemPad=function() end,
+ AddToContent=function(ctx,w) w.parent=ctx.contentBox end}
+local reg={get=function(kind) return {
+ validate=function(item) assert(item.label and (kind~='button' or item.id)) end,
+ build=function(ctx)
+  local w=widget(kind);w.parent=ctx.contentBox
+  if kind=='button' then table.insert(ctx.liveControls,{kind='button',item=ctx.item,widget=w}) end
+ end} end}
+local input={SuppressPressEdge=function() end,IgnoreClicks=function() end,
+ WidgetHovered=function(w) return hovered==w end}
+local function require(name)
+ if name=='ES2TrainerUI.core.umg' then return umg end
+ if name=='ES2TrainerUI.core.input' then return input end
+ if name=='ES2TrainerUI.shell.session' then return {VIS_VISIBLE=0,VIS_COLLAPSED=1} end
+ if name=='ES2TrainerUI.core.theme' then return {Of=function() return {} end} end
+ if name=='ES2TrainerUI.widgets.init' then return reg end
+ error(name)
+end
+local fold=(function()
+MODULE
+end)()
+local item={type='fold',id='cargo',label='CARGO',collapsed=false,
+ items={{type='label',label='Body'}},headerItems={{type='button',id='sort',label='#'}}}
+local ctx={umg=umg,item=item,contentBox=widget('root'),namePrefix='fold',config={},liveControls={},
+ section={id='items'},foldCollapsedByKey={},ValueKey=function(s,i) return s..'.'..i end,Input=input,ReclaimMenuInput=function() end}
+return {fold=fold,ctx=ctx,hover=function(w) hovered=w end}
+'''.replace('MODULE',fold_source)
+rt.globals().foldtest=rt.execute(fold_fixture)
+rt.execute(r'''
+local f,c=foldtest.fold,foldtest.ctx
+f.validate(c.item,'items',1);f.build(c)
+local sort,ctrl=c.liveControls[1],c.liveControls[#c.liveControls]
+assert(ctrl.kind=='fold' and ctrl.body.visibility==0 and ctrl.mark.text=='-')
+assert(sort.widget.parent==ctrl.widget.parent and ctrl.body.parent~=sort.widget.parent)
+foldtest.hover(sort.widget);assert(f.pollClick(ctrl,c)==false and ctrl.body.visibility==0)
+foldtest.hover(ctrl.widget);assert(f.pollClick(ctrl,c)==true)
+assert(ctrl.body.visibility==1 and ctrl.mark.text=='+' and c.foldCollapsedByKey['items.cargo']==true)
+c.liveControls={};f.build(c);ctrl=c.liveControls[#c.liveControls]
+assert(ctrl.collapsed==true and ctrl.body.visibility==1,'Rebuild must preserve fold state')
+foldtest.hover(ctrl.widget);f.pollClick(ctrl,c);assert(ctrl.body.visibility==0 and ctrl.mark.text=='-')
+c.item.headerItems[1].type='label';assert(not pcall(function() f.validate(c.item,'items',1) end))
+''')
+print('PASS r5: native module order; four expanded-by-default folds, persistent collapse/reopen and sibling sort controls; 24px buttons/18px art; opaque rarity badges contrast >6.5:1 with white across all rarities; prior name/icon/geometry/sort/slot/scroll fixtures and monolith compilation retained. Runtime visual verification pending.')

@@ -1,4 +1,4 @@
-# Compact item overview and cargo sorting candidate r4
+# Compact item overview and cargo sorting candidate r5
 
 Separate candidate based on Equipment Level r4 (source commit
 0b7d903d007c51707df73f93ce304ce1867b1d8a) and the frozen shared UI. Not installed.
@@ -11,6 +11,19 @@ hover text). Levels appear in a rarity-colored badge
 at top left, stack quantities at bottom right. No equipped-item edit buttons
 remain. Cargo keeps editable list rows.
 Rarity borders are approximate theme colors rather than a copy of the game UI.
+R5 darkens the linear rarity palette, uses a separate darker inner surface,
+removes the pale native button outline, and darkens opaque level badges.
+Estimated white-text contrast against each badge exceeds 6.5:1; the actual game
+rendering still requires visual review. Native module order is energy core,
+shield, plating, sensor, thruster, cargo unit. Primary/secondary slots retain
+their inventory indices; native icons and name-only hover remain unchanged.
+
+Equipment, consumables, devices and cargo are expanded-by-default fold groups
+with stable IDs. Existing native Fold visibility toggles use minus/plus and
+retain session collapse state across content rebuilds. Cargo sort controls are
+siblings of the header button, so their clicks do not toggle the fold and they
+remain available when cargo rows are hidden. Other fold users retain their
+existing behavior. No menu settings, item data or save mutations are added.
 Shorter equipment rows are centered against the longest equipment row. Four
 weapons above six modules use a 62px leading spacer (56px slots, 6px gaps).
 Consumables and devices remain separate rows. R2 opened successfully in game,
@@ -34,7 +47,7 @@ texture cache is retained across travel. This cannot supply artwork for items
 whose native icon widget has not resolved its texture in this session.
 No asset extraction, engine update, replacement DLL, or save repair is required.
 
-Cargo sort controls are matching 32px icon-only buttons with explanatory native
+Cargo sort controls are matching 24px icon-only buttons with explanatory native
 hover tooltips. The local pakchunk6 directory index proves the exact assets:
 /Game/UI/Images/Icons/Sort/icon_sorting_type_28x28_2x and
 /Game/UI/Images/Icons/Sort/icon_sorting_level_28x28_2x. R3 resolves only already
@@ -50,7 +63,7 @@ all visible art/text in a fixed outer overlay, as siblings of the empty button,
 so button content padding cannot constrain them. Item levels align top left in
 a separate badge, quantity bottom right, artwork/abbreviation centered. Visual
 widgets are HitTestInvisible; button hover/clicks remain available beneath.
-Sorting images are explicitly 24px inside matching 32px outer controls.
+Sorting images are explicitly 18px inside matching 24px outer controls.
 Bounded ITEM_ICONS and SORT_ICON logs distinguish missing resources from layout.
 TYPE uses localized category/subcategory as the primary key, then name A-Z.
 LEVEL uses level descending as the primary key, then name A-Z. Remaining ties
@@ -77,6 +90,9 @@ calls even if an icon is supplied to the item-slot renderer. R3 also tests
 sorting texture paths and Texture2D identity/missing/wrong-class cases. R4 tests
 name-only hover, matching native widget item/texture identity, foreign item
 refusal, level badge alignment and art/text outside the button content subtree.
+R5 also tests module order, four fold specifications, the actual Fold validator,
+collapse/reopen and state retention across rebuild, separate header-sort hit
+targets, 24/18px geometry and badge contrast across all six rarities.
 The original level-editor lifecycle and classification suite also passes.
 Fixtures do not validate UMG pixel layout or frame timing. R1's mocked successful
 soft pointer did not reproduce the runtime native copy failure; r2 explicitly
@@ -87,13 +103,14 @@ show Nano Plating armor changing from 2034 at level 17 to 3174 at level 20.
 Save/reload persistence is not established by that evidence alone.
 
 R3 remained playable but the screenshot exposed layout/resource problems.
-Next: inspect r4 native icons where available, separated corner levels,
-icon-only sort controls and name-only hover text; then check
+The r4 screenshot confirms item and sorting icons now render. Next: inspect r5
+dark borders/level readability, native module order, compact sort controls and
+minus/plus groups; then check
 sorting and EDIT LEVEL scroll retention low in the list.
 Keep rewards OFF for this UI check. Applying another level change is optional.
 Install only after game closure and exclusive rewards-DLL readiness, with fresh
 verified backups of both installed Lua files and all existing saves. Rollback
-restores the two backed-up Lua files together. R4 expects the installed r3 pair
+restores the two backed-up Lua files together. R5 expects the installed r4 pair
 as its baseline, although generation still derives from r4/frozen UI. Do not overwrite the pending
 installation while the game is running.
 

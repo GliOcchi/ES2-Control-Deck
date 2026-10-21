@@ -2,15 +2,20 @@
     if item.tile==true then
         local size=umg.Construct("/Script/UMG.SizeBox",ctx.contentBox,ctx.namePrefix.."_TileSize")
         local rim=umg.Construct("/Script/UMG.Border",size,ctx.namePrefix.."_TileRim")
-        local overlay=umg.Construct("/Script/UMG.Overlay",rim,ctx.namePrefix.."_TileOverlay")
+        local surface=umg.Construct("/Script/UMG.Border",rim,ctx.namePrefix.."_TileSurface")
+        local overlay=umg.Construct("/Script/UMG.Overlay",surface,ctx.namePrefix.."_TileOverlay")
         local button=umg.CreateTextButton(overlay,ctx.namePrefix,"")
         local colorsByRarity={
-            [1]={R=.38,G=.42,B=.44,A=1},[2]={R=.20,G=.55,B=.39,A=1},
-            [3]={R=.15,G=.61,B=.70,A=1},[4]={R=.72,G=.20,B=.48,A=1},
-            [5]={R=.77,G=.26,B=.21,A=1},[6]={R=.77,G=.57,B=.24,A=1}}
+            [1]={R=.10,G=.12,B=.13,A=1},[2]={R=.025,G=.17,B=.07,A=1},
+            [3]={R=.018,G=.19,B=.23,A=1},[4]={R=.27,G=.018,B=.10,A=1},
+            [5]={R=.28,G=.055,B=.025,A=1},[6]={R=.30,G=.17,B=.025,A=1}}
         size:SetWidthOverride(56);size:SetHeightOverride(56);size:SetContent(rim)
         rim:SetPadding({Left=2,Top=2,Right=2,Bottom=2})
-        rim:SetBrushColor(colorsByRarity[item.rarity] or colorsByRarity[1]);rim:SetContent(overlay)
+        local rarityColor=colorsByRarity[item.rarity] or colorsByRarity[1]
+        rim:SetBrushColor(rarityColor);rim:SetContent(surface)
+        surface:SetPadding({Left=0,Top=0,Right=0,Bottom=0})
+        surface:SetBrushColor({R=rarityColor.R*.22,G=rarityColor.G*.22,B=rarityColor.B*.22,A=1});surface:SetContent(overlay)
+        button:SetBackgroundColor({R=0,G=0,B=0,A=0}) -- Remove the pale native Button outline.
         local clickSlot=overlay:AddChildToOverlay(button)
         clickSlot:SetHorizontalAlignment(0);clickSlot:SetVerticalAlignment(0)
         local function addVisual(widget,horizontal,vertical)
@@ -39,7 +44,7 @@
         umg.SetLabelText(label,item.label);umg.StyleText(label,12,ctx.config.colors.textPrimary)
         local badge=umg.Construct("/Script/UMG.Border",overlay,ctx.namePrefix.."_LevelBadge")
         badge:SetPadding({Left=2,Top=0,Right=2,Bottom=0})
-        badge:SetBrushColor(colorsByRarity[item.rarity] or colorsByRarity[1]);badge:SetContent(label)
+        badge:SetBrushColor({R=rarityColor.R*.55,G=rarityColor.G*.55,B=rarityColor.B*.55,A=1});badge:SetContent(label)
         label:SetVisibility(3)
         if item.label~="" then addVisual(badge,1,1) end
         if item.tileQuantity and item.tileQuantity~="" then
