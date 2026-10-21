@@ -16,7 +16,7 @@ local function check(name, fn)
         say("FAIL " .. name .. " " .. tostring(ok and detail or detail))
     end
 end
-say("SUITE v0.2.1-dev; expect native v0.2.1-dev startup and context registration lines")
+say("SUITE v0.3.0-observer-dev; expect matching native startup and context registration lines")
 if type(ES2RewardsBridge_Ping) ~= "function" then
     say("DIAG missing globals: verify the installed DLL version/hash; v0.1 only accepts CheatMenu")
 end

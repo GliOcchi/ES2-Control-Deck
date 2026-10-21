@@ -1,0 +1,10 @@
+cmake_minimum_required(VERSION 3.22)
+project(ES2ObserverContracts LANGUAGES C CXX)
+enable_testing()
+add_subdirectory(../ES2RewardsNative/vendor/minhook minhook)
+add_executable(observer_contract_tests observer_contract_tests.cpp)
+target_compile_features(observer_contract_tests PRIVATE cxx_std_23)
+target_link_libraries(observer_contract_tests PRIVATE es2_minhook bcrypt)
+# Keep fixture entry points available for real trampoline/ABI tests.
+target_compile_options(observer_contract_tests PRIVATE /Od /W4 /EHsc)
+add_test(NAME observer_contracts COMMAND observer_contract_tests)

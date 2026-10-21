@@ -1,7 +1,8 @@
-// ES2RewardsNative: diagnostic bridge ONLY; no gameplay hooks or memory writes.
+// Fail-closed bridge plus opt-in read-only native implementation observation.
 #include <Mod/CppUserModBase.hpp>
 #include <LuaMadeSimple/LuaMadeSimple.hpp>
 #include <DynamicOutput/DynamicOutput.hpp>
+#include "native_observer.hpp"
 
 namespace {
 using RC::LuaMadeSimple::Lua;
@@ -25,12 +26,17 @@ class ES2RewardsNative final : public RC::CppUserModBase {
 public:
     ES2RewardsNative() {
         ModName = STR("ES2RewardsNative");
-        ModVersion = STR("0.2.1-dev");
+        ModVersion = STR("0.3.0-observer-dev");
         ModDescription = STR("Fail-closed Lua bridge; no gameplay patches");
         ModAuthors = STR("ES2 Control Deck contributors");
     }
+    ~ES2RewardsNative() override { es2::observer::stop(); }
     auto on_unreal_init() -> void override {
-        RC::Output::send<RC::LogLevel::Verbose>(STR("[ES2RewardsNative] v0.2.1-dev bridge loaded; hooks OFF\n"));
+        RC::Output::send<RC::LogLevel::Verbose>(STR("[ES2RewardsNative] v0.3.0-observer-dev bridge loaded; reward modifications OFF\n"));
+        es2::observer::start([](const wchar_t* message) noexcept {
+            try { RC::Output::send<RC::LogLevel::Verbose>(STR("{}\n"), message); }
+            catch (...) { /* Never propagate diagnostic logging errors into the game. */ }
+        });
     }
     auto on_lua_start(RC::StringViewType mod_name,
                       RC::LuaMadeSimple::Lua& lua,
@@ -40,7 +46,7 @@ public:
         (void)async_lua; (void)hook_lua;
         const bool selected = mod_name == STR("CheatMenu") || mod_name == STR("ES2RewardsBridgeTest");
         RC::Output::send<RC::LogLevel::Verbose>(
-            STR("[ES2RewardsNative] v0.2.1-dev on_lua_start context='{}' selected={}\n"), mod_name, selected);
+            STR("[ES2RewardsNative] v0.3.0-observer-dev on_lua_start context='{}' selected={}\n"), mod_name, selected);
         if (!selected) return;
         // main_lua is a lua_newthread child of lua; both share the global table.
         // Register once on lua, then check visibility from the main.lua thread.
@@ -50,7 +56,7 @@ public:
         lua.register_function("ES2RewardsBridge_Get", get);
         lua.register_function("ES2RewardsBridge_Set", set);
         RC::Output::send<RC::LogLevel::Verbose>(
-            STR("[ES2RewardsNative] v0.2.1-dev bridge registered for {}; globals lua={} main_lua={}\n"),
+            STR("[ES2RewardsNative] v0.3.0-observer-dev bridge registered for {}; globals lua={} main_lua={}\n"),
             mod_name, bridge_visible(lua), bridge_visible(main_lua));
     }
 };

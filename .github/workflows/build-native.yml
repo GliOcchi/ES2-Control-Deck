@@ -34,6 +34,15 @@ jobs:
           rustc --version
           git --version
 
+      - name: Verify native observer contracts (no game process)
+        run: |
+          cmake -S native/observer-tests -B .observer-tests-build -G "Visual Studio 17 2022" -A x64
+          if ($LASTEXITCODE -ne 0) { throw "Observer test configuration failed" }
+          cmake --build .observer-tests-build --config Release --parallel 2
+          if ($LASTEXITCODE -ne 0) { throw "Observer contract test compilation failed" }
+          ctest --test-dir .observer-tests-build -C Release --output-on-failure
+          if ($LASTEXITCODE -ne 0) { throw "Observer contracts failed; native build stopped" }
+
       - name: Fetch UE4SS and authorized private dependency
         env:
           UEPSEUDO_PAT: ${{ secrets.UEPSEUDO_PAT }}
@@ -75,17 +84,26 @@ jobs:
       - name: Create diagnostic test package
         run: |
           $dlls = @(Get-ChildItem .ue4ss-build -Recurse -File -Filter ES2RewardsNative.dll)
-          if ($dlls.Count -eq 0) { throw "ES2RewardsNative.dll not produced" }
+          if ($dlls.Count -ne 1) { throw "Expected exactly one ES2RewardsNative.dll; found $($dlls.Count)" }
           New-Item -ItemType Directory -Force -Path artifact/ES2RewardsNative/dlls | Out-Null
           Copy-Item $dlls[0].FullName artifact/ES2RewardsNative/dlls/main.dll
           Set-Content artifact/ES2RewardsNative/enabled.txt "1"
+          Set-Content artifact/ES2RewardsNative/observer.enabled "READ_ONLY_OBSERVER_V1"
+          Copy-Item native/ES2RewardsNative/vendor/minhook/LICENSE.txt artifact/ES2RewardsNative/LICENSE_MINHOOK.txt
+          Copy-Item native/ES2RewardsNative/THIRD_PARTY_NOTICES.md artifact/ES2RewardsNative/THIRD_PARTY_NOTICES.md
           Copy-Item -Recurse native/ES2RewardsBridgeTest artifact/ES2RewardsBridgeTest
-          Set-Content artifact/README_TEST_ONLY.txt "Bridge-only DEV build. Install ES2RewardsNative and ES2RewardsBridgeTest under ue4ss/Mods. No loot or XP hooks. After launch, search UE4SS.log for [ES2RewardsBridgeTest] PASS. Do not overwrite working UE4SS files."
+          Copy-Item docs/NATIVE_OBSERVER_0_3_0.md artifact/README_NATIVE_OBSERVER.md
+          Set-Content artifact/BUILD_SOURCE.txt "${{ github.sha }}"
+          $artifactRoot = (Resolve-Path artifact).Path
+          $manifest = @(Get-ChildItem artifact -Recurse -File | Where-Object Name -ne 'SHA256_MANIFEST.txt' | ForEach-Object {
+            "$((Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash)  $([IO.Path]::GetRelativePath($artifactRoot, $_.FullName))"
+          })
+          Set-Content -LiteralPath artifact/SHA256_MANIFEST.txt -Value $manifest
 
       - name: Upload diagnostic DLL
         uses: actions/upload-artifact@v4
         with:
-          name: ES2RewardsNative-bridge-DEV-Win64
+          name: ES2RewardsNative-v0.3.0-READ-ONLY-Observer-Win64
           path: artifact/
           if-no-files-found: error
           retention-days: 14
