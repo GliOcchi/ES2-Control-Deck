@@ -16,15 +16,23 @@ local function check(name, fn)
         say("FAIL " .. name .. " " .. tostring(ok and detail or detail))
     end
 end
+say("SUITE v0.2.1-dev; expect native v0.2.1-dev startup and context registration lines")
+if type(ES2RewardsBridge_Ping) ~= "function" then
+    say("DIAG missing globals: verify the installed DLL version/hash; v0.1 only accepts CheatMenu")
+end
 check("Ping", function()
     assert(type(ES2RewardsBridge_Ping) == "function", "Lua global missing")
-    local protocol = ES2RewardsBridge_Ping()
+    local result = table.pack(ES2RewardsBridge_Ping())
+    assert(result.n == 1, "unexpected Ping return count")
+    local protocol = result[1]
     assert(protocol == "es2-rewards-bridge/1", "unexpected protocol " .. tostring(protocol))
     return true
 end)
 check("Status", function()
     assert(type(ES2RewardsBridge_Status) == "function", "Lua global missing")
-    local status = ES2RewardsBridge_Status()
+    local result = table.pack(ES2RewardsBridge_Status())
+    assert(result.n == 1, "unexpected Status return count")
+    local status = result[1]
     assert(status == "BRIDGE_ONLY:NO_LOOT_OR_XP_HOOKS", "unexpected status")
     return true
 end)
@@ -46,8 +54,11 @@ check("Get disabled", function()
 end)
 check("Set safely rejected", function()
     assert(type(ES2RewardsBridge_Set) == "function")
-    local ok, why = ES2RewardsBridge_Set("loot", true)
-    assert(ok == false and why == "HOOK_NOT_IMPLEMENTED")
+    for _, feature in ipairs({"loot", "xp"}) do
+        local result = table.pack(ES2RewardsBridge_Set(feature, true))
+        assert(result.n == 2, "unexpected Set return count")
+        assert(result[1] == false and result[2] == "HOOK_NOT_IMPLEMENTED")
+    end
     return true
 end)
 say(string.format("SUMMARY %d/%d passed; failures=%d", checks - failures, checks, failures))
