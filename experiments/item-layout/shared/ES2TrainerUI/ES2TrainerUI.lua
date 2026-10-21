@@ -2893,7 +2893,7 @@ function Button.build(ctx)
     local item = ctx.item
     item.variant = Button.NormalizeVariant(item.variant) or "default"
 
-    -- ITEM_TILE_BEGIN: native UMG pseudo slot, optional game soft texture.
+    -- ITEM_TILE_BEGIN: text-only UMG pseudo slot; no soft texture marshalling.
     if item.tile==true then
         local size=umg.Construct("/Script/UMG.SizeBox",ctx.contentBox,ctx.namePrefix.."_TileSize")
         local rim=umg.Construct("/Script/UMG.Border",size,ctx.namePrefix.."_TileRim")
@@ -2910,24 +2910,13 @@ function Button.build(ctx)
             rim:SetContent(button);button:SetPadding({Left=2,Top=2,Right=2,Bottom=2})
             button:SetContent(overlay)
         end)
-        local art=umg.Construct("/Script/UMG.Image",overlay,ctx.namePrefix.."_Icon")
-        pcall(function() art:SetVisibility(4) end) -- HitTestInvisible; input stays on the slot button.
-        local loaded=false
-        if item.icon~=nil then loaded=pcall(function() art:SetBrushFromSoftTexture(item.icon,false) end) end
-        if loaded then
-            pcall(function()
-                local slot=overlay:AddChildToOverlay(art)
-                slot:SetHorizontalAlignment(0);slot:SetVerticalAlignment(0)
-            end)
-        else
-            local fallback=umg.Construct("/Script/UMG.TextBlock",overlay,ctx.namePrefix.."_Fallback")
-            umg.SetLabelText(fallback,item.tileFallback or "ITEM")
-            umg.StyleText(fallback,ctx.config.fontHint,ctx.config.colors.textMuted)
-            pcall(function()
-                local slot=overlay:AddChildToOverlay(fallback)
-                slot:SetHorizontalAlignment(2);slot:SetVerticalAlignment(2)
-            end)
-        end
+        local fallback=umg.Construct("/Script/UMG.TextBlock",overlay,ctx.namePrefix.."_Fallback")
+        umg.SetLabelText(fallback,item.tileFallback or "ITEM")
+        umg.StyleText(fallback,ctx.config.fontHint,ctx.config.colors.textMuted)
+        pcall(function()
+            local slot=overlay:AddChildToOverlay(fallback)
+            slot:SetHorizontalAlignment(2);slot:SetVerticalAlignment(2)
+        end)
         pcall(function()
             local slot=overlay:AddChildToOverlay(label)
             slot:SetHorizontalAlignment(1);slot:SetVerticalAlignment(1)

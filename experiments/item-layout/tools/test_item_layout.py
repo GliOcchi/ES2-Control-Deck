@@ -1,4 +1,4 @@
-"""Actual item renderer, stable sorting, scroll restoration and tile fallback fixtures."""
+"""Actual renderer/sorting/scroll fixtures; r2 forbids native texture access."""
 from pathlib import Path
 import ast,sys
 ROOT=Path(__file__).resolve().parents[1]
@@ -19,7 +19,8 @@ local function Addr(o) return tostring(o:GetAddress()) end
 local function ItemName(o) return o.Name or o.ItemTemplateID end
 local function ItemNum(o,k) return type(o[k])=='number' and math.floor(o[k]) or 0 end
 local function CargoText(o) return 'Lv '..ItemNum(o,'ItemLevel') end
-function host:GetItemTemplate(id) return {Icon='soft:'..id} end
+local templateReads=0
+function host:GetItemTemplate(id) templateReads=templateReads+1;error('unsafe native template icon access') end
 local function entry(id,name,kind,level,arr,idx,equipped)
  local o=object(id);o.Name=name;o.ItemTemplateID='item_'..id;o.Seed=id;o.ItemLevel=level;o.Rarity=3;o.Amount=2
  o.equipmentCategory=kind=='Weapon' and 0 or kind=='Armor' and 6 or 9
@@ -43,7 +44,7 @@ scan=main[main.index('    local LevelCargoDiagnostics='):main.index('    local f
 tick=main[main.index('    function ItemMgr.Tick(force)'):main.index('    -- Seed a hidden-tab placeholder;')]
 expose=r'''
 local function render() local items={};ViewRows={};ItemLayout.Append(items,rows);return items end
-return {render=render,layout=ItemLayout,state=ItemMgr,rows=rows,tick=ItemMgr.Tick,registered=function() return lastRegistered end}
+return {render=render,layout=ItemLayout,state=ItemMgr,rows=rows,tick=ItemMgr.Tick,registered=function() return lastRegistered end,templateReads=function() return templateReads end}
 '''
 rt.globals().f=rt.execute(fixture+setup+level+layout+scan+tick+expose)
 rt.execute(r'''
@@ -79,6 +80,7 @@ nativeSlot.onClick();assert(f.state.levelSelection.index==2 and f.state.levelSel
 f.state.renderedView=nil;f.state.fp=nil;f.tick(true);assert(f.registered().preserveScroll==false)
 f.tick(true);assert(f.registered().preserveScroll==true)
 controls(f.render(),'im_sort_level').onClick();assert(f.layout.sort=='name')
+assert(f.templateReads()==0,'Native template access must be absent, not protected with pcall')
 ''')
 
 capture=block(ui,'ITEM_SCROLL_CAPTURE_BEGIN','ITEM_SCROLL_CAPTURE_END')
@@ -119,11 +121,11 @@ local e=g.rebuild();e.ready=true;g.s.contentScroll=nil;g.s.menuOpen=false;g.drai
 tile=block(ui,'ITEM_TILE_BEGIN','ITEM_TILE_END')
 tile_fixture=r'''
 local created,tooltip={},nil
-local failure=false
+local softCalls=0
 local function widget(kind,name)
  local o={kind=kind,name=name}
  return setmetatable(o,{__index=function(self,k)
-  if k=='SetBrushFromSoftTexture' then return function(_,icon) if failure then error('unsupported soft icon') end;self.icon=icon end end
+  if k=='SetBrushFromSoftTexture' then return function() softCalls=softCalls+1;error('unsafe soft texture setter') end end
   if k=='AddChildToOverlay' then return function(_,child) child.parent=self;return widget('slot',name..'_slot') end end
   if k=='SetContent' then return function(_,child) self.content=child end end
   return function() end
@@ -139,14 +141,17 @@ local function build()
  local item=ctx.item
 TILE
 end
-return {build=build,created=created,ctx=ctx,fail=function() failure=true end,tooltip=function() return tooltip end}
+return {build=build,created=created,ctx=ctx,softCalls=function() return softCalls end,tooltip=function() return tooltip end}
 '''.replace('TILE',tile)
 rt.globals().t=rt.execute(tile_fixture)
 rt.execute(r'''
 t.build();assert(#t.ctx.liveControls==1 and t.tooltip()=='Weapon')
 assert(t.ctx.liveControls[1].labelWidget.text=='20')
-t.fail();t.build()
+t.build()
 local fallback=false;for _,w in ipairs(t.created) do if w.text=='GUN' then fallback=true end end
-assert(fallback and #t.ctx.liveControls==2)
+assert(fallback and #t.ctx.liveControls==2 and t.softCalls()==0)
+for _,w in ipairs(t.created) do assert(w.kind~='/Script/UMG.Image') end
 ''')
-print('PASS full main/UI compilation; compact read-only slots, type/level primary + alphabetical ties, original cargo-slot selection, same-view opt-in, clamped/delayed/multiple scroll rebuilds, stale tab/root cancellation and native icon fallback. Runtime visual verification pending.')
+assert 'GetItemTemplate' not in layout and '.Icon' not in layout
+assert 'SetBrushFromSoftTexture' not in tile and '/Script/UMG.Image' not in tile
+print('PASS r2 full main/UI compilation; compact read-only text slots, type/level primary + alphabetical ties, original cargo-slot selection, same-view opt-in, clamped/delayed/multiple scroll rebuilds, stale tab/root cancellation; zero template/icon/soft-texture calls. Runtime visual verification pending.')

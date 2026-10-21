@@ -36,17 +36,12 @@
             local item=row.item
             local level=ItemNum(item,"ItemLevel")
             local amount=ItemNum(item,"Amount")
-            local icon=nil
-            pcall(function()
-                local host=StaticFindObject("/Script/ES2.Default__ItemLib")
-                local template=host:GetItemTemplate(item.ItemTemplateID)
-                icon=template.Icon -- SDK wraps SoftObjectPtr by value, not a target Item pointer.
-            end)
+            -- No soft-texture reads: UE4SS crashes copying this build's Icon value.
             local category=textCall(item,"GetSubCategoryName") or row.name
             if category=="" then category=row.name end
             local fallback=tostring(category):sub(1,3):upper()
             return {type="button",id="im_slot_"..row.arrName.."_"..row.idx,label=level>0 and tostring(level) or "",
-                tile=true,icon=icon,tileFallback=fallback,tileQuantity=amount>1 and tostring(amount) or "",
+                tile=true,tileFallback=fallback,tileQuantity=amount>1 and tostring(amount) or "",
                 rarity=ItemNum(item,"Rarity"),tooltip=row.name..(level>0 and ("  ·  Lv "..level) or ""),
                 variant="secondary",onClick=function() end}
         end
