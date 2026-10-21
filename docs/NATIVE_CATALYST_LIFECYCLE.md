@@ -163,3 +163,36 @@ This progress narrows the mutation candidate: normal resource-consuming crafting
 must say so; a free editor path must independently justify the lower lifecycle.
 The read-only inspector remains the current available catalyst candidate. No
 catalyst install/remove mutation is enabled, and runtime validation is unchanged.
+
+
+## Removal/restoration search and state reconstruction — 2026-10-21
+
+A wider matching-symbol search covered UItemLib Remove/Reset/Revert/Restore,
+UItem state/original/removal and both word orders of Remove/Catalyst. It found
+no generic catalyst removal function in those symbols. The found
+RemoveItemAttributeModifier and RemoveDamagedItemCondition routines are not
+catalyst lifecycle substitutes. This narrows discovery; it is not proof that no
+appropriate Blueprint/UI or unnamed/inlined path exists. Local results are
+validation/catalyst_removal_wide_symbols.tsv.
+
+Reflection identifies the preserved maps precisely: Item.AttributeOriginalPositionInRange
+at +0x78 and AttributeOriginalValue at +0xc8, ChangedCatalystSeed at +0x118,
+Catalysts at +0x180 and AffixID at +0x190. GetItemState copies the first map into
+state+0x80 at 0x60e76d3 and the second into state+0xd0 at 0x60e76e6. It writes
+ChangedCatalystSeed to state+0x120 at 0x60e76fb. The current catalyst ID array is
+also copied into state+0x50 at 0x60e757a. They are distinct saved state, not just
+visual or transient bookkeeping.
+
+CreateItemFromState copies both original-value maps back before calling
+CreateAffixBaseValuesForItem (0x60e452f), then CreateCatalystBaseValuesForItem
+(0x60e453c), then name generation and description. This restoration call uses
+second bool=true and third bool=false, whereas Add supplies second=false and
+passes preview in the third bool. Do not interchange these invocation contexts.
+
+Consequently, removing a catalyst ID from a saved-state copy and recreating an
+item is not yet a complete generic removal implementation. It must justify
+restoring the selected catalyst's original attributes, retained/overlapping
+catalysts and affix, maps/seed consistency, amount/ammo/condition/cooldown/custom
+state, replacement membership and native equipment/inventory/delegate lifecycle.
+No item replacement or save mutation was attempted. Keep removal unavailable
+until a bounded native sequence is proved; do not trial unrelated reset APIs.

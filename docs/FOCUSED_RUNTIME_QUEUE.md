@@ -54,3 +54,10 @@ Additional separate candidates, after reward validation and editor priority:
 
 The ordered equipment track is level r3, attribute r2, catalyst inspection,
 then a future justified catalyst mutation phase. Each overlay is independent.
+
+
+Integrated equipment pass: EquipmentEditorCandidate combines reviewed level,
+attribute and read-only catalyst controls in one main.lua overlay. Stage after
+focused component results: level before attributes, then catalyst inspection.
+Verify cross-tool cancellation, original cargo-row button placement and usual
+material/hotkey/travel/save regressions. Do not combine overlays by copying files.
