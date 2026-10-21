@@ -36,7 +36,9 @@ Do not overwrite the installed XP experiment while the user is away.
    Test OFF and travel cancellation. Read capped native-event samples. Restore
    stable script afterward.
 
-The user's priority reply may reorder the independent Lua tests. It does not
-waive native runtime validation or justify mixing unreviewed candidates. Existing
+Confirmed user priority: after XP and loot, test equipment level, attributes
+and the future catalyst phase before automatic collection/harvest. The numbered
+independent scenarios above describe available tests, not a mandate to run
+Auto-Collect first. Native validation remains required; do not mix candidates. Existing
 stable material scrolling, hotkeys and partial-container checks remain required
 regression observations where the edited monolith is installed.

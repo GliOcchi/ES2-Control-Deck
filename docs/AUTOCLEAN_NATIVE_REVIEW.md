@@ -75,3 +75,12 @@ sale semantics decision and a focused runtime plan with backed-up saves.
 Local-only evidence lives in Roadmap/validation: cleanup_native_symbols.tsv,
 DismantleItem.asm.txt and the matching reflection extraction. Do not publish the
 game binary, PDB or raw disassembly with release packages.
+
+
+## User decision — 2026-10-21
+
+Consumable and commodity sales must execute only at a station/merchant, using
+separate OFF-by-default controls. In-flight automatic sale is out of scope.
+Verify the actual merchant/transaction context again immediately before mutation;
+a station-looking location string alone is not native transaction evidence.
+Equipment level/attribute/catalyst editing has priority after loot and XP.
