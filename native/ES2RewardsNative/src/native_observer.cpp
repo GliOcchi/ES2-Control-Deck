@@ -240,6 +240,8 @@ void start(LogSink sink) noexcept {
     } catch (...) { accepting.store(false); say(L"ABORT observer initialization exception"); }
 }
 
+bool ready() noexcept { return accepting.load(); }
+
 void stop() noexcept {
     accepting.store(false);
     output.store(nullptr);

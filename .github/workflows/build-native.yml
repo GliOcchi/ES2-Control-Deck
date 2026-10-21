@@ -89,10 +89,13 @@ jobs:
           Copy-Item $dlls[0].FullName artifact/ES2RewardsNative/dlls/main.dll
           Set-Content artifact/ES2RewardsNative/enabled.txt "1"
           Set-Content artifact/ES2RewardsNative/observer.enabled "READ_ONLY_OBSERVER_V1"
+          Set-Content artifact/ES2RewardsNative/xp_experiment.enabled "XP_POLICY_EXPERIMENT_V1"
           Copy-Item native/ES2RewardsNative/vendor/minhook/LICENSE.txt artifact/ES2RewardsNative/LICENSE_MINHOOK.txt
           Copy-Item native/ES2RewardsNative/THIRD_PARTY_NOTICES.md artifact/ES2RewardsNative/THIRD_PARTY_NOTICES.md
           Copy-Item -Recurse native/ES2RewardsBridgeTest artifact/ES2RewardsBridgeTest
+          Copy-Item -Recurse native/ES2RewardsXPTest artifact/ES2RewardsXPTest
           Copy-Item docs/NATIVE_OBSERVER_0_3_0.md artifact/README_NATIVE_OBSERVER.md
+          Copy-Item docs/NATIVE_XP_0_4_0.md artifact/README_XP_EXPERIMENT.md
           Set-Content artifact/BUILD_SOURCE.txt "${{ github.sha }}"
           $artifactRoot = (Resolve-Path artifact).Path
           $manifest = @(Get-ChildItem artifact -Recurse -File | Where-Object Name -ne 'SHA256_MANIFEST.txt' | ForEach-Object {
@@ -103,7 +106,7 @@ jobs:
       - name: Upload diagnostic DLL
         uses: actions/upload-artifact@v4
         with:
-          name: ES2RewardsNative-v0.3.0-READ-ONLY-Observer-Win64
+          name: ES2RewardsNative-v0.4.0-XP-Experiment-Win64
           path: artifact/
           if-no-files-found: error
           retention-days: 14

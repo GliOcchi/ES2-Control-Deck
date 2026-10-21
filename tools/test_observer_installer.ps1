@@ -1,3 +1,4 @@
+param([ValidateSet('observer','xp')][string]$PackageKind = 'observer')
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $root = Split-Path -Parent $PSScriptRoot
@@ -20,7 +21,13 @@ foreach ($relative in @('CheatMenu\Scripts\main.lua','shared\ES2TrainerUI\ES2Tra
     'shared\ES2TrainerUI\ModMenu.lua','shared\ES2TrainerUI\THIRD_PARTY_NOTICES.md')) {
     [IO.File]::WriteAllText((Join-Path $mods $relative),'stable-fixture-' + $relative)
 }
-[IO.File]::WriteAllBytes((Join-Path $package 'ES2RewardsNative\dlls\main.dll'),[Text.Encoding]::Unicode.GetBytes('0.3.0-observer-dev'))
+$version = if ($PackageKind -eq 'xp') { '0.4.0-xp-dev' } else { '0.3.0-observer-dev' }
+[IO.File]::WriteAllBytes((Join-Path $package 'ES2RewardsNative\dlls\main.dll'),[Text.Encoding]::Unicode.GetBytes($version))
+if ($PackageKind -eq 'xp') {
+    New-Item -ItemType Directory -Path (Join-Path $package 'ES2RewardsXPTest\Scripts') -Force | Out-Null
+    [IO.File]::WriteAllText((Join-Path $package 'ES2RewardsNative\xp_experiment.enabled'),"XP_POLICY_EXPERIMENT_V1`n")
+    [IO.File]::WriteAllText((Join-Path $package 'ES2RewardsXPTest\Scripts\main.lua'),'xp-test-fixture')
+}
 [IO.File]::WriteAllText((Join-Path $package 'ES2RewardsNative\observer.enabled'),"READ_ONLY_OBSERVER_V1`n")
 [IO.File]::WriteAllText((Join-Path $package 'ES2RewardsNative\enabled.txt'),'1')
 [IO.File]::WriteAllText((Join-Path $package 'ES2RewardsBridgeTest\Scripts\main.lua'),'new-diagnostic-fixture')
@@ -33,9 +40,10 @@ function Write-Manifest {
 }
 Write-Manifest
 $backup = Join-Path $fixture 'backup-success'
-& (Join-Path $PSScriptRoot 'install_native_observer.ps1') -PackageDirectory $package -BackupDirectory $backup -ExpectedCommit $commit -GameRoot $game | Out-Null
+& (Join-Path $PSScriptRoot 'install_native_observer.ps1') -PackageDirectory $package -BackupDirectory $backup -ExpectedCommit $commit -GameRoot $game -PackageKind $PackageKind | Out-Null
 $record = Get-Content -LiteralPath (Join-Path $backup 'INSTALL_RECORD.json') -Raw | ConvertFrom-Json
 if ($record.Status -ne 'INSTALLED_VERIFIED') { throw 'Successful transaction not recorded' }
+if ($PackageKind -eq 'xp' -and [IO.File]::ReadAllText((Join-Path $mods 'ES2RewardsXPTest\Scripts\main.lua')) -ne 'xp-test-fixture') { throw 'XP test not installed' }
 if (Test-Path -LiteralPath (Join-Path $mods 'ES2RewardsTrace\enabled.txt')) { throw 'Previous tracer still enabled' }
 if ([IO.File]::ReadAllText((Join-Path $backup 'ES2RewardsNative\dlls\main.dll')) -ne 'old-dll-fixture') { throw 'Original DLL backup wrong' }
 
@@ -52,7 +60,7 @@ Write-Manifest
 $backup2 = Join-Path $fixture 'backup-rollback'
 $failed = $false
 try {
-    & (Join-Path $PSScriptRoot 'install_native_observer.ps1') -PackageDirectory $package -BackupDirectory $backup2 -ExpectedCommit $commit -GameRoot $game2 | Out-Null
+    & (Join-Path $PSScriptRoot 'install_native_observer.ps1') -PackageDirectory $package -BackupDirectory $backup2 -ExpectedCommit $commit -GameRoot $game2 -PackageKind $PackageKind | Out-Null
 } catch { $failed = $true }
 if (-not $failed) { throw 'Injected install error did not occur' }
 $record2 = Get-Content -LiteralPath (Join-Path $backup2 'INSTALL_RECORD.json') -Raw | ConvertFrom-Json

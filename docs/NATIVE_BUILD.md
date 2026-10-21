@@ -1,6 +1,6 @@
 # Native build — experimental
 
-The C++ source in `native/ES2RewardsNative` is a **fail-closed diagnostic**: no loot, XP, enemy color or level hooks are implemented.
+The V1 bridge remains fail-closed. The 0.3.0 read-only observer passed one runtime capture; see `NATIVE_OBSERVER_0_3_0_RUNTIME.md`. Development version 0.4.0 adds a separate OFF-by-default enemy XP experiment, documented in `NATIVE_XP_0_4_0.md`. Loot modification remains unavailable. The historical bridge-only instructions below apply to the earlier packages.
 
 The GitHub Actions workflow pins RE-UE4SS to commit `e3ba1016562d6c0868c410d0a71e88bfcdbf691b` (matching the tested UE4SS beta).
 

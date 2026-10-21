@@ -1,6 +1,7 @@
-# Reward capabilities remain unavailable. Native implementation observation is opt-in.
+# V1 capabilities remain unavailable; observation and the separate XP experiment are opt-in.
 set(TARGET ES2RewardsNative)
 add_subdirectory(vendor/minhook)
-add_library(${TARGET} SHARED src/main.cpp src/native_observer.cpp)
+enable_language(ASM_MASM)
+add_library(${TARGET} SHARED src/main.cpp src/native_observer.cpp src/xp_policy.cpp src/xp_policy.asm)
 target_compile_features(${TARGET} PRIVATE cxx_std_23)
 target_link_libraries(${TARGET} PUBLIC UE4SS PRIVATE es2_minhook bcrypt)

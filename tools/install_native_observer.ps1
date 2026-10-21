@@ -2,6 +2,7 @@ param(
     [Parameter(Mandatory=$true)][string]$PackageDirectory,
     [Parameter(Mandatory=$true)][string]$BackupDirectory,
     [Parameter(Mandatory=$true)][string]$ExpectedCommit,
+    [ValidateSet('observer','xp')][string]$PackageKind = 'observer',
     [string]$GameRoot = 'E:\Programas\Steam\steamapps\common\EVERSPACE™ 2'
 )
 $ErrorActionPreference = 'Stop'
@@ -43,11 +44,15 @@ foreach ($line in $manifest) {
     }
 }
 $dll = Join-Path $packageRoot 'ES2RewardsNative\dlls\main.dll'
-if (-not [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes($dll)).Contains('0.3.0-observer-dev')) {
+$expectedVersion = if ($PackageKind -eq 'xp') { '0.4.0-xp-dev' } else { '0.3.0-observer-dev' }
+if (-not [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes($dll)).Contains($expectedVersion)) {
     throw 'Unexpected DLL version'
 }
 $marker = Join-Path $packageRoot 'ES2RewardsNative\observer.enabled'
 if ((Get-Content -LiteralPath $marker -TotalCount 1) -ne 'READ_ONLY_OBSERVER_V1') { throw 'Observer opt-in marker missing' }
+if ($PackageKind -eq 'xp' -and (Get-Content -LiteralPath (Join-Path $packageRoot 'ES2RewardsNative\xp_experiment.enabled') -TotalCount 1) -ne 'XP_POLICY_EXPERIMENT_V1') {
+    throw 'XP experiment opt-in marker missing'
+}
 $modsFile = Join-Path $mods 'mods.txt'
 if ((Test-Path -LiteralPath $modsFile) -and
     ([IO.File]::ReadAllText($modsFile) -match '(?m)^\s*ES2RewardsTrace\s*:\s*1\s*(?:;.*)?$')) {
@@ -58,6 +63,7 @@ $stable = @('CheatMenu\Scripts\main.lua','shared\ES2TrainerUI\ES2TrainerUI.lua',
 $before = @{}
 foreach ($relative in $stable) { $before[$relative] = (Get-FileHash -LiteralPath (Join-Path $mods $relative)).Hash }
 $sourceFolders = @('ES2RewardsNative','ES2RewardsBridgeTest')
+if ($PackageKind -eq 'xp') { $sourceFolders += 'ES2RewardsXPTest' }
 $copyPlan = @(foreach ($folder in $sourceFolders) {
     $source = Join-Path $packageRoot $folder
     if (-not (Test-Path -LiteralPath $source -PathType Container)) { throw "Missing package folder $folder" }

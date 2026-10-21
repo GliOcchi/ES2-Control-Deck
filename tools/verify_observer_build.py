@@ -28,6 +28,18 @@ for name, value, data in targets:
     offset = section[4] + rva - section[2]
     assert len(expected_bytes) == 32 and image[offset:offset + 32] == expected_bytes, name + " fingerprint mismatch"
     verified.append({"name": name, "rva": value, "bytes_verified": 32})
+xp_source = (root / "native/ES2RewardsNative/src/xp_build.hpp").read_text(encoding="utf-8")
+xp_rvas = {"entry": 0x38b9f89, "cold": 0x38b9f68, "gates": 0x1651a8a}
+for size, name, data in re.findall(r'array<unsigned char,(\d+)> (\w+)\{([^}]+)\}', xp_source):
+    rva = xp_rvas[name]
+    expected_bytes = bytes(int(x, 16) for x in re.findall(r"0x[0-9a-f]+", data))
+    assert len(expected_bytes) == int(size)
+    section = next(s for s in sections if s[2] <= rva and rva + len(expected_bytes) <= s[2] + s[3])
+    assert section[9] & 0x20000000
+    offset = section[4] + rva - section[2]
+    assert image[offset:offset + len(expected_bytes)] == expected_bytes, name + " XP fingerprint mismatch"
+    verified.append({"name": "xp.policy." + name, "rva": hex(rva), "bytes_verified": len(expected_bytes)})
+assert len(verified) == 7
 report = {"exe_sha256": actual, "verified_targets": verified,
           "limits": "On-disk validation only. Runtime entry ownership is checked separately by the DLL."}
 out = root / "validation/observer_build_identity.json"
