@@ -13,7 +13,7 @@ assert hashlib.sha256(files['shared/ES2TrainerUI/ES2TrainerUI.lua']).hexdigest()
 files['README_NATIVE_CATALYST_COSTS.md']=(ROOT/'docs/NATIVE_CATALYST_COSTS.md').read_bytes()
 files['BASELINE_SHA256.txt']=(old+'  CheatMenu/Scripts/main.lua\n'+ui+'  shared/ES2TrainerUI/ES2TrainerUI.lua\n').encode()
 files['SHA256_MANIFEST.txt']=''.join(hashlib.sha256(v).hexdigest()+'  '+k+'\n' for k,v in sorted(files.items())).encode()
-name='ES2_Control_Deck_Catalyst_Costs_QUERY_r1.zip'
+name='ES2_Control_Deck_Catalyst_Costs_QUERY_r2.zip'
 destination=ROOT/'deliverables'/name;destination.parent.mkdir(exist_ok=True)
 with zipfile.ZipFile(destination,'w',zipfile.ZIP_DEFLATED) as z:
     for key,value in sorted(files.items()):
@@ -31,7 +31,7 @@ new=hashlib.sha256(files['CheatMenu/Scripts/main.lua']).hexdigest()
 installer=installer.replace(old,new).replace('2d83022b218094843cb54cc2601d1d8f123c1470bde2bf87e6528b6ce2f7c6f4',old)
 installer=installer.replace('ES2_Control_Deck_Unified_Item_Editor_CANDIDATE_r2.zip',name)
 installer=installer.replace('ee783bf737d8e3d790d3cc62aee5ae03eddb1b8dceeaabce917b561df110a226',report['sha256'])
-installer=installer.replace('unified_item_editor_r2_audit','catalyst_costs_query_r1').replace('INSTALLED_R2.json','INSTALLED_QUERY_R1.json')
-installer=installer.replace('_before_unified_editor','_before_catalyst_cost_query').replace('Install reviewed unified-editor r1','Install reviewed catalyst-cost query r1')
+installer=installer.replace('unified_item_editor_r2_audit','catalyst_costs_query_r2').replace('INSTALLED_R2.json','INSTALLED_QUERY_R2.json')
+installer=installer.replace('_before_unified_editor','_before_catalyst_cost_query_r2').replace('Install reviewed unified-editor r1','Install reviewed catalyst-cost query r2')
 (ROOT/'tools/install_crafting_candidate.py').write_text(installer,encoding='utf-8',newline='\n')
 print(json.dumps({'archive_sha256':report['sha256'],'main_sha256':new,'shared_ui_sha256':ui,'installed':False}))

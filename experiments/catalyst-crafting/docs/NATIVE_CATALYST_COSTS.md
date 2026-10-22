@@ -1,4 +1,31 @@
-# Native catalyst crafting preflight — query candidate
+# Native catalyst crafting preflight — query r2
+
+R1 IS WITHDRAWN: clicking COSTS caused a native UE4SS access violation. The
+installed editor was restored to exact Unified r2, with36 save-source hashes,
+shared UI and native0.5 unchanged. Never install the old QUERY_r1 ZIP.
+
+Crash evidence shows UE4SS RVA0x2cacb1 reading [rax+0x70] with RAX zero. Review
+of the pinned SDK identifies a definite argument bug: NameProperty Set directly
+calls get_userdata<FName>; it does not convert Lua strings. R1 passed the scalar
+catalyst ID to native NameProperty parameters and rebuilt FName-key material
+maps as string-key tables. Both paths are invalid for this SDK. The stack is
+consistent with that null-userdata failure; no full UE4SS PDB is available to
+assign a source line or prove which r1 call reached the fault.
+
+R2 retains the actual FName from a fresh native compatibility entry and verifies
+its reported userdata type before any consuming call. Material maps returned
+by this pinned SDK contain RemoteUnrealParam keys and values (Operation.GetParam).
+R2 immediately calls get() on these wrappers to copy FName keys and numeric
+amounts before the next native call. Display strings never go back into native
+NameProperty arguments or map keys. Non-FName keys fail closed. Copying only
+the table would retain remote entries, and Table.make_local is a no-op here.
+
+Tests now model opaque FName userdata and returned RemoteUnrealParam entries.
+Mutation tests reintroduce each r1 string conversion and confirm the strict
+fixture rejects it. Original permissive string mocks missed this ABI contract;
+their PASS result did not justify the native parameter representation. Stage
+breadcrumbs precede each new native call. Live r2 cost-map validation is pending;
+the new fixtures do not prove engine execution.
 
 Status: isolated read-only candidate derived from installed Unified r2. The only
 new UI action is COSTS beside a compatible catalyst. No catalyst creation,
@@ -33,7 +60,7 @@ not reservations and do not imply atomicity of a future combined operation.
 GetCombinedCraftingResourcesForCatalyst is shown with its native semantics;
 runtime resource values must be reviewed before assuming a fabrication plan.
 
-Map replies must be bounded Lua tables with unique case-insensitive IDs and
+Map replies must be bounded Lua tables with unique case-insensitive FName IDs and
 nonnegative int32 counts. Unreadable maps, counts, bool results, stale selection,
 equipment changes, close/back, master OFF, scheduler failure, or a changed native
 catalog discard the query. Concurrent level/attribute work prevents admission.

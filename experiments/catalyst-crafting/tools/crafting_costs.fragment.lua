@@ -1,20 +1,34 @@
         -- CATALYST_COSTS_BEGIN: native read-only preflight; no crafting effects.
+        local function nativeType(value)
+            if type(value)~="userdata" then return nil end
+            local ok,name=pcall(function() return value:type() end)
+            return ok and name or nil
+        end
+        local function localValue(value)
+            -- This SDK's returned map table holds RemoteUnrealParam entries.
+            -- Copy them now, before another native call reuses return storage.
+            if nativeType(value)=="RemoteUnrealParam" then return value:get() end
+            return value
+        end
         local function costMap(raw)
             if type(raw)~="table" then return nil end
             local result,seen,count={},{},0
-            for key,value in pairs(raw) do
+            for remoteKey,remoteValue in pairs(raw) do
+                local key,value=localValue(remoteKey),localValue(remoteValue)
                 local name=id(key)
-                if not name or #name>128 or seen[name:lower()] or not finite(value)
+                if nativeType(key)~="FName" or not name or #name>128 or seen[name:lower()] or not finite(value)
                     or value<0 or value>2147483647 or value~=math.floor(value) then return nil end
                 seen[name:lower()]=true;count=count+1
                 if count>128 then return nil end
-                result[name]=value
+                -- Native NameProperty inputs require FName userdata. Keep the
+                -- actual returned key; scalar strings are for display only.
+                result[key]=value
             end
             return result
         end
         local function costRows(map)
             local rows={}
-            for name,amount in pairs(map) do rows[#rows+1]={name=name,amount=amount} end
+            for key,amount in pairs(map) do rows[#rows+1]={name=id(key),amount=amount} end
             table.sort(rows,function(a,b) return a.name:lower()<b.name:lower() end)
             return rows
         end
@@ -48,25 +62,34 @@
                     local inventoryLib=StaticFindObject("/Script/ES2.Default__InventoryLib")
                     if not Valid(itemLib) or not Valid(inventoryLib) then error("Missing native library") end
                     -- Re-query compatibility now, rather than trust a cached catalog.
+                    print("[ES2 Control Deck] CATALYST_COST_STAGE compatibility\n")
                     local compatible=itemLib:GetCompatibleCatalystsForItem(target,state.rarity,false,false)
                     if not Valid(compatible) then error("No native catalog") end
                     local cargo=ReadProp(compatible,"Cargo");local count=length(cargo)
                     if not count then error("Unreadable catalog") end
-                    local matches=0
+                    local matches,nativeCatalyst=0,nil
                     for i=1,count do
                         local entry=ArrayAt(cargo,i)
-                        if Valid(entry) and id(ReadProp(entry,"ItemTemplateID"))==catalyst then matches=matches+1 end
+                        local nativeID=Valid(entry) and ReadProp(entry,"ItemTemplateID") or nil
+                        if id(nativeID)==catalyst then matches=matches+1;nativeCatalyst=nativeID end
                     end
-                    if matches~=1 or not current() then error("Compatibility changed") end
+                    if matches~=1 or nativeType(nativeCatalyst)~="FName" or not current() then error("Compatibility or native ID unavailable") end
                     -- Enum value7 is ModifyWithCatalyst, verified in this game's reflection.
+                    print("[ES2 Control Deck] CATALYST_COST_STAGE action_count\n")
                     local actions=target:GetCraftingActionCount(7)
                     if not finite(actions) or actions<0 or actions>2147483647 or actions~=math.floor(actions) then error("Unreadable action count") end
-                    local application=costMap(inventoryLib:GetCraftingResources(7,state.rarity,0,actions,catalyst))
-                    local fabrication=costMap(inventoryLib:GetCombinedCraftingResourcesForCatalyst(catalyst))
+                    print("[ES2 Control Deck] CATALYST_COST_STAGE application_map\n")
+                    local application=costMap(inventoryLib:GetCraftingResources(7,state.rarity,0,actions,nativeCatalyst))
+                    if not application then error("Unreadable application map") end
+                    print("[ES2 Control Deck] CATALYST_COST_STAGE fabrication_map\n")
+                    local fabrication=costMap(inventoryLib:GetCombinedCraftingResourcesForCatalyst(nativeCatalyst))
                     if not application or not fabrication then error("Unreadable cost map") end
-                    local owns=inventoryLib:GetTotalOwnedItemAmount(catalyst,true,true)
+                    print("[ES2 Control Deck] CATALYST_COST_STAGE owned_count\n")
+                    local owns=inventoryLib:GetTotalOwnedItemAmount(nativeCatalyst,true,true)
                     if not finite(owns) or owns<0 or owns>2147483647 or owns~=math.floor(owns) then error("Unreadable catalyst count") end
+                    print("[ES2 Control Deck] CATALYST_COST_STAGE application_affordability\n")
                     local canApply=inventoryLib:HasCraftingResources(application)
+                    print("[ES2 Control Deck] CATALYST_COST_STAGE fabrication_affordability\n")
                     local canFabricate=inventoryLib:HasCraftingResources(fabrication)
                     if type(canApply)~="boolean" or type(canFabricate)~="boolean" then error("Unreadable affordability") end
                     if not current() or target:GetCraftingActionCount(7)~=actions then error("Item changed during query") end

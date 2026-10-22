@@ -1,16 +1,16 @@
 {
-  "archive": "D:\\Mods\\Codex\\Everspace 2 Control Deck\\Development\\Roadmap\\CatalystCraftingCandidate\\deliverables\\ES2_Control_Deck_Catalyst_Costs_QUERY_r1.zip",
-  "sha256": "66fc1c8df5a236a873156e7688f52bf8ddc5261427a24043de75680b554439ce",
+  "archive": "D:\\Mods\\Codex\\Everspace 2 Control Deck\\Development\\Roadmap\\CatalystCraftingCandidate\\deliverables\\ES2_Control_Deck_Catalyst_Costs_QUERY_r2.zip",
+  "sha256": "8f752967113c88060c682033411f89193426783013e4d7f405f5add6685fd571",
   "files": 5,
-  "uncompressed_bytes": 485037,
+  "uncompressed_bytes": 488471,
   "commit": null,
   "status": "VERIFIED",
   "members": {
-    "CheatMenu/Scripts/main.lua": "1ede30c7443145697fa373633200ae5d6c86e0283204ecf25bce16a1455c785a",
+    "CheatMenu/Scripts/main.lua": "b553911c3e55b7f61376a652b8ee315c34f0f9ccb3b20001a6f82cf8f0cb8ad4",
     "shared/ES2TrainerUI/ES2TrainerUI.lua": "a6ea0036a83f2041339e6918a5338a0d08ca89d46829449e1434ab4f6a98628a",
-    "README_NATIVE_CATALYST_COSTS.md": "73c92c6da9f9862f56f39d21cfc4dbf19bb346b49aaec6dab07a895f4e92acd5",
+    "README_NATIVE_CATALYST_COSTS.md": "8777647a95b4eb56814e37230c371a44a490be273fcc42175b690119a1758e29",
     "BASELINE_SHA256.txt": "e8f8ef35ea4ef772e7f2c3664efab05ce2d0c451029b5a526272327a3985254f",
-    "SHA256_MANIFEST.txt": "91f14360ec4201229275a16fdd4e950da86761546a93b2b6105d514d8906a3ba"
+    "SHA256_MANIFEST.txt": "23d26783871b9d787a7ab33cfe1d46756bdc5b66aa56acda737659e249a5e19f"
   },
   "installed": false
 }
