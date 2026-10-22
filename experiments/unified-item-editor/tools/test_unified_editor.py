@@ -57,6 +57,8 @@ return {panel=ItemPanel,state=ItemMgr,item=item,inv=inv,attr=attr,fields=fields,
  levelCalls=function() return nativeCalls end,registered=function() return registered end,
  list=function() local out={};ItemLayout.Append(out,ScanCargo());return out end,
  drain=function() while #queue>0 do inGame=true;table.remove(queue,1)();inGame=false end end,
+ describe=function() return AttributeEditor.Describe(item,1) end,
+ audit=function() AttributeEditor.Audit(item) end,
  nativeMode=function(v) mode=v end,master=function(v) TrainerMasterEnabled=v end,
  menu=function(v) open=v end,scheduler=function(v) scheduleError=v end}
 '''
@@ -97,6 +99,9 @@ lua.globals().f=fresh()
 lua.execute('f.open();f.drain();local out=f.render();f.find(out,"im_attr_apply1").onClick();f.find(out,"im_edit_apply").onClick();f.drain();assert(f.attrCalls()==1 and f.levelCalls()==0 and f.state.catalystResult==nil)')
 lua.globals().f=fresh()
 lua.execute('local out=f.list();assert(not f.find(out,"im_edit_open1"));f.find(out,"im_item_open1").onClick();assert(f.find(f.registered().items,"im_editor_back"));f.panel.Close();f.state.Tick(true);assert(f.find(f.registered().items,"im_item_open1"))')
+for mutation,reason in [('f.attr.MaxValue=10','Fixed native range'),('f.attr.Value.Modifiers={1}','Active modifiers'),('f.attr.ValuePositionInRange=-1','Roll outside native limits'),('f.attr.Value.BaseValue=22','Base differs from native roll')]:
+    lua.globals().f=fresh()
+    lua.execute(mutation+';local editable,reason=f.describe();assert(editable==false and reason=='+repr(reason)+');f.audit();assert(f.attrCalls()==0 and f.levelCalls()==0)')
 assert 'LevelEditor.Append(cargoBody' not in source
 assert 'onClick=ItemPanel.SelectCallback(row)' in source
 assert source.count('ItemMgr.CloseEditor()')>=4

@@ -61,6 +61,7 @@
                     end
                     LevelEditor.Open(arrayName,index,expected)
                     AttributeEditor.Open(arrayName,index,expected)
+                    AttributeEditor.Audit(item)
                     CatalystInspector.Open(arrayName,index,expected)
                 end)
                 ItemMgr.editorOpening=false
@@ -94,12 +95,16 @@
             local readout={}
             for i=1,math.min(ArrayLen(attributes),256) do
                 local attr=ArrayAt(attributes,i);local value=ReadProp(attr,"Value")
-                local name=FTextStr(ReadProp(attr,"ItemAttributeID")) or "Attribute"
+                local rawName=FTextStr(ReadProp(attr,"ItemAttributeID")) or "Attribute"
+                local name=rawName:gsub("_"," "):gsub("^%l",string.upper)
                 pcall(function()
                     local host=StaticFindObject("/Script/ES2.Default__ItemLib")
                     name=FTextStr(host:GetAttributeTemplate(attr.ItemAttributeID).Name) or name
                 end)
-                readout[#readout+1]={type="label",label=name..": "..tostring(ReadProp(value,"BaseValue"))}
+                local base=ReadProp(value,"BaseValue")
+                local formatted=type(base)=="number" and string.format("%.6g",base) or "Unavailable"
+                local editable,reason=AttributeEditor.Describe(item,i)
+                readout[#readout+1]={type="label",label=name..": "..formatted..(not editable and ("  ["..tostring(reason or "Read only").."]") or "")}
             end
             section(items,"im_editor_current","CURRENT BASE VALUES",readout)
             if equipped then

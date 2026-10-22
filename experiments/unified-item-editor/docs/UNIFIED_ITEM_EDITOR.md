@@ -1,4 +1,19 @@
-# Dedicated item editor — first runtime candidate
+# Dedicated item editor — r2 attribute diagnostics
+
+R1 runtime evidence: the dedicated Autocannon screen opens and native catalyst
+query displays 0 installed / 19 compatible catalysts. UE4SS.log also confirms
+native level change to23. The screen reports no editable native ranges; it does
+not reveal which per-attribute condition failed. No attribute mutation or its
+persistence has been validated. Do not infer fixed ranges from that generic text.
+
+R2 keeps every write restriction and adds read-only per-attribute reasons:
+fixed range, active modifiers, out-of-bounds roll, unreadable metadata, ambiguous
+attribute or base/roll mismatch. A bounded ATTRIBUTE_AUDIT log records ID,
+validity, base/min/max/position and modifier count when a selection is opened or
+refreshed. It never calls an attribute setter. Values shown to the user use six
+significant digits, native labels when available, and readable fallback labels.
+The next user action is only opening the same item again, without editing.
+Agent reads those measured fields before changing eligibility or persistence.
 
 The user requested a single item-click screen for level, stats and catalysts,
 replacing EDIT LEVEL entry buttons. This first candidate derives from approved

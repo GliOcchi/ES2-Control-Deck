@@ -8,10 +8,10 @@ files={p:(ROOT/p).read_bytes() for p in [
     'CheatMenu/Scripts/main.lua','shared/ES2TrainerUI/ES2TrainerUI.lua']}
 files['README_UNIFIED_ITEM_EDITOR.md']=(ROOT/'docs/UNIFIED_ITEM_EDITOR.md').read_bytes()
 files['BASELINE_SHA256.txt']=(
-    '7FBC7758ADE8294844A8F6B169CA4B6B90C6BEF7E508AE9E351B064520FC4866  CheatMenu/Scripts/main.lua\n'
+    '2D83022B218094843CB54CC2601D1D8F123C1470BDE2BF87E6528B6CE2F7C6F4  CheatMenu/Scripts/main.lua\n'
     'A6EA0036A83F2041339E6918A5338A0D08CA89D46829449E1434AB4F6A98628A  shared/ES2TrainerUI/ES2TrainerUI.lua\n').encode()
 files['SHA256_MANIFEST.txt']=''.join(hashlib.sha256(v).hexdigest()+'  '+k+'\n' for k,v in sorted(files.items())).encode()
-destination=ROOT/'deliverables/ES2_Control_Deck_Unified_Item_Editor_CANDIDATE_r1.zip'
+destination=ROOT/'deliverables/ES2_Control_Deck_Unified_Item_Editor_CANDIDATE_r2.zip'
 destination.parent.mkdir(exist_ok=True)
 with zipfile.ZipFile(destination,'w',zipfile.ZIP_DEFLATED) as z:
     for name,data in sorted(files.items()):

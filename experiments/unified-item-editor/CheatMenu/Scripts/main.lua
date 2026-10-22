@@ -2803,31 +2803,58 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
         local function inspect(item,index)
             local attributes=ReadProp(item,"Attributes")
             local count=length(attributes)
-            if not count or not finite(index) or index<1 or index>count or index~=math.floor(index) then return nil end
+            if not count or not finite(index) or index<1 or index>count or index~=math.floor(index) then return nil,"Attribute unavailable" end
             local attribute=ArrayAt(attributes,index)
             local id=FTextStr(ReadProp(attribute,"ItemAttributeID"))
             local pointer=address(attribute)
-            if not id or id=="None" or id=="" or not pointer then return nil end
+            if not id or id=="None" or id=="" or not pointer then return nil,"Attribute unavailable" end
             local occurrences=0
             for i=1,count do
                 local other=FTextStr(ReadProp(ArrayAt(attributes,i),"ItemAttributeID"))
                 if other and other:lower()==id:lower() then occurrences=occurrences+1 end
             end
-            if occurrences~=1 then return nil end
+            if occurrences~=1 then return nil,"Ambiguous attribute" end
             local value=ReadProp(attribute,"Value")
-            if length(ReadProp(value,"Modifiers"))~=0 then return nil end
+            if length(ReadProp(value,"Modifiers"))~=0 then return nil,"Active modifiers" end
             local lo,hi=ReadProp(attribute,"MinValue"),ReadProp(attribute,"MaxValue")
             local base,position=ReadProp(value,"BaseValue"),ReadProp(attribute,"ValuePositionInRange")
-            if not (finite(lo) and finite(hi) and finite(base) and finite(position))
-                or hi<=lo or not finite(hi-lo) or position<0 or position>1 then return nil end
+            if not (finite(lo) and finite(hi) and finite(base) and finite(position)) or not finite(hi-lo) then return nil,"Range unreadable" end
+            if hi<=lo then return nil,"Fixed native range" end
+            if position<0 or position>1 then return nil,"Roll outside native limits" end
             -- The native setter divides in float32, unlike Lua's double arithmetic.
             local width=hi-lo
             if math.abs(lo)>3.4028234663852886e38 or math.abs(hi)>3.4028234663852886e38
-                or width>3.4028234663852886e38 or width<1.1754943508222875e-38 then return nil end
+                or width>3.4028234663852886e38 or width<1.1754943508222875e-38 then return nil,"Attribute unavailable" end
             local restored=lo+(hi-lo)*position
-            if not finite(restored) or math.abs(restored-base)>math.max(0.00001,math.abs(base)*0.00001) then return nil end
+            if not finite(restored) or math.abs(restored-base)>math.max(0.00001,math.abs(base)*0.00001) then return nil,"Base differs from native roll" end
             return attribute,{index=index,count=count,id=id,address=pointer,min=lo,max=hi,base=base,position=position}
         end
+        -- ATTRIBUTE_AUDIT_BEGIN: read-only reasons; never relax a write guard.
+        function AttributeEditor.Describe(item,index)
+            local attribute,state=inspect(item,index)
+            if attribute then return true,nil end
+            return false,state
+        end
+        function AttributeEditor.Audit(item)
+            local rows={}
+            local attrs=ReadProp(item,"Attributes")
+            for i=1,math.min(length(attrs) or 0,64) do
+                local a=ArrayAt(attrs,i);local v=ReadProp(a,"Value")
+                local editable,reason=AttributeEditor.Describe(item,i)
+                rows[#rows+1]=table.concat({tostring(i),tostring(FTextStr(ReadProp(a,"ItemAttributeID"))),
+                    "valid="..tostring(Valid(a)),"base="..tostring(ReadProp(v,"BaseValue")),"min="..tostring(ReadProp(a,"MinValue")),
+                    "max="..tostring(ReadProp(a,"MaxValue")),"roll="..tostring(ReadProp(a,"ValuePositionInRange")),
+                    "modifiers="..tostring(length(ReadProp(v,"Modifiers"))),
+                    editable and "editable" or tostring(reason or "Unknown range")}," | ")
+            end
+            local signature=table.concat(rows,"\n")
+            if AttributeEditor.lastAudit~=signature and (AttributeEditor.auditCount or 0)<8 then
+                AttributeEditor.lastAudit=signature;AttributeEditor.auditCount=(AttributeEditor.auditCount or 0)+1
+                for _,row in ipairs(rows) do print("[ES2 Control Deck] ATTRIBUTE_AUDIT "..row.."\n") end
+            end
+        end
+        -- ATTRIBUTE_AUDIT_END
+
         local function report(message)
             ItemMgr.attributeStatus=message
             Status(message)
@@ -2923,7 +2950,7 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
                         name=FTextStr(template.Name) or name
                     end)
                     items[#items+1]={type="row",id="im_attr_row"..index,items={
-                        {type="label",label=name.."  ["..snapshot.min.." – "..snapshot.max.."]",fill=true},
+                        {type="label",label=name.."  ["..string.format("%.6g",snapshot.min).." – "..string.format("%.6g",snapshot.max).."]",fill=true},
                         {type="number",id=field,label="Value",default=snapshot.base,min=snapshot.min,max=snapshot.max,fieldWidth=70},
                         {type="button",id="im_attr_apply"..index,label="APPLY",variant="warning",
                             onClick=function() AttributeEditor.Apply(selection,snapshot,field) end},
@@ -3169,6 +3196,7 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
                     end
                     LevelEditor.Open(arrayName,index,expected)
                     AttributeEditor.Open(arrayName,index,expected)
+                    AttributeEditor.Audit(item)
                     CatalystInspector.Open(arrayName,index,expected)
                 end)
                 ItemMgr.editorOpening=false
@@ -3202,12 +3230,16 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
             local readout={}
             for i=1,math.min(ArrayLen(attributes),256) do
                 local attr=ArrayAt(attributes,i);local value=ReadProp(attr,"Value")
-                local name=FTextStr(ReadProp(attr,"ItemAttributeID")) or "Attribute"
+                local rawName=FTextStr(ReadProp(attr,"ItemAttributeID")) or "Attribute"
+                local name=rawName:gsub("_"," "):gsub("^%l",string.upper)
                 pcall(function()
                     local host=StaticFindObject("/Script/ES2.Default__ItemLib")
                     name=FTextStr(host:GetAttributeTemplate(attr.ItemAttributeID).Name) or name
                 end)
-                readout[#readout+1]={type="label",label=name..": "..tostring(ReadProp(value,"BaseValue"))}
+                local base=ReadProp(value,"BaseValue")
+                local formatted=type(base)=="number" and string.format("%.6g",base) or "Unavailable"
+                local editable,reason=AttributeEditor.Describe(item,i)
+                readout[#readout+1]={type="label",label=name..": "..formatted..(not editable and ("  ["..tostring(reason or "Read only").."]") or "")}
             end
             section(items,"im_editor_current","CURRENT BASE VALUES",readout)
             if equipped then

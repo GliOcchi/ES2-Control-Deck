@@ -17,10 +17,10 @@ def snapshot(root,exclude=None):return {p.relative_to(root).as_posix():digest(p)
 def require(condition,message):
     if not condition:raise RuntimeError(message)
 
-baseline={'CheatMenu/Scripts/main.lua': '7fbc7758ade8294844a8f6b169ca4b6b90c6bef7e508ae9e351b064520fc4866', 'shared/ES2TrainerUI/ES2TrainerUI.lua': 'a6ea0036a83f2041339e6918a5338a0d08ca89d46829449e1434ab4f6a98628a'}
-expected={'CheatMenu/Scripts/main.lua': '2d83022b218094843cb54cc2601d1d8f123c1470bde2bf87e6528b6ce2f7c6f4', 'shared/ES2TrainerUI/ES2TrainerUI.lua': 'a6ea0036a83f2041339e6918a5338a0d08ca89d46829449e1434ab4f6a98628a'}
-archive,files=verify(ROOT/'deliverables/ES2_Control_Deck_Unified_Item_Editor_CANDIDATE_r1.zip',
- 'acc580f6bc1687f85ec08a084095fea7e151b5a1e92bf1ee2ce581c1a1452bc5')
+baseline={'CheatMenu/Scripts/main.lua': '2d83022b218094843cb54cc2601d1d8f123c1470bde2bf87e6528b6ce2f7c6f4', 'shared/ES2TrainerUI/ES2TrainerUI.lua': 'a6ea0036a83f2041339e6918a5338a0d08ca89d46829449e1434ab4f6a98628a'}
+expected={'CheatMenu/Scripts/main.lua': '459aa9d54b9fe4e8d1796471d603a92cfea11e84c99cf42d6947ae7234f5247a', 'shared/ES2TrainerUI/ES2TrainerUI.lua': 'a6ea0036a83f2041339e6918a5338a0d08ca89d46829449e1434ab4f6a98628a'}
+archive,files=verify(ROOT/'deliverables/ES2_Control_Deck_Unified_Item_Editor_CANDIDATE_r2.zip',
+ 'ee783bf737d8e3d790d3cc62aee5ae03eddb1b8dceeaabce917b561df110a226')
 for name,sha in baseline.items():
     require(digest(MODS/name)==sha,'Installed baseline changed: '+name)
     require(hashlib.sha256(files[name]).hexdigest()==expected[name],'Candidate changed: '+name)
@@ -65,11 +65,11 @@ try:
     wanted=dict(before);wanted.update(expected)
     require(after==wanted,'Unexpected change to preserved mod files')
     require(snapshot(SAVES)==save_before,'Save source changed during installation')
-    record={'status':'INSTALLED_VERIFIED','revision':'unified_item_editor_r1','backup':str(backup),'source_commit':require_commit,
+    record={'status':'INSTALLED_VERIFIED','revision':'unified_item_editor_r2_audit','backup':str(backup),'source_commit':require_commit,
         'archive_sha256':archive['sha256'],'installed':expected,'save_count':len(save_before),
         'preserved_mod_files':len(before)-len(written),'save_sources_unchanged':True,'exclusive_dll_check':True}
     (ROOT/'validation/INSTALLED.json').write_text(json.dumps(record,indent=2)+'\n',encoding='utf-8')
-    (ROOT/'validation/INSTALLED_R1.json').write_text(json.dumps(record,indent=2)+'\n',encoding='utf-8')
+    (ROOT/'validation/INSTALLED_R2.json').write_text(json.dumps(record,indent=2)+'\n',encoding='utf-8')
     (backup/'INSTALLED.json').write_text(json.dumps(record,indent=2)+'\n',encoding='utf-8')
     print(json.dumps(record,indent=2))
 except BaseException:
