@@ -3,7 +3,7 @@ from pathlib import Path
 from datetime import datetime,timezone
 import ctypes,hashlib,json,shutil,sys
 ROOT=Path(__file__).resolve().parents[1]
-MODS=Path('E:/Programas/Steam/steamapps/common/EVERSPACEâ„¢ 2/ES2/Binaries/Win64/ue4ss/Mods')
+MODS=Path('E:/Programas/Steam/steamapps/common/EVERSPACE\u2122 2/ES2/Binaries/Win64/ue4ss/Mods')
 EXE=MODS.parents[1]/'ES2-Win64-Shipping.exe'
 SAVES=Path('C:/Users/Occhi/AppData/Local/ES2/Saved/SaveGames')
 NATIVE_REWARDS='11315bd426b4942a07d3039daa6237ba6d41037bd6e457054c4c1658f6dbcdc2'
