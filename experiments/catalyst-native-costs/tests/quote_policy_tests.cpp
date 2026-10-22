@@ -17,10 +17,22 @@ int main(){
       {{std::string(1,static_cast<char>(255)),1}}}){
         out="old";assert(!encode(bad,out) && out.empty());
     }
+    std::string reason;
+    assert(encode_native({{"Iron",0},{"copper",2}},out,reason));
+    assert(out=="copper|2\n" && reason=="OK");
+    assert(encode_native({{"iron",0},{"copper",0}},out,reason) && out.empty() && reason=="OK_EMPTY");
+    for(auto bad:std::vector<std::vector<Row>>{
+      {},{{"iron",-1}},{{"iron",0},{"IRON",2}},{{"iron",0},{"IRON",0}},
+      {{"None",0}},{{"a|b",0}},{{"a b",0}},{{"",0}},{{std::string(129,'a'),0}}}){
+        out="old";reason="OK_EMPTY";
+        assert(!encode_native(bad,out,reason) && out.empty() && reason=="INVALID_COST_ROWS");
+    }
     std::vector<Row> many;
     for(int i=0;i<128;++i)many.push_back({"item_"+std::to_string(i),i+1});
-    assert(encode(many,out));many.push_back({"another",1});assert(!encode(many,out) && out.empty());
+    assert(encode(many,out));
+    assert(encode_native(many,out,reason) && reason=="OK");many.push_back({"another",1});assert(!encode(many,out) && out.empty());
+    assert(!encode_native(many,out,reason) && out.empty());
     assert(encode({{"max_int",std::numeric_limits<std::int32_t>::max()}},out));
     assert(out=="max_int|2147483647\n");
-    std::cout<<"PASS bounded canonical quote encoding, hostile names/counts, duplicates, empty and overflow limits\n";
+    std::cout<<"PASS strict quotes and authoritative native zero normalization: full validation before filtering, mixed/all-zero, hostile zero names, duplicates, negative quantities and bounds\n";
 }

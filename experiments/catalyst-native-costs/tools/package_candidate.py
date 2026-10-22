@@ -14,7 +14,7 @@ assert dll[:2]==b'MZ';pe=struct.unpack_from('<I',dll,0x3c)[0]
 assert dll[pe:pe+4]==b'PE\0\0' and struct.unpack_from('<H',dll,pe+4)[0]==0x8664
 assert struct.unpack_from('<H',dll,pe+22)[0]&0x2000
 assert 10000<len(dll)<32*1024*1024
-baseline={'CheatMenu/Scripts/main.lua': '1e4dd217d5d375c51d4e17d60c4c5152cc2b382ed1da4134614c5f8c012a54a5', 'shared/ES2TrainerUI/ES2TrainerUI.lua': '227a3c0c25bbc2d4f999d5fb85c79367752228d40bc5595a76c567be5be2cda0', 'ES2CatalystCostsNative/dlls/main.dll': '7f658a2bada67dea6c54e85d329b9ae590c6ffc9d89a100a03c613ad82840152', 'ES2CatalystCostsNative/enabled.txt': 'f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04', 'ES2CatalystCostsNative/BUILD_SOURCE.txt': '979e929cf91c686ad80fe41129e46ab9ff3ffcb67a2293e51d0b2a984d3db13a'}
+baseline={'CheatMenu/Scripts/main.lua': '1e4dd217d5d375c51d4e17d60c4c5152cc2b382ed1da4134614c5f8c012a54a5', 'shared/ES2TrainerUI/ES2TrainerUI.lua': '227a3c0c25bbc2d4f999d5fb85c79367752228d40bc5595a76c567be5be2cda0', 'ES2CatalystCostsNative/dlls/main.dll': '0132b27187d1c3cfd21b44f016f0e0d75bac32db89afb2f2846861180a7bc192', 'ES2CatalystCostsNative/enabled.txt': 'f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04', 'ES2CatalystCostsNative/BUILD_SOURCE.txt': 'b2d7bc5bed4b76ef6bf24a73348f4aba1a39c3db57ed8e69d98583b87aeced74'}
 files={name:(ROOT/name).read_bytes() for name in ['CheatMenu/Scripts/main.lua','shared/ES2TrainerUI/ES2TrainerUI.lua']}
 files['ES2CatalystCostsNative/dlls/main.dll']=dll
 files['ES2CatalystCostsNative/enabled.txt']=contents['ES2CatalystCostsNative/enabled.txt']
@@ -22,11 +22,11 @@ assert files['ES2CatalystCostsNative/enabled.txt'].decode('utf-8-sig').strip()==
 files['ES2CatalystCostsNative/BUILD_SOURCE.txt']=contents['BUILD_SOURCE.txt']
 expected={name:hashlib.sha256(data).hexdigest() for name,data in files.items()}
 assert expected['shared/ES2TrainerUI/ES2TrainerUI.lua']=='227a3c0c25bbc2d4f999d5fb85c79367752228d40bc5595a76c567be5be2cda0'
-assert expected['CheatMenu/Scripts/main.lua']=='1e4dd217d5d375c51d4e17d60c4c5152cc2b382ed1da4134614c5f8c012a54a5'
-files['README.md']=(ROOT/'docs/READ_ONLY_DIAGNOSTICS.md').read_bytes()
+assert expected['CheatMenu/Scripts/main.lua']=='ab19fb40177fa61c4541fc254c7a36c013831c0b6e717817d41f11505a8ae771'
+files['README.md']=(ROOT/'docs/ZERO_REQUIREMENTS_AND_INSTALLATION.md').read_bytes()
 files['BUILD_SOURCE.txt']=(ui_commit+'\n').encode()
 files['SHA256_MANIFEST.txt']=''.join(hashlib.sha256(v).hexdigest()+'  '+k+'\n' for k,v in sorted(files.items())).encode()
-out=ROOT/'deliverables/ES2_Control_Deck_Native_Catalyst_Costs_QUERY_r3.zip';out.parent.mkdir(exist_ok=True)
+out=ROOT/'deliverables/ES2_Control_Deck_Native_Catalyst_Costs_QUERY_r4.zip';out.parent.mkdir(exist_ok=True)
 with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
  for name,data in sorted(files.items()):
   info=zipfile.ZipInfo(name,date_time=(2026,10,22,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;z.writestr(info,data)

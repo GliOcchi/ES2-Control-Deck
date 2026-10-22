@@ -87,7 +87,7 @@ jobs:
           Set-Content artifact/SHA256_MANIFEST.txt $manifest
       - uses: actions/upload-artifact@v4
         with:
-          name: ES2CatalystCostsNative-v0.3.0-ReadOnly-Win64
+          name: ES2CatalystCostsNative-v0.4.0-ReadOnly-Win64
           path: artifact/
           if-no-files-found: error
           retention-days: 14

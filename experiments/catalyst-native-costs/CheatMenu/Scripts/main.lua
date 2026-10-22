@@ -3307,24 +3307,19 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
             if not cost or cost.id~=selectedID or not equal(cost.state,state) then return end
             items[#items+1]={type="label",label=cost.name,sectionLabel=true}
             items[#items+1]={type="label",label="Owned catalysts: "..cost.owned}
-            if cost.applicationVerified~=true then
-                items[#items+1]={type="label",label="Application costs unavailable. Application remains disabled."}
+            items[#items+1]={type="label",label="INSTALLATION",sectionLabel=true}
+            items[#items+1]={type="label",label="Uses 1 owned catalyst. No crafting materials required."}
+            if cost.owned==0 then items[#items+1]={type="label",label="No catalyst owned."} end
+            local outcome=cost.fabricationAffordable==true and " — available"
+                or cost.fabricationAffordable==false and " — missing materials" or " — unavailable"
+            items[#items+1]={type="label",label="FABRICATION MATERIALS"..outcome}
+            if #cost.fabrication==0 then
+                items[#items+1]={type="label",label="Fabrication material costs unavailable."}
             end
-            for _,group in ipairs({{"application","APPLICATION MATERIALS",cost.applicationAffordable},
-                {"fabrication","CATALYST FABRICATION MATERIALS",cost.fabricationAffordable}}) do
-                local outcome=group[3]==true and " — available" or group[3]==false and " — missing materials" or " — unverified"
-                items[#items+1]={type="label",label=group[2]..outcome}
-                if #cost[group[1]]==0 then
-                    local message=group[1]=="application" and cost.applicationVerified==true
-                        and "No additional materials required. A catalyst is still required."
-                        or "Material costs unavailable; this does not confirm a free action."
-                    items[#items+1]={type="label",label=message}
-                end
-                for _,entry in ipairs(cost[group[1]]) do
-                    items[#items+1]={type="label",label=entry.name.." ×"..entry.amount}
-                end
+            for _,entry in ipairs(cost.fabrication) do
+                items[#items+1]={type="label",label=entry.name.." ×"..entry.amount}
             end
-            items[#items+1]={type="label",label="Application also requires a catalyst. These separate checks do not reserve materials or confirm unlocks."}
+            items[#items+1]={type="label",label="Crafting consumes materials. Installation consumes the catalyst."}
         end
         function CatalystInspector.CloseCosts()
             local request=ItemMgr.catalystCostRequest

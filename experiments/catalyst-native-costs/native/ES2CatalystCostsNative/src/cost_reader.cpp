@@ -106,8 +106,9 @@ bool gather_impl(std::int32_t rarity,Snapshot& result) {
     if(visited!=count || matches!=1 || !row || *row!=rarity)return false;
     auto* costs=reinterpret_cast<U::FScriptMap*>(row+0x198);
     result.stage=8;
-    const auto cost_layout=U::FScriptMap::GetScriptLayout(sizeof(U::FName),alignof(U::FName),4,4);
-    if(cost_layout.ValueOffset!=8)return false;
+    const auto cost_layout=U::FScriptMap::GetScriptLayout(8,4,4,4);
+    // Matching EXE native Has/RemoveCraftingResources use 0x14 stride and +8 amount.
+    if(cost_layout.ValueOffset!=8 || cost_layout.SetLayout.Size!=0x14)return false;
     result.stage=9;
     const auto n=costs->Num(),max_cost=costs->GetMaxIndex();
     result.map_count=n;result.max_index=max_cost;
@@ -124,7 +125,7 @@ bool gather_impl(std::int32_t rarity,Snapshot& result) {
         std::memcpy(out.name.data(),pair,8);
         std::memcpy(&out.amount,pair+cost_layout.ValueOffset,4);
         result.stage=13;result.amount=out.amount;
-        if(out.amount<=0)return false;
+        if(out.amount<0)return false;
     }
     result.stage=10;
     return result.count==static_cast<std::uint32_t>(n);
@@ -188,8 +189,7 @@ bool read(std::int32_t rarity,std::string& text,std::string& reason) noexcept {
             std::string name;if(!stringify(first.rows[i],name)){reason="INVALID_NATIVE_NAME";return false;}
             rows.push_back({std::move(name),first.rows[i].amount});
         }
-        if(!encode(std::move(rows),text)){reason="INVALID_COST_ROWS";return false;}
-        reason="OK";return true;
+        return encode_native(std::move(rows),text,reason);
     }catch(...){text.clear();reason="QUERY_ERROR";return false;}
 }
 }
