@@ -3,7 +3,7 @@ from pathlib import Path
 from datetime import datetime,timezone
 import ctypes,hashlib,json,shutil,sys
 ROOT=Path(__file__).resolve().parents[1]
-MODS=Path('E:/Programas/Steam/steamapps/common/EVERSPACE™ 2/ES2/Binaries/Win64/ue4ss/Mods')
+MODS=Path('E:/Programas/Steam/steamapps/common/EVERSPACEâ„¢ 2/ES2/Binaries/Win64/ue4ss/Mods')
 EXE=MODS.parents[1]/'ES2-Win64-Shipping.exe'
 SAVES=Path('C:/Users/Occhi/AppData/Local/ES2/Saved/SaveGames')
 NATIVE_REWARDS='11315bd426b4942a07d3039daa6237ba6d41037bd6e457054c4c1658f6dbcdc2'
@@ -21,7 +21,7 @@ def main(commit):
  require(set(baseline)=={'CheatMenu/Scripts/main.lua', 'ES2CatalystCostsNative/enabled.txt', 'shared/ES2TrainerUI/ES2TrainerUI.lua', 'ES2CatalystCostsNative/dlls/main.dll', 'ES2CatalystCostsNative/BUILD_SOURCE.txt'},'Unexpected baseline')
  require(set(expected)==set(baseline)|{'ES2CatalystCostsNative/dlls/main.dll','ES2CatalystCostsNative/enabled.txt','ES2CatalystCostsNative/BUILD_SOURCE.txt'},'Unexpected install targets')
  require(files['ES2CatalystCostsNative/BUILD_SOURCE.txt'].decode('utf-8-sig').strip()==stage['native_source_commit'],'Wrong native source')
- require((MODS/'ES2CatalystCostsNative').is_dir(),'Expected installed r1 query module missing')
+ require((MODS/'ES2CatalystCostsNative').is_dir(),'Expected installed r2 query module missing')
  for name,sha in baseline.items():require(digest(MODS/name)==sha,'Installed baseline changed: '+name)
  for name,sha in expected.items():require(hashlib.sha256(files[name]).hexdigest()==sha,'Candidate changed: '+name)
  require(digest(EXE)=='a1a9fddc28be71d2564755f64d34eff93c41af0367ef78071a7f0b19546e3815','Wrong executable')
@@ -36,7 +36,7 @@ def main(commit):
  kernel.CreateFileW.argtypes=[ctypes.c_wchar_p,ctypes.c_uint32,ctypes.c_uint32,ctypes.c_void_p,ctypes.c_uint32,ctypes.c_uint32,ctypes.c_void_p]
  kernel.CreateFileW.restype=ctypes.c_void_p;kernel.CloseHandle.argtypes=[ctypes.c_void_p]
  handles=[];written=[]
- backup=ROOT/'backups'/(datetime.now(timezone.utc).strftime('%Y-%m-%d_%H%M%S')+'_before_native_cost_query_r2')
+ backup=ROOT/'backups'/(datetime.now(timezone.utc).strftime('%Y-%m-%d_%H%M%S')+'_before_native_cost_query_r3')
  try:
   for path in [EXE,rewards]:
    handle=kernel.CreateFileW(str(path),0xC0000000,0,None,3,0,None)
@@ -63,7 +63,7 @@ def main(commit):
   for handle in handles:kernel.CloseHandle(handle)
   handles.clear()
   require(digest(rewards)==NATIVE_REWARDS,'Rewards DLL changed')
-  record={'status':'INSTALLED_VERIFIED','revision':'native_catalyst_cost_query_r2','source_commit':commit,
+  record={'status':'INSTALLED_VERIFIED','revision':'native_catalyst_cost_query_r3','source_commit':commit,
    'native_source_commit':stage['native_source_commit'],'archive_sha256':archive['sha256'],'installed':expected,
    'backup':str(backup),'save_count':len(save_before),'save_sources_unchanged':True,'exclusive_exe_and_rewards_dll_check':True,
    'stable_rewards_unchanged':True,'preserved_mod_files':len(before)-sum(k in baseline for k in written)}

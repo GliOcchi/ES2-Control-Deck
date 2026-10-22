@@ -36,6 +36,8 @@ def scenario(mode):
   contents={'CheatMenu/Scripts/main.lua':b'new query main','shared/ES2TrainerUI/ES2TrainerUI.lua':b'updated feedback ui',
    'ES2CatalystCostsNative/dlls/main.dll':b'fixture dll','ES2CatalystCostsNative/enabled.txt':b'1\n',
    'ES2CatalystCostsNative/BUILD_SOURCE.txt':(NATIVE+'\n').encode(),'BUILD_SOURCE.txt':(COMMIT+'\n').encode()}
+  if mode=='native_only':
+   for n in ['CheatMenu/Scripts/main.lua','shared/ES2TrainerUI/ES2TrainerUI.lua','ES2CatalystCostsNative/enabled.txt']:contents[n]=old[n]
   expected={n:sha(v) for n,v in contents.items() if n!='BUILD_SOURCE.txt'}
   contents['SHA256_MANIFEST.txt']=''.join(sha(v)+'  '+n+'\n' for n,v in sorted(contents.items())).encode()
   archive=cand/'candidate.zip'
@@ -55,14 +57,15 @@ def scenario(mode):
    return original_write(path,data)
   with patch.multiple(m,ROOT=cand,MODS=mods,SAVES=saves,EXE=exe,digest=digest),\
        patch.object(m.ctypes,'WinDLL',return_value=kernel),patch.object(Path,'write_bytes',write):
-   if mode=='success':m.main(COMMIT)
+   if mode in ['success','native_only']:m.main(COMMIT)
    else:
     try:m.main(COMMIT)
     except (RuntimeError,OSError):pass
     else:raise AssertionError('Expected installer refusal/rollback')
   assert not kernel.open and m.snapshot(saves)==saves_before
-  if mode=='success':
-   assert (mods/'CheatMenu/Scripts/main.lua').read_bytes()==b'new query main'
+  if mode in ['success','native_only']:
+   assert (mods/'CheatMenu/Scripts/main.lua').read_bytes()==contents['CheatMenu/Scripts/main.lua']
+   assert (mods/'shared/ES2TrainerUI/ES2TrainerUI.lua').read_bytes()==contents['shared/ES2TrainerUI/ES2TrainerUI.lua']
    assert (mods/'ES2CatalystCostsNative/dlls/main.dll').read_bytes()==b'fixture dll'
    assert json.loads((cand/'validation/INSTALLED.json').read_text())['save_sources_unchanged']
   else:
@@ -70,5 +73,5 @@ def scenario(mode):
    assert (mods/'ES2CatalystCostsNative/dlls/main.dll').read_bytes()==b'old query dll'
    assert not (cand/'validation/INSTALLED.json').exists()
   assert (mods/'ES2RewardsNative/dlls/main.dll').read_bytes()==b'stable rewards'
-for mode in ['success','write_failure','locked']:scenario(mode)
-print('PASS actual installer isolated upgrade, existing DLL/UI rollback, lock refusal, handle cleanup and untouched save/rewards bytes')
+for mode in ['success','native_only','write_failure','locked']:scenario(mode)
+print('PASS actual installer isolated upgrade and native-only unchanged Lua path, existing DLL/UI rollback, lock refusal, handle cleanup and untouched save/rewards bytes')
