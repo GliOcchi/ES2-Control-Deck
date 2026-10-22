@@ -25,12 +25,15 @@ def scenario(mode):
   root.resolve().relative_to((ROOT/'validation').resolve())
   (cand/'validation').mkdir(parents=True);saves.mkdir();mods.mkdir()
   old={'CheatMenu/Scripts/main.lua':b'old main','shared/ES2TrainerUI/ES2TrainerUI.lua':b'approved ui',
-       'ES2RewardsNative/dlls/main.dll':b'stable rewards','ES2RewardsNative/enabled.txt':b'1'}
+       'ES2RewardsNative/dlls/main.dll':b'stable rewards','ES2RewardsNative/enabled.txt':b'1',
+       'ES2CatalystCostsNative/dlls/main.dll':b'old query dll',
+       'ES2CatalystCostsNative/enabled.txt':b'old enabled',
+       'ES2CatalystCostsNative/BUILD_SOURCE.txt':b'old native source'}
   for name,data in old.items():p=mods/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
   (saves/'one.sav').write_bytes(b'save one');(saves/'two.sav').write_bytes(b'save two')
   exe=root/'game.exe';exe.write_bytes(b'fixture executable')
-  baseline={n:sha(old[n]) for n in ['CheatMenu/Scripts/main.lua','shared/ES2TrainerUI/ES2TrainerUI.lua']}
-  contents={'CheatMenu/Scripts/main.lua':b'new query main','shared/ES2TrainerUI/ES2TrainerUI.lua':b'approved ui',
+  baseline={n:sha(v) for n,v in old.items() if not n.startswith('ES2RewardsNative/')}
+  contents={'CheatMenu/Scripts/main.lua':b'new query main','shared/ES2TrainerUI/ES2TrainerUI.lua':b'updated feedback ui',
    'ES2CatalystCostsNative/dlls/main.dll':b'fixture dll','ES2CatalystCostsNative/enabled.txt':b'1\n',
    'ES2CatalystCostsNative/BUILD_SOURCE.txt':(NATIVE+'\n').encode(),'BUILD_SOURCE.txt':(COMMIT+'\n').encode()}
   expected={n:sha(v) for n,v in contents.items() if n!='BUILD_SOURCE.txt'}
@@ -64,8 +67,8 @@ def scenario(mode):
    assert json.loads((cand/'validation/INSTALLED.json').read_text())['save_sources_unchanged']
   else:
    for n,v in old.items():assert (mods/n).read_bytes()==v
-   assert not (mods/'ES2CatalystCostsNative').exists()
+   assert (mods/'ES2CatalystCostsNative/dlls/main.dll').read_bytes()==b'old query dll'
    assert not (cand/'validation/INSTALLED.json').exists()
   assert (mods/'ES2RewardsNative/dlls/main.dll').read_bytes()==b'stable rewards'
 for mode in ['success','write_failure','locked']:scenario(mode)
-print('PASS actual installer isolated success, mid-write rollback, lock refusal, handle cleanup and untouched save/rewards bytes')
+print('PASS actual installer isolated upgrade, existing DLL/UI rollback, lock refusal, handle cleanup and untouched save/rewards bytes')
