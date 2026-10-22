@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "status": "STATIC_REFLECTION_ONLY_NOT_A_LIVE_STORAGE_TEST",
+  "variant": {
+    "size": 24,
+    "alignment": 8,
+    "reflected_fields": [],
+    "flags": "STRUCT_Native | STRUCT_IdenticalNative | STRUCT_RequiredAPI | STRUCT_SerializeNative | STRUCT_CopyNative"
+  },
+  "functions": {
+    "/Script/ES2.VariantLib:Conv_FloatToESVariant": {
+      "size": 32,
+      "parameters": [
+        {
+          "name": "float",
+          "type": "FloatProperty",
+          "offset": 0,
+          "size": 4,
+          "flags": "CPF_ConstParm | CPF_Parm | CPF_ZeroConstructor | CPF_IsPlainOldData | CPF_NoDestructor | CPF_HasGetValueTypeHash | CPF_NativeAccessSpecifierPublic"
+        },
+        {
+          "name": "ReturnValue",
+          "type": "StructProperty",
+          "offset": 8,
+          "size": 24,
+          "struct": "/Script/ES2.ESVariant",
+          "flags": "CPF_Parm | CPF_OutParm | CPF_ReturnParm | CPF_NativeAccessSpecifierPublic"
+        }
+      ]
+    },
+    "/Script/ES2.VariantLib:ToFloat": {
+      "size": 32,
+      "parameters": [
+        {
+          "name": "Variant",
+          "type": "StructProperty",
+          "offset": 0,
+          "size": 24,
+          "struct": "/Script/ES2.ESVariant",
+          "flags": "CPF_ConstParm | CPF_Parm | CPF_OutParm | CPF_ReferenceParm | CPF_NativeAccessSpecifierPublic"
+        },
+        {
+          "name": "ReturnValue",
+          "type": "FloatProperty",
+          "offset": 24,
+          "size": 4,
+          "flags": "CPF_Parm | CPF_OutParm | CPF_ZeroConstructor | CPF_ReturnParm | CPF_IsPlainOldData | CPF_NoDestructor | CPF_HasGetValueTypeHash | CPF_NativeAccessSpecifierPublic"
+        }
+      ]
+    },
+    "/Script/ES2.Item:SetCustomData": {
+      "size": 40,
+      "parameters": [
+        {
+          "name": "ID",
+          "type": "NameProperty",
+          "offset": 0,
+          "size": 8,
+          "flags": "CPF_Parm | CPF_ZeroConstructor | CPF_IsPlainOldData | CPF_NoDestructor | CPF_HasGetValueTypeHash | CPF_NativeAccessSpecifierPublic"
+        },
+        {
+          "name": "NewValue",
+          "type": "StructProperty",
+          "offset": 8,
+          "size": 24,
+          "struct": "/Script/ES2.ESVariant",
+          "flags": "CPF_Parm | CPF_NativeAccessSpecifierPublic"
+        },
+        {
+          "name": "bWasNewlyCreated",
+          "type": "BoolProperty",
+          "offset": 32,
+          "size": 1,
+          "flags": "CPF_Parm | CPF_OutParm | CPF_ZeroConstructor | CPF_IsPlainOldData | CPF_NoDestructor | CPF_HasGetValueTypeHash | CPF_NativeAccessSpecifierPublic"
+        }
+      ]
+    },
+    "/Script/ES2.Item:FindCustomData": {
+      "size": 40,
+      "parameters": [
+        {
+          "name": "ID",
+          "type": "NameProperty",
+          "offset": 0,
+          "size": 8,
+          "flags": "CPF_Parm | CPF_ZeroConstructor | CPF_IsPlainOldData | CPF_NoDestructor | CPF_HasGetValueTypeHash | CPF_NativeAccessSpecifierPublic"
+        },
+        {
+          "name": "Value_Out",
+          "type": "StructProperty",
+          "offset": 8,
+          "size": 24,
+          "struct": "/Script/ES2.ESVariant",
+          "flags": "CPF_Parm | CPF_OutParm | CPF_NativeAccessSpecifierPublic"
+        },
+        {
+          "name": "ReturnValue",
+          "type": "BoolProperty",
+          "offset": 32,
+          "size": 1,
+          "flags": "CPF_Parm | CPF_OutParm | CPF_ZeroConstructor | CPF_ReturnParm | CPF_IsPlainOldData | CPF_NoDestructor | CPF_HasGetValueTypeHash | CPF_NativeAccessSpecifierPublic"
+        }
+      ]
+    }
+  }
+}
