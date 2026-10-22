@@ -1,0 +1,17 @@
+{
+  "archive": "D:\\Mods\\Codex\\Everspace 2 Control Deck\\Development\\Roadmap\\NavigationCrashCandidate\\deliverables\\ES2_Control_Deck_Navigation_CANDIDATE_r1.zip",
+  "sha256": "a5745dad1c008e386abb4c4590f02d3d29d9e215addcc93806f0d69e8f97cf2f",
+  "files": 5,
+  "uncompressed_bytes": 493449,
+  "commit": null,
+  "status": "VERIFIED",
+  "members": {
+    "CheatMenu/Scripts/main.lua": "e2ea944c3d40b8f7b9950e93022cc3aea4aca176a9258d70936092839eb3d008",
+    "shared/ES2TrainerUI/ES2TrainerUI.lua": "62c6ac7e74c9b2ee41b66e012660df12cd2e517926e526d7a0383ef9403d4af5"
+  },
+  "installed": false,
+  "baseline": {
+    "CheatMenu/Scripts/main.lua": "23114ea9dd944c95ccad5a02bdf7f1dec1e46979000c240f39900408f25c533e",
+    "shared/ES2TrainerUI/ES2TrainerUI.lua": "a6ea0036a83f2041339e6918a5338a0d08ca89d46829449e1434ab4f6a98628a"
+  }
+}
