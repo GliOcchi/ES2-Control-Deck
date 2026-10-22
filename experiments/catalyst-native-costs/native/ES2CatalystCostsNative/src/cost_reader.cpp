@@ -1,6 +1,7 @@
 #define NOMINMAX
 #include "cost_reader.hpp"
 #include "quote_policy.hpp"
+#include "read_diagnostics.hpp"
 #include <windows.h>
 #include <bcrypt.h>
 #include <Unreal/CoreUObject/UObject/UnrealType.hpp>
@@ -27,7 +28,7 @@ constexpr std::array<unsigned char,32> expected_entry={
 std::atomic<bool> initialized{false};
 std::uintptr_t module{};
 struct RawRow { std::array<unsigned char,8> name{};std::int32_t amount{}; };
-struct Snapshot { std::uint32_t count{};std::uint32_t stage{};std::array<RawRow,128> rows{}; };
+struct Snapshot : ReadDiagnostic { std::uint32_t count{};std::array<RawRow,128> rows{}; };
 static_assert(sizeof(U::FName)==8 && std::is_trivially_copyable_v<U::FName>);
 static_assert(sizeof(U::FScriptMap)==0x50);
 
@@ -109,16 +110,20 @@ bool gather_impl(std::int32_t rarity,Snapshot& result) {
     if(cost_layout.ValueOffset!=8)return false;
     result.stage=9;
     const auto n=costs->Num(),max_cost=costs->GetMaxIndex();
+    result.map_count=n;result.max_index=max_cost;
     if(n<0 || n>128 || max_cost<n || max_cost>256)return false;
     result.count=0;
     for(std::int32_t i=0;i<max_cost;++i){
         if(!costs->IsValidIndex(i))continue;
+        result.stage=11;result.index=i;
         if(result.count>=result.rows.size())return false;
+        result.stage=12;
         auto* pair=static_cast<unsigned char*>(costs->GetData(i,cost_layout));
         if(!pair)return false;
         auto& out=result.rows[result.count++];
         std::memcpy(out.name.data(),pair,8);
         std::memcpy(&out.amount,pair+cost_layout.ValueOffset,4);
+        result.stage=13;result.amount=out.amount;
         if(out.amount<=0)return false;
     }
     result.stage=10;
@@ -170,8 +175,8 @@ bool read(std::int32_t rarity,std::string& text,std::string& reason) noexcept {
            || GetCurrentThreadId()!=game_thread){reason="WRONG_THREAD";return false;}
         Snapshot first{},second{};
         if(!gather(rarity,first) || !gather(rarity,second)){
-            const auto stage=second.stage ? second.stage : first.stage;
-            reason=std::format("NATIVE_{}_STAGE_{}",(stage&0x80000000u)?"READ_FAULT":"QUERY_UNAVAILABLE",stage&0x7fffffffu);
+            const auto& failed=second.stage ? second : first;
+            reason=refusal(failed);
             return false;
         }
         if(!equal(first,second)){reason="NATIVE_DATA_CHANGED";return false;}

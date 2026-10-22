@@ -1,9 +1,14 @@
 #include "../native/ES2CatalystCostsNative/src/quote_policy.hpp"
 #include <cassert>
+#include "../native/ES2CatalystCostsNative/src/read_diagnostics.hpp"
 #include <iostream>
 #include <limits>
 using namespace es2::catalyst_costs;
 int main(){
+    assert(refusal({9,-1,0,-1,0})=="NATIVE_QUERY_UNAVAILABLE_STAGE_9_COUNT_-1_MAX_0_INDEX_-1_AMOUNT_0");
+    assert(refusal({13,2,3,1,0})=="NATIVE_QUERY_UNAVAILABLE_STAGE_13_COUNT_2_MAX_3_INDEX_1_AMOUNT_0");
+    assert(refusal({13,2,3,1,-8})=="NATIVE_QUERY_UNAVAILABLE_STAGE_13_COUNT_2_MAX_3_INDEX_1_AMOUNT_-8");
+    assert(refusal({0x8000000cu,2,3,1,0})=="NATIVE_READ_FAULT_STAGE_12_COUNT_2_MAX_3_INDEX_1_AMOUNT_0");
     std::string out="old";
     assert(encode({{"Iron",3},{"copper",2}},out) && out=="copper|2\niron|3\n");
     for(auto bad:std::vector<std::vector<Row>>{

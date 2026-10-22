@@ -24,13 +24,13 @@ int read_costs(const Lua& lua) {
 class Costs final:public RC::CppUserModBase {
 public:
     Costs() {
-        ModName=STR("ES2CatalystCostsNative");ModVersion=STR("0.2.0-read-only");
+        ModName=STR("ES2CatalystCostsNative");ModVersion=STR("0.3.0-read-only");
         ModDescription=STR("Exact-build catalyst application material query; no mutations");
         ModAuthors=STR("ES2 Control Deck contributors");
     }
     void on_unreal_init() override {
         es2::catalyst_costs::initialize();
-        RC::Output::send<RC::LogLevel::Verbose>(STR("[ES2CatalystCosts/0.2] READY={} read_only=true\n"),es2::catalyst_costs::ready());
+        RC::Output::send<RC::LogLevel::Verbose>(STR("[ES2CatalystCosts/0.3] READY={} read_only=true\n"),es2::catalyst_costs::ready());
     }
     void on_lua_start(RC::StringViewType name,Lua& lua,Lua& main,Lua& async,Lua* hook) override {
         (void)main;(void)async;(void)hook;
