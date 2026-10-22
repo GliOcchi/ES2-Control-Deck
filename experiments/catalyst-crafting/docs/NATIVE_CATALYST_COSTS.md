@@ -1,4 +1,27 @@
-# Native catalyst crafting preflight — query r2
+# Native catalyst crafting preflight — query r3
+
+R2 live result: the full preserved log has eight completed queries without a
+reported crash: seven catalyst_damage_uncommon queries with no material rows,
+and one catalyst_damage_rare query with four fabrication material rows (Aetheum6,
+Culver4, Mallemite4, Clygon6). Owned count0; native affordability returned true.
+Thus nonempty FName map readback/typed-key consumption has live evidence. Empty
+maps and a missing-material expansion still do not establish full recipe costs.
+The result was appended after the entire catalyst catalog, outside the viewport;
+the user saw only a transient scroll jump. No mutation was enabled.
+
+R3 displays details immediately after the selected catalyst and suppresses the
+interim ItemMgr.Tick rebuild while that cost callback is pending. This reduces
+rebuilds without changing the approved shared UI. Actual scroll appearance still
+requires visual confirmation. Empty quotes now say unverified and do not call
+HasCraftingResources or claim a free/affordable action.
+
+Matching native GetCombinedCraftingResourcesForItem (RVA0x609d310) starts with
+GetMissingCraftingResources at0x609d395 and expands missing components. Its
+catalyst wrapper dispatches type5 at0x5f7affc. Do not label that helper's result
+as the full fabrication recipe. R3 instead uses GetCraftingResources(5, catalyst
+rarity from the fresh native catalog, 0, 0, actual catalyst FName). The type5
+branch at0x609d871..0x609d8f7 looks up the catalyst ingredient row and copies its
+material map. A missing/empty recipe still remains unverified rather than free.
 
 R1 IS WITHDRAWN: clicking COSTS caused a native UE4SS access violation. The
 installed editor was restored to exact Unified r2, with36 save-source hashes,
@@ -27,7 +50,8 @@ their PASS result did not justify the native parameter representation. Stage
 breadcrumbs precede each new native call. Live r2 cost-map validation is pending;
 the new fixtures do not prove engine execution.
 
-Status: isolated read-only candidate derived from installed Unified r2. The only
+Status: isolated read-only candidate derived from reviewed Unified r2, targeting
+installed query r2 for upgrade. The only
 new UI action is COSTS beside a compatible catalyst. No catalyst creation,
 application, removal, resource debit or custom stat mutation is enabled here.
 The requested normal-resource and free modes remain unfinished.
@@ -43,7 +67,7 @@ ship/cargo item again. Recheck the current native compatibility catalog, then:
 
 1. Item.GetCraftingActionCount(7).
 2. InventoryLib.GetCraftingResources(7, item rarity, 0, action count, catalyst ID).
-3. InventoryLib.GetCombinedCraftingResourcesForCatalyst(catalyst ID).
+3. InventoryLib.GetCraftingResources(5, catalyst rarity, 0, 0, catalyst ID).
 4. InventoryLib.GetTotalOwnedItemAmount(catalyst ID, true, true).
 5. InventoryLib.HasCraftingResources on each cost map separately.
 
@@ -53,12 +77,12 @@ The normal crafting path checks and removes materials before its lower catalyst
 call. Catalog compatibility alone is consequently not a sufficient preflight.
 This candidate never invokes that mutation path.
 
-Fabrication and application rows are separate native quotes. Application also
+Nonempty fabrication and application rows are separate native quotes. Application also
 requires a catalyst item; having materials is not a guarantee of ownership,
 unlock, combined affordability or eventual crafting success. These quotes are
 not reservations and do not imply atomicity of a future combined operation.
-GetCombinedCraftingResourcesForCatalyst is shown with its native semantics;
-runtime resource values must be reviewed before assuming a fabrication plan.
+GetCombinedCraftingResourcesForCatalyst is no longer used as a full recipe.
+Runtime resource values must be reviewed before assuming a fabrication plan.
 
 Map replies must be bounded Lua tables with unique case-insensitive FName IDs and
 nonnegative int32 counts. Unreadable maps, counts, bool results, stale selection,

@@ -18,12 +18,16 @@ source=source.replace(anchor,'''            for n,entry in ipairs(result.compati
                 items[#items+1]={type="row",items={{type="label",label=entry.name,fill=true},
                     {type="button",id="im_cat_cost"..n,label="COSTS",tooltip="Read native fabrication and application costs.",
                     onClick=function() CatalystInspector.ReadCosts(key,expected) end}}}
-            end
-            CatalystInspector.AppendCosts(items,state)''')
+                CatalystInspector.AppendCosts(items,state,key)
+            end''')
+anchor='    function ItemMgr.Tick(force)\n        if ItemMgr.editorOpening then return end'
+assert source.count(anchor)==1
+source=source.replace(anchor,anchor+'\n        if ItemMgr.catalystCostRequest then return end -- Render the completed query once, without an interim scroll rebuild.')
 anchor='''        function CatalystInspector.Cancel()
             ItemMgr.catalystRequest=nil'''
 assert source.count(anchor)==1
 source=source.replace(anchor,'''        function CatalystInspector.Cancel()
+            ItemMgr.catalystCostRequest=nil
             ItemMgr.catalystCost=nil
             ItemMgr.catalystRequest=nil''')
 for name,data in [('CheatMenu/Scripts/main.lua',source.encode()),

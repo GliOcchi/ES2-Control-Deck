@@ -1,4 +1,4 @@
-"""Install reviewed catalyst-cost query r2; approved shared UI is unchanged after verified game exit; pass its source commit."""
+"""Install reviewed catalyst-cost query r3; approved shared UI is unchanged after verified game exit; pass its source commit."""
 from pathlib import Path
 from datetime import datetime,timezone
 import ctypes,hashlib,json,shutil,sys
@@ -17,10 +17,10 @@ def snapshot(root,exclude=None):return {p.relative_to(root).as_posix():digest(p)
 def require(condition,message):
     if not condition:raise RuntimeError(message)
 
-baseline={'CheatMenu/Scripts/main.lua': '459aa9d54b9fe4e8d1796471d603a92cfea11e84c99cf42d6947ae7234f5247a', 'shared/ES2TrainerUI/ES2TrainerUI.lua': 'a6ea0036a83f2041339e6918a5338a0d08ca89d46829449e1434ab4f6a98628a'}
-expected={'CheatMenu/Scripts/main.lua': 'b553911c3e55b7f61376a652b8ee315c34f0f9ccb3b20001a6f82cf8f0cb8ad4', 'shared/ES2TrainerUI/ES2TrainerUI.lua': 'a6ea0036a83f2041339e6918a5338a0d08ca89d46829449e1434ab4f6a98628a'}
-archive,files=verify(ROOT/'deliverables/ES2_Control_Deck_Catalyst_Costs_QUERY_r2.zip',
- '8f752967113c88060c682033411f89193426783013e4d7f405f5add6685fd571')
+baseline={'CheatMenu/Scripts/main.lua': 'b553911c3e55b7f61376a652b8ee315c34f0f9ccb3b20001a6f82cf8f0cb8ad4', 'shared/ES2TrainerUI/ES2TrainerUI.lua': 'a6ea0036a83f2041339e6918a5338a0d08ca89d46829449e1434ab4f6a98628a'}
+expected={'CheatMenu/Scripts/main.lua': 'f760ae724ed6e75b80e8bea0bcdb628ebd09ceeb2861f6b629cf3c53c0fe6ded', 'shared/ES2TrainerUI/ES2TrainerUI.lua': 'a6ea0036a83f2041339e6918a5338a0d08ca89d46829449e1434ab4f6a98628a'}
+archive,files=verify(ROOT/'deliverables/ES2_Control_Deck_Catalyst_Costs_QUERY_r3.zip',
+ '645c45094a49f98e6f7c08c0eda9104379fc0b2c563018f8e4f49fd184aa37a8')
 for name,sha in baseline.items():
     require(digest(MODS/name)==sha,'Installed baseline changed: '+name)
     require(hashlib.sha256(files[name]).hexdigest()==expected[name],'Candidate changed: '+name)
@@ -42,7 +42,7 @@ kernel.CreateFileW.restype=ctypes.c_void_p
 kernel.CloseHandle.argtypes=[ctypes.c_void_p]
 handle=kernel.CreateFileW(str(MODS/'ES2RewardsNative/dlls/main.dll'),0xC0000000,0,None,3,0,None)
 require(handle!=ctypes.c_void_p(-1).value,'Exclusive native DLL check failed: '+str(ctypes.get_last_error()))
-backup=ROOT/'backups'/(datetime.now(timezone.utc).strftime('%Y-%m-%d_%H%M%S')+'_before_catalyst_cost_query_r2')
+backup=ROOT/'backups'/(datetime.now(timezone.utc).strftime('%Y-%m-%d_%H%M%S')+'_before_catalyst_cost_query_r3')
 written=[]
 try:
     backup.mkdir(parents=True,exist_ok=False)
@@ -65,11 +65,11 @@ try:
     wanted=dict(before);wanted.update(expected)
     require(after==wanted,'Unexpected change to preserved mod files')
     require(snapshot(SAVES)==save_before,'Save source changed during installation')
-    record={'status':'INSTALLED_VERIFIED','revision':'catalyst_costs_query_r2','backup':str(backup),'source_commit':require_commit,
+    record={'status':'INSTALLED_VERIFIED','revision':'catalyst_costs_query_r3','backup':str(backup),'source_commit':require_commit,
         'archive_sha256':archive['sha256'],'installed':expected,'save_count':len(save_before),
         'preserved_mod_files':len(before)-len(written),'save_sources_unchanged':True,'exclusive_dll_check':True}
     (ROOT/'validation/INSTALLED.json').write_text(json.dumps(record,indent=2)+'\n',encoding='utf-8')
-    (ROOT/'validation/INSTALLED_QUERY_R2.json').write_text(json.dumps(record,indent=2)+'\n',encoding='utf-8')
+    (ROOT/'validation/INSTALLED_QUERY_R3.json').write_text(json.dumps(record,indent=2)+'\n',encoding='utf-8')
     (backup/'INSTALLED.json').write_text(json.dumps(record,indent=2)+'\n',encoding='utf-8')
     print(json.dumps(record,indent=2))
 except BaseException:
