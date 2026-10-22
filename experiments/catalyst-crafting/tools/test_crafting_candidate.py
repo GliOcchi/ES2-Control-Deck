@@ -79,6 +79,8 @@ end
 cost_fixture=cost_fixture.replace('ItemPanel.Close()', 'ItemMgr.CloseEditor()')
 expose=suite['expose'].replace('return {panel=ItemPanel',
     'return {affordCalls=function() return affordCalls end,rejectedNames=function() return rejectedNames end,costMode=function(v) costMode=v end,costCalls=function() return costCalls end,pinned=function() local n=0;for _ in pairs(PinnedFns) do n=n+1 end;return n end,panel=ItemPanel')
+expose=expose.replace('ItemPanel.Render(out);return out',
+    'if ItemMgr.catalystDetail then CatalystInspector.RenderCosts(out) else ItemPanel.Render(out) end;return out')
 
 def fresh(blocks=None):
     fixture=suite['fixture'].replace("return type(s)=='string' and s or nil", "if type(s)=='userdata' then return s:ToString() end;return type(s)=='string' and s or nil")
@@ -104,14 +106,10 @@ lua.execute('''
     assert(c.application[1].name=='copper' and c.application[1].amount==2)
     assert(c.application[2].name=='iron' and c.fabrication[1].amount==10)
     assert(c.applicationAffordable==true and c.fabricationAffordable==true)
-    local body=f.find(f.render(),'im_editor_catalysts').items
-    local first,detail,second
-    for i,row in ipairs(body) do
-        if f.find({row},'im_cat_cost1') then first=i end
-        if row.label=='Owned catalysts: 1' then detail=i end
-        if f.find({row},'im_cat_cost2') then second=i end
-    end
-    assert(first<detail and detail<second,'Costs must appear directly below the selected catalyst, before the next row')
+    assert(f.find(f.registered().items,'im_cat_back') and f.find(f.registered().items,'im_cat_refresh'))
+    assert(not f.find(f.registered().items,'im_editor_current') and not f.find(f.render(),'im_cat_cost2'))
+    f.find(f.render(),'im_cat_back').onClick()
+    assert(not f.state.catalystDetail and f.find(f.registered().items,'im_cat_cost1'))
     assert(f.attrCalls()==0 and f.levelCalls()==0)
     f.panel.Close();assert(not f.state.catalystCost)
 ''')
@@ -134,12 +132,20 @@ lua.execute('''
     f.costMode('empty_maps');f.find(f.render(),'im_cat_cost1').onClick();f.drain()
     assert(f.state.catalystCost and f.affordCalls()==0)
     assert(f.state.catalystCost.applicationAffordable==nil and f.state.catalystCost.fabricationAffordable==nil)
-    local body=f.find(f.render(),'im_editor_catalysts').items
+    local body=f.render()
     local unknown=0
     for _,row in ipairs(body) do
         if row.label and row.label:find('unverified',1,true) then unknown=unknown+1 end
     end
     assert(unknown==2)
+''')
+fresh()
+lua.execute('''
+    f.find(f.render(),'im_cat_cost1').onClick();f.drain()
+    local refresh=f.find(f.render(),'im_cat_refresh');refresh.onClick()
+    f.find(f.render(),'im_cat_back').onClick();f.drain()
+    assert(not f.state.catalystDetail and not f.state.catalystCostRequest and f.queries()==2)
+    assert(f.find(f.registered().items,'im_cat_cost1'))
 ''')
 fresh()
 lua.execute('''
@@ -174,4 +180,4 @@ for correct,broken in [
 fragment=(ROOT/'tools/crafting_costs.fragment.lua').read_text(encoding='utf-8')
 for forbidden in [':ModifyItemWithCatalyst(',':CraftCatalyst(',':RemoveCraftingResources(',':SetAttribute(',':SetCustomData(']:
     assert forbidden not in fragment
-print('PASS native-cost callback/UI, fresh compatibility, exact query arguments, duplicate-click suppression, cost sorting, unavailable resources, malformed replies, cancellation/stale/equipped/closed/master/scheduler cases; zero mutations. Native map ABI still needs a focused live query.')
+print('PASS dedicated catalyst details/Back/Refresh and cancellation, direct fabrication recipe arguments, empty quote handling, strict FName/remote-map regressions, native cost guards and zero mutations. The direct recipe and new screen still require a focused runtime test.')

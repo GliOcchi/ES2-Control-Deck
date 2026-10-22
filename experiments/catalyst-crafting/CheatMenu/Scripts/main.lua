@@ -3053,6 +3053,7 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
             Status(text)
         end
         function CatalystInspector.Cancel()
+            ItemMgr.catalystDetail=nil
             ItemMgr.catalystCostRequest=nil
             ItemMgr.catalystCost=nil
             ItemMgr.catalystRequest=nil
@@ -3160,6 +3161,7 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
             local item,state=resolve(arrayName,index)
             if not item or not equal(state,expected) then report("[WAIT] Equipment changed. Refresh this item.");return end
             local request={};ItemMgr.catalystRequest=request;ItemMgr.catalystCostRequest=request
+            ItemMgr.catalystDetail={state=state,id=catalyst,name=chosen}
             report("Reading native crafting costs...")
             local fn=PinOnce(function()
                 local ok=pcall(function()
@@ -3260,6 +3262,30 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
             end
             items[#items+1]={type="label",label="Application also requires a catalyst. These separate checks do not reserve materials or confirm unlocks."}
         end
+        function CatalystInspector.CloseCosts()
+            local request=ItemMgr.catalystCostRequest
+            if request and ItemMgr.catalystRequest==request then ItemMgr.catalystRequest=nil end
+            ItemMgr.catalystCostRequest=nil;ItemMgr.catalystDetail=nil;ItemMgr.fp=nil
+            ItemMgr.Tick(true)
+        end
+        function CatalystInspector.RenderCosts(items)
+            local detail=ItemMgr.catalystDetail
+            items[#items+1]={type="label",label="CATALYST DETAILS",sectionLabel=true}
+            items[#items+1]={type="row",items={{type="button",id="im_cat_back",label="BACK TO EQUIPMENT",
+                onClick=CatalystInspector.CloseCosts}}}
+            if not detail then return end
+            local item,state=resolve(detail.state.arrayName,detail.state.index)
+            if not item or not equal(state,detail.state) then
+                items[#items+1]={type="label",label="Equipment changed. Return to the item list and select it again."};return
+            end
+            items[#items+1]={type="label",label=detail.name,sectionLabel=true}
+            items[#items+1]={type="label",label="Equipment: "..(FTextStr(ReadProp(item,"Name")) or state.template)}
+            items[#items+1]={type="row",items={{type="button",id="im_cat_refresh",label="REFRESH COSTS",
+                onClick=function() CatalystInspector.ReadCosts(detail.id,detail.state) end}}}
+            items[#items+1]={type="separator"}
+            items[#items+1]={type="label",label=ItemMgr.catalystStatus or "Reading native crafting costs..."}
+            CatalystInspector.AppendCosts(items,state,detail.id)
+        end
         -- CATALYST_COSTS_END
 
         function CatalystInspector.Append(items,row,number)
@@ -3282,7 +3308,6 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
                 items[#items+1]={type="row",items={{type="label",label=entry.name,fill=true},
                     {type="button",id="im_cat_cost"..n,label="COSTS",tooltip="Read native fabrication and application costs.",
                     onClick=function() CatalystInspector.ReadCosts(key,expected) end}}}
-                CatalystInspector.AppendCosts(items,state,key)
             end
         end
     end
@@ -3590,6 +3615,10 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
             current="editor"
             fp=fp.."|editor|"..tostring(ItemMgr.editorSelection.item).."|"..tostring(ItemMgr.levelStatus).."|"..tostring(ItemMgr.attributeStatus).."|"..tostring(ItemMgr.catalystStatus)
         end
+        if current=="editor" and ItemMgr.catalystDetail then
+            current="catalyst_cost"
+            fp=fp.."|catalyst_cost|"..ItemMgr.catalystDetail.id
+        end
         if force or fp ~= ItemMgr.fp then
             local items = {
                 {type="label",label="ITEM MANAGER",sectionLabel=true},
@@ -3601,7 +3630,10 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
                 {type="separator"},
             }
             ViewRows = {}
-            if current=="editor" then
+            if current=="catalyst_cost" then
+                items={}
+                CatalystInspector.RenderCosts(items)
+            elseif current=="editor" then
                 ItemPanel.Render(items)
             elseif current == "cargo" then
                 items[#items+1] = {type="label",label="SHIP CARGO  /  EQUIPMENT LEVEL EDITOR",sectionLabel=true}

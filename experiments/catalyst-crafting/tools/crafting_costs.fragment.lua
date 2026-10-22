@@ -45,6 +45,7 @@
             local item,state=resolve(arrayName,index)
             if not item or not equal(state,expected) then report("[WAIT] Equipment changed. Refresh this item.");return end
             local request={};ItemMgr.catalystRequest=request;ItemMgr.catalystCostRequest=request
+            ItemMgr.catalystDetail={state=state,id=catalyst,name=chosen}
             report("Reading native crafting costs...")
             local fn=PinOnce(function()
                 local ok=pcall(function()
@@ -144,5 +145,29 @@
                 end
             end
             items[#items+1]={type="label",label="Application also requires a catalyst. These separate checks do not reserve materials or confirm unlocks."}
+        end
+        function CatalystInspector.CloseCosts()
+            local request=ItemMgr.catalystCostRequest
+            if request and ItemMgr.catalystRequest==request then ItemMgr.catalystRequest=nil end
+            ItemMgr.catalystCostRequest=nil;ItemMgr.catalystDetail=nil;ItemMgr.fp=nil
+            ItemMgr.Tick(true)
+        end
+        function CatalystInspector.RenderCosts(items)
+            local detail=ItemMgr.catalystDetail
+            items[#items+1]={type="label",label="CATALYST DETAILS",sectionLabel=true}
+            items[#items+1]={type="row",items={{type="button",id="im_cat_back",label="BACK TO EQUIPMENT",
+                onClick=CatalystInspector.CloseCosts}}}
+            if not detail then return end
+            local item,state=resolve(detail.state.arrayName,detail.state.index)
+            if not item or not equal(state,detail.state) then
+                items[#items+1]={type="label",label="Equipment changed. Return to the item list and select it again."};return
+            end
+            items[#items+1]={type="label",label=detail.name,sectionLabel=true}
+            items[#items+1]={type="label",label="Equipment: "..(FTextStr(ReadProp(item,"Name")) or state.template)}
+            items[#items+1]={type="row",items={{type="button",id="im_cat_refresh",label="REFRESH COSTS",
+                onClick=function() CatalystInspector.ReadCosts(detail.id,detail.state) end}}}
+            items[#items+1]={type="separator"}
+            items[#items+1]={type="label",label=ItemMgr.catalystStatus or "Reading native crafting costs..."}
+            CatalystInspector.AppendCosts(items,state,detail.id)
         end
         -- CATALYST_COSTS_END

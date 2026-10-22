@@ -1,4 +1,19 @@
-# Native catalyst crafting preflight — query r3
+# Native catalyst crafting preflight — dedicated details r4
+
+Latest user preference: open a separate details screen instead of adding costs
+inside the crowded item editor. R4 supersedes uninstalled r3's inline proposal.
+COSTS now opens a dedicated CATALYST DETAILS page within the existing Control
+Deck shell, with Back to equipment and Refresh costs. Only that catalyst's
+ownership/material sections are shown. The equipment editor remains selected
+behind the navigation state; Back returns to its controls. No second native
+window, copied game widgets, or separate input-focus stack is constructed.
+This is a separate screen, not a simultaneous popup over a second overlay.
+
+Pending callbacks are consumed/cancelled when Back, item selection or lifecycle
+reset invalidates the detail. A cost refresh followed by Back cannot reopen it.
+Actual composed ItemMgr.Tick fixtures verify page routing and Back/Refresh,
+absence of equipment/catalog controls on the detail screen, cancellation while
+refreshing and preservation of the native query guards. Visual runtime pending.
 
 R2 live result: the full preserved log has eight completed queries without a
 reported crash: seven catalyst_damage_uncommon queries with no material rows,
@@ -9,9 +24,10 @@ maps and a missing-material expansion still do not establish full recipe costs.
 The result was appended after the entire catalyst catalog, outside the viewport;
 the user saw only a transient scroll jump. No mutation was enabled.
 
-R3 displays details immediately after the selected catalyst and suppresses the
+Uninstalled r3 proposed details immediately after the selected catalyst and suppresses the
 interim ItemMgr.Tick rebuild while that cost callback is pending. This reduces
-rebuilds without changing the approved shared UI. Actual scroll appearance still
+rebuilds without changing the approved shared UI. R4 retains this single completed
+query rebuild, and switches to the dedicated screen at its top. Actual scroll appearance still
 requires visual confirmation. Empty quotes now say unverified and do not call
 HasCraftingResources or claim a free/affordable action.
 
