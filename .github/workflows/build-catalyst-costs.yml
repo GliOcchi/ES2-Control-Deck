@@ -32,6 +32,13 @@ jobs:
           cl /nologo /std:c++20 /EHsc /O2 /W4 tests\quote_policy_tests.cpp /Fe:quote_policy_tests.exe
           if errorlevel 1 exit /b 1
           quote_policy_tests.exe
+      - name: Reuse pinned SDK compilation in this private repository
+        uses: actions/cache@v4
+        with:
+          path: |
+            .ue4ss-src
+            .ue4ss-build
+          key: es2-costs-sdk-${{ runner.os }}-e3ba1016562d6c0868c410d0a71e88bfcdbf691b-v1
       - name: Fetch pinned SDK with existing authorized dependency
         env:
           UEPSEUDO_PAT: ${{ secrets.UEPSEUDO_PAT }}
@@ -41,16 +48,23 @@ jobs:
           $env:GIT_CONFIG_COUNT = "1"
           $env:GIT_CONFIG_KEY_0 = "url.https://x-access-token:$($env:UEPSEUDO_PAT)@github.com/.insteadOf"
           $env:GIT_CONFIG_VALUE_0 = "git@github.com:"
-          git clone https://github.com/UE4SS-RE/RE-UE4SS.git .ue4ss-src
-          if ($LASTEXITCODE -ne 0) { throw "SDK clone failed" }
+          if (-not (Test-Path -LiteralPath .ue4ss-src/.git)) {
+            git clone https://github.com/UE4SS-RE/RE-UE4SS.git .ue4ss-src
+            if ($LASTEXITCODE -ne 0) { throw "SDK clone failed" }
+          }
           git -C .ue4ss-src checkout e3ba1016562d6c0868c410d0a71e88bfcdbf691b
           if ($LASTEXITCODE -ne 0) { throw "SDK checkout failed" }
           git -C .ue4ss-src submodule update --init --recursive
           if ($LASTEXITCODE -ne 0) { throw "SDK dependency checkout failed" }
       - name: Register separate read-only module
         run: |
-          Copy-Item -Recurse experiments/catalyst-native-costs/native/ES2CatalystCostsNative .ue4ss-src/cppmods/ES2CatalystCostsNative
-          Add-Content .ue4ss-src/cppmods/CMakeLists.txt 'add_subdirectory("ES2CatalystCostsNative")'
+          $target = '.ue4ss-src/cppmods/ES2CatalystCostsNative'
+          New-Item -ItemType Directory -Force -Path $target | Out-Null
+          Get-ChildItem -LiteralPath experiments/catalyst-native-costs/native/ES2CatalystCostsNative | Copy-Item -Destination $target -Recurse -Force
+          $entry = 'add_subdirectory("ES2CatalystCostsNative")'
+          if (-not ((Get-Content -LiteralPath .ue4ss-src/cppmods/CMakeLists.txt) -contains $entry)) {
+            Add-Content .ue4ss-src/cppmods/CMakeLists.txt $entry
+          }
       - name: Configure and compile
         run: |
           cmake -S .ue4ss-src -B .ue4ss-build -G "Visual Studio 17 2022" -A x64
@@ -73,7 +87,7 @@ jobs:
           Set-Content artifact/SHA256_MANIFEST.txt $manifest
       - uses: actions/upload-artifact@v4
         with:
-          name: ES2CatalystCostsNative-v0.1.0-ReadOnly-Win64
+          name: ES2CatalystCostsNative-v0.2.0-ReadOnly-Win64
           path: artifact/
           if-no-files-found: error
           retention-days: 14

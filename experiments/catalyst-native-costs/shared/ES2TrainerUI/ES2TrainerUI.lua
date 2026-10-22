@@ -2848,6 +2848,29 @@ function Button.applyChrome(ctrl, ctx)
     end
 end
 
+
+-- Feedback is serviced only by the current tree's poll pass. No timer captures
+-- a native widget that could have been destroyed by a tab/content rebuild.
+function Button.feedback(ctrl, ctx, start)
+    if start then
+        if ctrl.enabled==false or not ctx.IsValid(ctrl.widget) then return end
+        ctrl.feedbackTicks=10
+    elseif not ctrl.feedbackTicks then return
+    else ctrl.feedbackTicks=ctrl.feedbackTicks-1 end
+    if not ctx.IsValid(ctrl.widget) then ctrl.feedbackTicks=nil;return end
+    local active=ctrl.feedbackTicks>0
+    if ctrl.feedbackFrame then
+        if not ctx.IsValid(ctrl.feedbackFrame) then ctrl.feedbackTicks=nil;return end
+        pcall(function() ctrl.feedbackFrame:SetBrushColor(active
+            and {R=.55,G=.34,B=.055,A=1} or ctrl.feedbackBaseColor) end)
+    elseif active then
+        pcall(function() ctrl.widget:SetBackgroundColor({R=.20,G=.115,B=.025,A=1}) end)
+    else
+        Button.applyChrome(ctrl,ctx)
+    end
+    if not active then ctrl.feedbackTicks=nil end
+end
+
 function Button.validate(item, sectionId, index)
     local prefix = string.format("Register(%s) items[%d]", tostring(sectionId), index)
     if item.id == nil or item.id == "" then
@@ -2944,7 +2967,7 @@ function Button.build(ctx)
         umg.ApplyNativeTooltip(button,item.tooltip)
         umg.AddToContent(ctx,size,{fill=false,padRight=4,vAlign=2})
         local ctrl={kind="button",sectionId=ctx.section.id,item=item,widget=button,
-            labelWidget=label,sizer=size,enabled=true,wasPressed=false}
+            labelWidget=label,sizer=size,enabled=true,wasPressed=false,feedbackFrame=frame,feedbackBaseColor=rimColor}
         Button.applyChrome(ctrl,ctx)
         button:SetBackgroundColor({R=0,G=0,B=0,A=0})
         table.insert(ctx.liveControls,ctrl)
@@ -3009,7 +3032,7 @@ function Button.build(ctx)
         umg.ApplyNativeTooltip(button,item.tooltip)
         umg.AddToContent(ctx,size,{fill=false,padRight=6})
         table.insert(ctx.liveControls,{kind="button",sectionId=ctx.section.id,item=item,
-            widget=button,labelWidget=label,sizer=size,enabled=true,wasPressed=false})
+            widget=button,labelWidget=label,sizer=size,enabled=true,wasPressed=false,feedbackFrame=rim,feedbackBaseColor=rarityColor})
         return
     end
     -- ITEM_TILE_END
@@ -3064,6 +3087,7 @@ end
 
 --- Fire onClick. Shared by IsPressed poll and LMB-latch pollClick.
 local function FireClick(ctrl, ctx)
+    Button.feedback(ctrl,ctx,true)
     ctx.Input.SuppressPressEdge(ctrl)
     if ctrl.item.confirm ~= nil and ctx.ShowConfirm ~= nil then
         ctx.ShowConfirm(ctrl.item)
@@ -3081,6 +3105,7 @@ end
 
 --- Continuous press poll — does not need the global LMB latch (engine / GameAndUI).
 function Button.poll(ctrl, ctx)
+    Button.feedback(ctrl,ctx,false)
     if ctrl.enabled == false then
         return
     end

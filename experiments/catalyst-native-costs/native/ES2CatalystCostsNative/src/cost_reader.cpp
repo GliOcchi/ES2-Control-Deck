@@ -27,7 +27,7 @@ constexpr std::array<unsigned char,32> expected_entry={
 std::atomic<bool> initialized{false};
 std::uintptr_t module{};
 struct RawRow { std::array<unsigned char,8> name{};std::int32_t amount{}; };
-struct Snapshot { std::uint32_t count{};std::array<RawRow,128> rows{}; };
+struct Snapshot { std::uint32_t count{};std::uint32_t stage{};std::array<RawRow,128> rows{}; };
 static_assert(sizeof(U::FName)==8 && std::is_trivially_copyable_v<U::FName>);
 static_assert(sizeof(U::FScriptMap)==0x50);
 
@@ -67,25 +67,31 @@ std::optional<std::string> sha256_file(const std::filesystem::path& path) {
 // This function executes only inside the narrow SEH wrapper below. It creates
 // no Unreal objects and uses the pinned SDK's map layout/valid-index operations.
 bool gather_impl(std::int32_t rarity,Snapshot& result) {
+    result.stage=1;
     using Singleton=U::UObject& (*)();
     auto* data=&reinterpret_cast<Singleton>(module+singleton_rva)();
     if(data->GetClassPrivate()->GetFullName()!=STR("Class /Script/ES2.GameData"))return false;
+    result.stage=2;
     U::UObject* templates{};
     if(!copy(data,0x60,templates) || !templates)return false;
     auto* cls=templates->GetClassPrivate();
     if(cls->GetFullName()!=STR("Class /Script/ES2.ItemTemplates"))return false;
+    result.stage=3;
     auto* property=cls->FindProperty(U::FName(STR("CraftingData"),U::FNAME_Find));
     if(!property || property->GetClass().GetFName().ToString()!=STR("MapProperty")
        || property->GetOffset_Internal()!=0x118 || property->GetSize()!=0x50)return false;
     auto* map_property=static_cast<U::FMapProperty*>(property);
+    result.stage=4;
     auto* key=map_property->GetKeyProp();auto* value=map_property->GetValueProp();
     if(!key || !value || key->GetSize()!=1 || value->GetSize()!=0x238
        || key->GetMinAlignment()!=1 || value->GetMinAlignment()!=8
        || key->GetClass().GetFName().ToString()!=STR("ByteProperty")
        || value->GetClass().GetFName().ToString()!=STR("StructProperty"))return false;
+    result.stage=5;
     const auto outer_layout=U::FScriptMap::GetScriptLayout(1,1,0x238,8);
     if(outer_layout.ValueOffset!=8 || outer_layout.SetLayout.Size!=0x248)return false;
     auto* map=reinterpret_cast<U::FScriptMap*>(reinterpret_cast<unsigned char*>(templates)+0x118);
+    result.stage=6;
     const auto count=map->Num(),max=map->GetMaxIndex();
     if(count<1 || count>16 || max<count || max>64)return false;
     unsigned char* row=nullptr;std::int32_t visited=0,matches=0;
@@ -95,12 +101,15 @@ bool gather_impl(std::int32_t rarity,Snapshot& result) {
         if(!pair)return false;
         if(*pair==rarity){row=pair+outer_layout.ValueOffset;++matches;}
     }
+    result.stage=7;
     if(visited!=count || matches!=1 || !row || *row!=rarity)return false;
     auto* costs=reinterpret_cast<U::FScriptMap*>(row+0x198);
+    result.stage=8;
     const auto cost_layout=U::FScriptMap::GetScriptLayout(sizeof(U::FName),alignof(U::FName),4,4);
     if(cost_layout.ValueOffset!=8)return false;
+    result.stage=9;
     const auto n=costs->Num(),max_cost=costs->GetMaxIndex();
-    if(n<1 || n>128 || max_cost<n || max_cost>256)return false;
+    if(n<0 || n>128 || max_cost<n || max_cost>256)return false;
     result.count=0;
     for(std::int32_t i=0;i<max_cost;++i){
         if(!costs->IsValidIndex(i))continue;
@@ -112,12 +121,13 @@ bool gather_impl(std::int32_t rarity,Snapshot& result) {
         std::memcpy(&out.amount,pair+cost_layout.ValueOffset,4);
         if(out.amount<=0)return false;
     }
+    result.stage=10;
     return result.count==static_cast<std::uint32_t>(n);
 }
 bool gather(std::int32_t rarity,Snapshot& result) {
     __try {return gather_impl(rarity,result);}
     __except(GetExceptionCode()==EXCEPTION_ACCESS_VIOLATION || GetExceptionCode()==EXCEPTION_IN_PAGE_ERROR
-               ?EXCEPTION_EXECUTE_HANDLER:EXCEPTION_CONTINUE_SEARCH){return false;}
+               ?EXCEPTION_EXECUTE_HANDLER:EXCEPTION_CONTINUE_SEARCH){result.stage|=0x80000000u;return false;}
 }
 bool equal(const Snapshot& a,const Snapshot& b) {
     if(a.count!=b.count)return false;
@@ -159,9 +169,15 @@ bool read(std::int32_t rarity,std::string& text,std::string& reason) noexcept {
         if(!copy(reinterpret_cast<void*>(module),thread_id_rva,game_thread) || !game_thread
            || GetCurrentThreadId()!=game_thread){reason="WRONG_THREAD";return false;}
         Snapshot first{},second{};
-        if(!gather(rarity,first) || !gather(rarity,second) || !equal(first,second)){
-            reason="NATIVE_LAYOUT_OR_COST_UNAVAILABLE";return false;
+        if(!gather(rarity,first) || !gather(rarity,second)){
+            const auto stage=second.stage ? second.stage : first.stage;
+            reason=std::format("NATIVE_{}_STAGE_{}",(stage&0x80000000u)?"READ_FAULT":"QUERY_UNAVAILABLE",stage&0x7fffffffu);
+            return false;
         }
+        if(!equal(first,second)){reason="NATIVE_DATA_CHANGED";return false;}
+        // Only the exact, validated AddCatalystData field can certify zero
+        // additional materials. This says nothing about catalyst ownership.
+        if(first.count==0){reason="OK_EMPTY";return true;}
         std::vector<Row> rows;rows.reserve(first.count);
         for(std::uint32_t i=0;i<first.count;++i){
             std::string name;if(!stringify(first.rows[i],name)){reason="INVALID_NATIVE_NAME";return false;}

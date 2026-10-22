@@ -1,75 +1,60 @@
-# Native catalyst application costs, isolated v0.1 query
+# Read-only cost query r2 and button feedback
 
-Not a crafting or free-application implementation. No item/material mutations,
-detours, or replacement of the existing reward DLL. Experimental and unvalidated
-in Unreal until a focused test has been completed.
+Candidate only. Does not craft/apply/remove catalysts, debit materials, edit item
+stats or saves. Keep installed r1 unchanged until a verified closed-game upgrade.
 
-Exact EXE SHA256 a1a9fddc28be71d2564755f64d34eff93c41af0367ef78071a7f0b19546e3815.
-UE4SS build pinned to e3ba1016562d6c0868c410d0a71e88bfcdbf691b. The matching PDB
-identifies UGameData::GetSingleton RVA0x152064c and GGameThreadId RVA0x99432b4.
-Before queries, check executable hash, singleton entry bytes and actual native
-game-thread ID. Resolve the singleton freshly; never accept Lua raw addresses.
+R1 runtime: module loaded READY=true, but eight observed cost queries returned
+NATIVE_LAYOUT_OR_COST_UNAVAILABLE. Fabrication quotes completed for two distinct
+native kinetic catalyst IDs (uncommon/rare), with different ingredient recipes.
+Application costs remain unverified. Shared localized names caused apparent
+duplicates because the UI had discarded native rarity metadata.
 
-Runtime class/property guards check GameData and ItemTemplates, CraftingData's
-map offset/size, byte-key type/size/alignment and row-value type/size/alignment.
-The pinned SDK supplies FScriptMap layouts, sparse valid-index iteration and
-entry lookup. The unreflected AddCatalystData offset0x198 was established by
-matching PDB UDT members and native ModifyWithCatalyst code, independently of
-the reflected outer map. Do not substitute AdaptLevelData or infer free from an
-empty GetCraftingResources(type7) result.
+## User-requested UI changes
 
-Copy bounded maps twice and compare before converting names to owned scalar
-rows. Reject empty maps, duplicates, nonpositive amounts, oversized/invalid
-containers, malformed material names, wrong thread/build/class/layout and
-changed snapshots. Narrow read-only access violation guards return unavailable;
-they are not a recovery mechanism for mutation. No pointers or remote map
-references survive a query. Win32 last-error state restored after each query.
+- Action buttons briefly tint amber when clicked, then restore their variant,
+  active/disabled state. Item tiles and sort icons pulse their existing thin rim
+  and restore original rarity/dark colors. No extra timer captures native widgets;
+  the current-tree poll services the pulse and stops on invalid/retired controls.
+- Cost/Refresh buttons show READING... and refuse another click while their
+  admitted query is pending. Completion or scheduler failure restores captions.
+- Catalyst labels/details retain native rarity: Kinetic Damage [Uncommon] and
+  Kinetic Damage [Rare]. Unknown rarity falls back to native ID, never merges by
+  display name. Enum mapping verified in current game reflection.
+- Navigation r1 validity guards and the Config Show Diagnostics toggle retained.
 
-Lua interface registered only for CheatMenu:
+## Native query refinement
 
-* ES2CatalystCosts_Ready() -> bool
-* ES2CatalystCosts_Read(rarity) -> success, canonicalRows, reason
+Retains exact EXE SHA, pinned SDK and singleton-entry guards, native game-thread
+check, runtime classes/property layouts, bounded sparse iteration and two copied
+snapshots. No new native mutation entry points. Version0.2 adds failure-stage
+reasons to distinguish a structural refusal from an access fault.
 
-canonicalRows contains bounded `material_id|positiveInt32` lines sorted by ID.
-IDs are display scalars; Lua must explicitly construct typed FName userdata
-before any native material-availability call. Native quote success is not an
-unlock/ownership/affordability check and does not authorize a crafting action.
+R1 conservatively refused an empty AddCatalystData map. R2 recognizes a verified
+empty map only after resolving the exact native rarity row, checking its owning
+class/layout/field and reading matching snapshots. It returns success=true,
+empty payload, reason=OK_EMPTY. Lua accepts only that precise protocol; the
+public type7 query's empty result is still not authoritative. Empty/unavailable
+or malformed replies with any other status remain unverified/refused.
 
-Source guard/serialization tests do not execute Unreal. Full native compilation
-against the pinned private dependency and a no-mutation runtime test are required
-before enabling application or fabrication controls. Preserve Jackzxy123's
-ES2 CheatMenu/Nexus19 attribution and existing third-party notices.
+A verified zero-additional-material quote says nothing about catalyst ownership,
+unlock state or normal/free application permission. The UI explicitly states a
+catalyst is still required. No empty-map HasCraftingResources check is used as
+proof; no mutation controls are enabled here.
 
-## UI and installation candidate
+## Verification and build
 
-The composed Lua candidate starts from navigation r1, retaining its tested
-Diagnostics toggle and widget validity guards. Shared UI remains byte identical.
-Application quotes use this module; the unsupported public type7 quote was
-removed. Fabrication keeps the already tested direct type5 recipe query.
-Native IDs are explicitly converted to typed FName userdata before affordability
-checks. Missing/unready module or an unavailable query leaves application costs
-unknown while fabrication quotes remain usable. Malformed successful replies
-discard the quote. No mutating controls are exposed.
+Real Lua button routines tested for one callback per click, feedback restoration,
+disabled/invalid widgets and no pulse timer. Actual composed editor/cost fixtures
+pass pending Read/Refresh state and scheduler-failure reset, same-name/different-
+rarity entries, typed native IDs, stale/cancel checks, verified-empty protocol and
+zero mutation callbacks. Native quote encoder contracts pass locally. Full pinned
+SDK compilation and runtime are additional required gates.
 
-Encoding tests and actual composed Lua editor/cost regressions pass offline.
-The real installer is also exercised against temporary fixture directories for
-successful install, mid-write failure/rollback, and exclusive-file lock refusal.
-Those fixture results are not an installation into the real game.
+The CI cache stores pinned SDK sources/build outputs inside this private GitHub
+repository to reduce subsequent rebuild time. It stores no tokens; the authorized
+private dependency fetch still uses the existing step-scoped secret and the SDK
+commit is checked out explicitly. Current module files overwrite cached module
+sources and CMake registration is idempotent. Exact source/artifact manifests and
+runtime build guards remain required.
 
-Install only after explicit user confirmation of game exit, full CI success,
-artifact manifest/source/PE verification, and staging the exact DLL/Lua pair.
-The installer locks both the EXE and existing rewards DLL, requires the tested
-navigation baseline and unchanged rewards0.5 DLL, verifies fresh save backups,
-and writes a separate query module plus main.lua. It keeps shared UI and rewards
-unchanged and restores old Lua/removes only newly written module files on failure.
-
-Focused runtime test: start game, open one spare unequipped equipment item's
-catalyst details via COSTS, then Refresh and Back. Inspect READY=true,
-CATALYST_COST_AUDIT native_application=true and material rows. No item editing,
-crafting, resource debit or free application is part of this test.
-
-An empty native AddCatalystData map is currently refused conservatively, even
-if its container is structurally valid. It remains unknown rather than free.
-If this is the runtime result, distinguish verified empty material requirements
-from structural refusal before exposing a mutation mode. Catalyst ownership is
-a separate requirement even if the actual additional material cost is zero.
+Preserve existing Jackzxy123 ES2 CheatMenu / Nexus19 attribution and notices.

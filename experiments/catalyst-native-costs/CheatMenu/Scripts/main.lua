@@ -3098,7 +3098,7 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
                         local key=Valid(entry) and id(ReadProp(entry,"ItemTemplateID")) or nil
                         if not key or seen[key:lower()] then report("[WAIT] Native compatibility result is ambiguous."); return end
                         seen[key:lower()]=true
-                        compatible[#compatible+1]={id=key,name=FTextStr(ReadProp(entry,"Name")) or key}
+                        compatible[#compatible+1]={id=key,name=FTextStr(ReadProp(entry,"Name")) or key,rarity=ReadProp(entry,"Rarity")}
                     end
                     local after,back=resolve(arrayName,index)
                     if ItemMgr.catalystRequest~=request or TrainerMasterEnabled~=true
@@ -3164,6 +3164,7 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
                 print("[ES2 Control Deck] CATALYST_NATIVE_COST_UNAVAILABLE "..tostring(reason).."\n")
                 return {},false
             end
+            if success==true and reason=="OK_EMPTY" and text=="" then return {},true end
             if success~=true or reason~="OK" or type(text)~="string" or #text==0 or #text>20000
                 or text:sub(-1)~="\n" then error("Malformed native application quote") end
             local result,seen,count={},{},0
@@ -3185,20 +3186,36 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
             if count<1 then error("Empty native application quote") end
             return result,true
         end
-        function CatalystInspector.ReadCosts(catalyst,expected)
+
+        local function CatalystCaption(entry)
+            local rarities={[1]="Common",[2]="Uncommon",[3]="Rare",[4]="Superior",[5]="Ascendant",[6]="Legendary"}
+            local rarity=rarities[entry.rarity]
+            return entry.name.." ["..(rarity or entry.id).."]"
+        end
+        function CatalystInspector.ReadCosts(catalyst,expected,buttonID)
             if ItemMgr.catalystRequest or ItemMgr.levelBusy or ItemMgr.attributeBusy
                 or TrainerMasterEnabled~=true or ItemMgr.view~="cargo"
                 or not ModMenu.IsOpen() or ModMenu.GetTab()~="Items" then return end
             local result=ItemMgr.catalystResult
             if not result or type(expected)~="table" or not equal(result.state,expected) then return end
             local chosen
-            for _,entry in ipairs(result.compatible) do if entry.id==catalyst then chosen=entry.name end end
+            for _,entry in ipairs(result.compatible) do if entry.id==catalyst then chosen=CatalystCaption(entry) end end
             if not chosen or not id(catalyst) then return end
             local arrayName,index=expected.arrayName,expected.index
             local item,state=resolve(arrayName,index)
             if not item or not equal(state,expected) then report("[WAIT] Equipment changed. Refresh this item.");return end
             local request={};ItemMgr.catalystRequest=request;ItemMgr.catalystCostRequest=request
             ItemMgr.catalystDetail={state=state,id=catalyst,name=chosen}
+            
+            local function busy(on)
+                if not buttonID then return end
+                pcall(function()
+                    ModMenu.SetButtonLabel(SID.items,buttonID,on and "READING..." or
+                        (buttonID=="im_cat_refresh" and "REFRESH COSTS" or "COSTS"))
+                    ModMenu.SetButtonEnabled(SID.items,buttonID,not on)
+                end)
+            end
+            busy(true)
             report("Reading native crafting costs...")
             local fn=PinOnce(function()
                 local ok=pcall(function()
@@ -3250,7 +3267,8 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
                     print("[ES2 Control Deck] CATALYST_COST_STAGE application_affordability\n")
                     local applicationRows,fabricationRows=costRows(application),costRows(fabrication)
                     local canApply=nil
-                    if #applicationRows>0 then canApply=inventoryLib:HasCraftingResources(application) end
+                    if #applicationRows>0 then canApply=inventoryLib:HasCraftingResources(application)
+                    elseif applicationVerified then canApply=true end
                     print("[ES2 Control Deck] CATALYST_COST_STAGE fabrication_affordability\n")
                     local canFabricate=nil
                     if #fabricationRows>0 then canFabricate=inventoryLib:HasCraftingResources(fabrication) end
@@ -3271,7 +3289,7 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
                     report("Cost query only. No catalyst or materials consumed.")
                 end)
                 local ownedRequest=ItemMgr.catalystRequest==request
-                if ownedRequest then ItemMgr.catalystRequest=nil end
+                if ownedRequest then busy(false);ItemMgr.catalystRequest=nil end
                 if ItemMgr.catalystCostRequest==request then ItemMgr.catalystCostRequest=nil end
                 if not ok and ownedRequest then ItemMgr.catalystCost=nil;report("[WAIT] Cost query failed. Refresh this item before retrying.") end
                 if ownedRequest then ItemMgr.Tick(true) end
@@ -3280,6 +3298,7 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
                 PinnedFns[fn]=nil
                 if ItemMgr.catalystRequest==request then ItemMgr.catalystRequest=nil end
                 if ItemMgr.catalystCostRequest==request then ItemMgr.catalystCostRequest=nil end
+                busy(false)
                 report("[WAIT] Could not schedule cost query.")
             end
         end
@@ -3295,7 +3314,12 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
                 {"fabrication","CATALYST FABRICATION MATERIALS",cost.fabricationAffordable}}) do
                 local outcome=group[3]==true and " — available" or group[3]==false and " — missing materials" or " — unverified"
                 items[#items+1]={type="label",label=group[2]..outcome}
-                if #cost[group[1]]==0 then items[#items+1]={type="label",label="No material costs returned. This does not confirm a free action."} end
+                if #cost[group[1]]==0 then
+                    local message=group[1]=="application" and cost.applicationVerified==true
+                        and "No additional materials required. A catalyst is still required."
+                        or "Material costs unavailable; this does not confirm a free action."
+                    items[#items+1]={type="label",label=message}
+                end
                 for _,entry in ipairs(cost[group[1]]) do
                     items[#items+1]={type="label",label=entry.name.." ×"..entry.amount}
                 end
@@ -3321,7 +3345,7 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
             items[#items+1]={type="label",label=detail.name,sectionLabel=true}
             items[#items+1]={type="label",label="Equipment: "..(FTextStr(ReadProp(item,"Name")) or state.template)}
             items[#items+1]={type="row",items={{type="button",id="im_cat_refresh",label="REFRESH COSTS",
-                onClick=function() CatalystInspector.ReadCosts(detail.id,detail.state) end}}}
+                onClick=function() CatalystInspector.ReadCosts(detail.id,detail.state,"im_cat_refresh") end}}}
             items[#items+1]={type="separator"}
             items[#items+1]={type="label",label=ItemMgr.catalystStatus or "Reading native crafting costs..."}
             CatalystInspector.AppendCosts(items,state,detail.id)
@@ -3345,9 +3369,9 @@ do -- Isolate item-manager implementation from UE4SS's 200-local chunk limit.
             items[#items+1]={type="label",label="Native compatible catalysts: "..#result.compatible}
             for n,entry in ipairs(result.compatible) do
                 local key,expected=entry.id,result.state
-                items[#items+1]={type="row",items={{type="label",label=entry.name,fill=true},
+                items[#items+1]={type="row",items={{type="label",label=CatalystCaption(entry),fill=true},
                     {type="button",id="im_cat_cost"..n,label="COSTS",tooltip="Read native fabrication and application costs.",
-                    onClick=function() CatalystInspector.ReadCosts(key,expected) end}}}
+                    onClick=function() CatalystInspector.ReadCosts(key,expected,"im_cat_cost"..n) end}}}
             end
         end
     end
