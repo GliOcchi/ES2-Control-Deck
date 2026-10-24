@@ -1,0 +1,16 @@
+{
+  "archive": "D:\\Mods\\Codex\\Everspace 2 Control Deck\\Development\\Roadmap\\CatalystCraftingCandidate\\deliverables\\ES2_Control_Deck_Catalyst_Costs_QUERY_r4.zip",
+  "sha256": "299f6d4751f34e3d2eb026c5ccb1102750623b51347729f766992074b08e35f5",
+  "files": 5,
+  "uncompressed_bytes": 494654,
+  "commit": null,
+  "status": "VERIFIED",
+  "members": {
+    "CheatMenu/Scripts/main.lua": "23114ea9dd944c95ccad5a02bdf7f1dec1e46979000c240f39900408f25c533e",
+    "shared/ES2TrainerUI/ES2TrainerUI.lua": "a6ea0036a83f2041339e6918a5338a0d08ca89d46829449e1434ab4f6a98628a",
+    "README_NATIVE_CATALYST_COSTS.md": "7c26a560485d3efcc3e7c93c3df475fb339db4899bed5490f4f7a5b605cf9c90",
+    "BASELINE_SHA256.txt": "06797bd69677f43ab46b853d8abe9c8753a0255dd53b9ff8a8735c297a250b75",
+    "SHA256_MANIFEST.txt": "fe73d30b06c75657fa9cfa34cc2a2b26f8b4f5474c1df1132f549db445a9a998"
+  },
+  "installed": false
+}

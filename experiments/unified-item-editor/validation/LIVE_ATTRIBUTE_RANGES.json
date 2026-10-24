@@ -1,0 +1,297 @@
+{
+  "schema": 1,
+  "source": "Live read-only ATTRIBUTE_AUDIT, Unified editor r2",
+  "limits": "No item identity or persistence result is recorded by these rows.",
+  "snapshots": [
+    [
+      {
+        "index": 1,
+        "id": "blueprintable",
+        "valid": true,
+        "base": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "roll": 0.3729510307312,
+        "modifiers": 0,
+        "reason": "Fixed native range"
+      },
+      {
+        "index": 2,
+        "id": "weapon_hull_damage",
+        "valid": true,
+        "base": 53.373168945312,
+        "min": 53.0,
+        "max": 53.0,
+        "roll": 0.28374469280243,
+        "modifiers": 0,
+        "reason": "Fixed native range"
+      },
+      {
+        "index": 3,
+        "id": "weapon_shield_damage",
+        "valid": true,
+        "base": 13.343292236328,
+        "min": 13.0,
+        "max": 13.0,
+        "roll": 0.01767885684967,
+        "modifiers": 0,
+        "reason": "Fixed native range"
+      },
+      {
+        "index": 4,
+        "id": "weapon_range",
+        "valid": true,
+        "base": 115000.0,
+        "min": 115000.0,
+        "max": 115000.0,
+        "roll": 0.80160963535309,
+        "modifiers": 0,
+        "reason": "Fixed native range"
+      },
+      {
+        "index": 5,
+        "id": "weapon_fire_rate",
+        "valid": true,
+        "base": 18.0,
+        "min": 18.0,
+        "max": 18.0,
+        "roll": 0.54533672332764,
+        "modifiers": 0,
+        "reason": "Fixed native range"
+      },
+      {
+        "index": 6,
+        "id": "weapon_ramp_up_duration",
+        "valid": true,
+        "base": 0.40000000596046,
+        "min": 0.40000000596046,
+        "max": 0.40000000596046,
+        "roll": 0.28942930698395,
+        "modifiers": 0,
+        "reason": "Fixed native range"
+      },
+      {
+        "index": 7,
+        "id": "weapon_velocity",
+        "valid": true,
+        "base": 130000.0,
+        "min": 130000.0,
+        "max": 130000.0,
+        "roll": 0.21822988986969,
+        "modifiers": 0,
+        "reason": "Fixed native range"
+      },
+      {
+        "index": 8,
+        "id": "weapon_spread",
+        "valid": true,
+        "base": 0.89999997615814,
+        "min": 0.90000003576279,
+        "max": 0.90000003576279,
+        "roll": 0.034308433532715,
+        "modifiers": 0,
+        "reason": "Fixed native range"
+      },
+      {
+        "index": 9,
+        "id": "weapon_energy_capacity",
+        "valid": true,
+        "base": 2325.4616699219,
+        "min": 2325.5,
+        "max": 2325.5,
+        "roll": 0.80983221530914,
+        "modifiers": 0,
+        "reason": "Fixed native range"
+      },
+      {
+        "index": 10,
+        "id": "weapon_energy_consumption",
+        "valid": true,
+        "base": 148.61228942871,
+        "min": 148.60000610352,
+        "max": 148.60000610352,
+        "roll": 0.82811069488525,
+        "modifiers": 0,
+        "reason": "Fixed native range"
+      },
+      {
+        "index": 11,
+        "id": "weapon_energy_recharge_delay",
+        "valid": true,
+        "base": 1.5,
+        "min": 1.5,
+        "max": 1.5,
+        "roll": 0.476438164711,
+        "modifiers": 0,
+        "reason": "Fixed native range"
+      },
+      {
+        "index": 12,
+        "id": "item_price",
+        "valid": true,
+        "base": 6930.0004882812,
+        "min": 105.0,
+        "max": 105.0,
+        "roll": 0.92481172084808,
+        "modifiers": 0,
+        "reason": "Fixed native range"
+      },
+      {
+        "index": 13,
+        "id": "corrosion",
+        "valid": true,
+        "base": 0.0099999997764826,
+        "min": 0.0099999997764826,
+        "max": 0.0099999997764826,
+        "roll": 0.3036345243454,
+        "modifiers": 0,
+        "reason": "Fixed native range"
+      },
+      {
+        "index": 14,
+        "id": "no_damage",
+        "valid": true,
+        "base": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "roll": 0.42209875583649,
+        "modifiers": 0,
+        "reason": "Fixed native range"
+      }
+    ],
+    [
+      {
+        "index": 1,
+        "id": "min_level",
+        "valid": true,
+        "base": 10.0,
+        "min": 10.0,
+        "max": 10.0,
+        "roll": 0.27798140048981,
+        "modifiers": 0,
+        "reason": "Fixed native range"
+      },
+      {
+        "index": 2,
+        "id": "weapon_hull_damage",
+        "valid": true,
+        "base": 212.54803466797,
+        "min": 177.0,
+        "max": 177.0,
+        "roll": 0.61361300945282,
+        "modifiers": 0,
+        "reason": "Fixed native range"
+      },
+      {
+        "index": 3,
+        "id": "weapon_shield_damage",
+        "valid": true,
+        "base": 269.22750854492,
+        "min": 224.0,
+        "max": 224.0,
+        "roll": 0.18873071670532,
+        "modifiers": 0,
+        "reason": "Fixed native range"
+      },
+      {
+        "index": 4,
+        "id": "weapon_range",
+        "valid": true,
+        "base": 170000.0,
+        "min": 170000.0,
+        "max": 170000.0,
+        "roll": 0.8910436630249,
+        "modifiers": 0,
+        "reason": "Fixed native range"
+      },
+      {
+        "index": 5,
+        "id": "weapon_fire_rate",
+        "valid": true,
+        "base": 2.5,
+        "min": 2.5,
+        "max": 2.5,
+        "roll": 0.62013590335846,
+        "modifiers": 0,
+        "reason": "Fixed native range"
+      },
+      {
+        "index": 6,
+        "id": "weapon_spread",
+        "valid": true,
+        "base": 0.30000001192093,
+        "min": 0.30000001192093,
+        "max": 0.30000001192093,
+        "roll": 0.71605789661407,
+        "modifiers": 0,
+        "reason": "Fixed native range"
+      },
+      {
+        "index": 7,
+        "id": "weapon_energy_capacity",
+        "valid": true,
+        "base": 2004.7082519531,
+        "min": 2004.7000732422,
+        "max": 2004.7000732422,
+        "roll": 0.89774334430695,
+        "modifiers": 0,
+        "reason": "Fixed native range"
+      },
+      {
+        "index": 8,
+        "id": "weapon_energy_consumption",
+        "valid": true,
+        "base": 253.95129394531,
+        "min": 254.0,
+        "max": 254.0,
+        "roll": 0.26001715660095,
+        "modifiers": 0,
+        "reason": "Fixed native range"
+      },
+      {
+        "index": 9,
+        "id": "weapon_energy_recharge_delay",
+        "valid": true,
+        "base": 1.5,
+        "min": 1.5,
+        "max": 1.5,
+        "roll": 0.13157391548157,
+        "modifiers": 0,
+        "reason": "Fixed native range"
+      },
+      {
+        "index": 10,
+        "id": "item_price",
+        "valid": true,
+        "base": 7900.2001953125,
+        "min": 120.0,
+        "max": 120.0,
+        "roll": 0.36198806762695,
+        "modifiers": 0,
+        "reason": "Fixed native range"
+      },
+      {
+        "index": 11,
+        "id": "armor_piercing",
+        "valid": true,
+        "base": 0.10000000149012,
+        "min": 0.099999994039536,
+        "max": 0.099999994039536,
+        "roll": 0.97176873683929,
+        "modifiers": 0,
+        "reason": "Fixed native range"
+      },
+      {
+        "index": 12,
+        "id": "shield_disrupt",
+        "valid": true,
+        "base": 0.019999999552965,
+        "min": 0.019999999552965,
+        "max": 0.019999999552965,
+        "roll": 0.25145137310028,
+        "modifiers": 0,
+        "reason": "Fixed native range"
+      }
+    ]
+  ]
+}

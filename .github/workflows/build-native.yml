@@ -1,0 +1,115 @@
+name: Build ES2RewardsNative (experimental)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev/native-bridge]
+    paths:
+      - "native/**"
+      - ".github/workflows/build-native.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: es2-native-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout Control Deck
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false # Do not override UEPSEUDO_PAT for external private dependency
+
+      - name: Verify installed compilers
+        run: |
+          cmake --version
+          rustc --version
+          git --version
+
+      - name: Verify native observer contracts (no game process)
+        run: |
+          cmake -S native/observer-tests -B .observer-tests-build -G "Visual Studio 17 2022" -A x64
+          if ($LASTEXITCODE -ne 0) { throw "Observer test configuration failed" }
+          cmake --build .observer-tests-build --config Release --parallel 2
+          if ($LASTEXITCODE -ne 0) { throw "Observer contract test compilation failed" }
+          ctest --test-dir .observer-tests-build -C Release --output-on-failure
+          if ($LASTEXITCODE -ne 0) { throw "Observer contracts failed; native build stopped" }
+
+      - name: Fetch UE4SS and authorized private dependency
+        env:
+          UEPSEUDO_PAT: ${{ secrets.UEPSEUDO_PAT }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:UEPSEUDO_PAT)) {
+            throw "UEPseudo requires GitHub authorization. Link GitHub to Epic, accept the invitation, and set repository Actions secret UEPSEUDO_PAT (read access to Re-UE4SS/UEPseudo). See docs/NATIVE_BUILD.md."
+          }
+          # Avoid writing tokens to disk or global git configuration.
+          $env:GIT_TERMINAL_PROMPT = "0"
+          $env:GIT_CONFIG_COUNT = "1"
+          $env:GIT_CONFIG_KEY_0 = "url.https://x-access-token:$($env:UEPSEUDO_PAT)@github.com/.insteadOf"
+          $env:GIT_CONFIG_VALUE_0 = "git@github.com:"
+          git ls-remote git@github.com:Re-UE4SS/UEPseudo.git HEAD | Out-Null
+          if ($LASTEXITCODE -ne 0) {
+            throw "UEPSEUDO_PAT cannot access Re-UE4SS/UEPseudo. Verify Epic invitation acceptance and token Contents: read permission."
+          }
+          git clone https://github.com/UE4SS-RE/RE-UE4SS.git .ue4ss-src
+          if ($LASTEXITCODE -ne 0) { throw "Unable to clone RE-UE4SS" }
+          git -C .ue4ss-src checkout e3ba1016562d6c0868c410d0a71e88bfcdbf691b
+          if ($LASTEXITCODE -ne 0) { throw "Unable to checkout pinned UE4SS commit" }
+          git -C .ue4ss-src submodule update --init --recursive
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to initialize UE4SS submodules. Confirm private UEPseudo access."
+          }
+
+      - name: Register experimental mod in UE4SS build
+        run: |
+          Copy-Item -Recurse native/ES2RewardsNative .ue4ss-src/cppmods/ES2RewardsNative
+          Add-Content .ue4ss-src/cppmods/CMakeLists.txt 'add_subdirectory("ES2RewardsNative")'
+
+      - name: Configure MSVC/CMake
+        run: |
+          cmake -S .ue4ss-src -B .ue4ss-build -G "Visual Studio 17 2022" -A x64
+
+      - name: Compile DLL (Game__Shipping__Win64)
+        run: |
+          cmake --build .ue4ss-build --config Game__Shipping__Win64 --target ES2RewardsNative --parallel 2
+
+      - name: Create diagnostic test package
+        run: |
+          $dlls = @(Get-ChildItem .ue4ss-build -Recurse -File -Filter ES2RewardsNative.dll)
+          if ($dlls.Count -ne 1) { throw "Expected exactly one ES2RewardsNative.dll; found $($dlls.Count)" }
+          New-Item -ItemType Directory -Force -Path artifact/ES2RewardsNative/dlls | Out-Null
+          Copy-Item $dlls[0].FullName artifact/ES2RewardsNative/dlls/main.dll
+          Set-Content artifact/ES2RewardsNative/enabled.txt "1"
+          Set-Content artifact/ES2RewardsNative/observer.enabled "READ_ONLY_OBSERVER_V1"
+          Set-Content artifact/ES2RewardsNative/xp_experiment.enabled "XP_POLICY_EXPERIMENT_V1"
+          Set-Content artifact/ES2RewardsNative/loot_experiment.enabled "LOOT_POLICY_EXPERIMENT_V1"
+          Copy-Item native/ES2RewardsNative/vendor/minhook/LICENSE.txt artifact/ES2RewardsNative/LICENSE_MINHOOK.txt
+          Copy-Item native/ES2RewardsNative/THIRD_PARTY_NOTICES.md artifact/ES2RewardsNative/THIRD_PARTY_NOTICES.md
+          Copy-Item -Recurse native/ES2RewardsBridgeTest artifact/ES2RewardsBridgeTest
+          Copy-Item -Recurse native/ES2RewardsXPTest artifact/ES2RewardsXPTest
+          Copy-Item -Recurse native/ES2RewardsLootTest artifact/ES2RewardsLootTest
+          Copy-Item docs/NATIVE_OBSERVER_0_3_0.md artifact/README_NATIVE_OBSERVER.md
+          Copy-Item docs/NATIVE_XP_0_4_0.md artifact/README_XP_EXPERIMENT.md
+          Copy-Item docs/NATIVE_LOOT_0_5_0.md artifact/README_LOOT_CANDIDATE.md
+          Set-Content artifact/BUILD_SOURCE.txt "${{ github.sha }}"
+          $artifactRoot = (Resolve-Path artifact).Path
+          $manifest = @(Get-ChildItem artifact -Recurse -File | Where-Object Name -ne 'SHA256_MANIFEST.txt' | ForEach-Object {
+            "$((Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash)  $([IO.Path]::GetRelativePath($artifactRoot, $_.FullName))"
+          })
+          Set-Content -LiteralPath artifact/SHA256_MANIFEST.txt -Value $manifest
+
+      - name: Upload diagnostic DLL
+        uses: actions/upload-artifact@v4
+        with:
+          name: ES2RewardsNative-v0.5.0-Loot-Candidate-Win64
+          path: artifact/
+          if-no-files-found: error
+          retention-days: 14

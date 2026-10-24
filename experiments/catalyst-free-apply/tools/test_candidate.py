@@ -1,0 +1,116 @@
+"""Run actual feedback/query regressions and exact proof-of-empty protocol tests."""
+from pathlib import Path
+from unittest.mock import patch
+ROOT=Path(__file__).resolve().parents[1]
+test=(ROOT.parent/'ButtonFeedbackCandidate/tools/test_candidate.py').read_text(encoding='utf-8')
+scope={'__file__':str(Path(__file__).resolve())}
+original_read=Path.read_text
+def read_fixture(path,*args,**kwargs):
+    value=original_read(path,*args,**kwargs)
+    if path.name=='test_crafting_candidate.py':
+        # Only the old presentation assertion changes: installation no longer
+        # claims an unknown material fee; fabrication still reports unavailable.
+        assert value.count('assert(unknown==2)')==1
+        value=value.replace('assert(unknown==2)','assert(unknown==0)')
+    return value
+with patch.object(Path,'read_text',read_fixture):
+    exec(compile(test,str(ROOT/'tools/test_candidate.py'),'exec'),scope)
+harness=scope['harness'];lua=harness['lua'];fresh=harness['fresh']
+fresh()
+lua.execute('''
+ ES2CatalystCosts_Read=function() return true,'','OK_EMPTY' end
+ f.find(f.render(),'im_cat_cost1').onClick();f.drain()
+ local c=f.state.catalystCost
+ assert(c and c.applicationVerified==true and #c.application==0 and c.applicationAffordable==true)
+ -- Only fabrication needs an actual HasCraftingResources call; zero verified
+ -- additional application materials never use a vacuous empty-map check.
+ assert(f.affordCalls()==1 and f.attrCalls()==0 and f.levelCalls()==0)
+''')
+for reply in ["return false,'','OK_EMPTY'", "return true,'iron|1\\n','OK_EMPTY'",
+              "return true,'','OK'"]:
+ fresh()
+ lua.execute('ES2CatalystCosts_Read=function() '+reply+''' end
+  f.find(f.render(),'im_cat_cost1').onClick();f.drain()
+  local c=f.state.catalystCost
+  assert(not c or c.applicationVerified~=true)
+  assert(f.attrCalls()==0 and f.levelCalls()==0)
+ ''')
+reader=(ROOT/'native/ES2CatalystCostsNative/src/cost_reader.cpp').read_text(encoding='utf-8')
+assert reader.index('if(first.count==0)')>reader.index('if(!equal(first,second))')
+assert 'NATIVE_{}_STAGE_{}' in (ROOT/'native/ES2CatalystCostsNative/src/read_diagnostics.hpp').read_text(encoding='utf-8') and 'NATIVE_DATA_CHANGED' in reader
+assert 'GetScriptLayout(8,4,4,4)' in reader and 'SetLayout.Size!=0x14' in reader
+print('PASS verified-empty application quote accepted only with exact success/status/empty payload; unavailable or malformed replies never imply free application')
+
+fresh()
+lua.execute("""
+ ES2CatalystCosts_Read=function() return true,'','OK_EMPTY' end
+ f.find(f.render(),'im_cat_cost1').onClick();f.drain()
+ local rows=f.render();local install,fabrication=0,0
+ for _,row in ipairs(rows) do
+  if row.label=='Uses 1 owned catalyst. No crafting materials required.' then install=install+1 end
+  if row.label and row.label:find('FABRICATION MATERIALS',1,true) then fabrication=fabrication+1 end
+  assert(not row.label or not row.label:find('APPLICATION MATERIALS',1,true))
+ end
+ assert(install==1 and fabrication==1)
+ assert(f.attrCalls()==0 and f.levelCalls()==0)
+""")
+print('PASS explicit user semantics: fabrication materials and catalyst-only installation shown separately; no hypothetical installation material charge')
+
+# Exercise the actual queued mutating callback with typed native-name fixtures.
+harness['cost_fixture']=harness['cost_fixture'].replace('cat_test','catalyst_damage_uncommon')
+harness['suite']['augmentation']=harness['suite']['augmentation'].replace("entry.ItemTemplateID='cat_test'","entry.ItemTemplateID=NativeName('catalyst_damage_uncommon')")
+harness['cost_fixture']+=r"""
+local freeMode='success';local applyCalls=0
+local amounts={catalyst_damage_uncommon=0,iron=100,copper=100}
+function ES2CatalystCosts_Read(rarity) assert(inGame and rarity==2);return true,'','OK_EMPTY' end
+function inventoryHost:GetTotalOwnedItemAmount(name,a,b)
+ assert(inGame and a and b);return amounts[nativeName(name)] or 0
+end
+local freeCatalog=host.GetCompatibleCatalystsForItem
+function host:GetCompatibleCatalystsForItem(...)
+ local result=freeCatalog(self,...)
+ if freeMode=='catalog_change' then item.Seed=item.Seed+1 end
+ return result
+end
+function host:ModifyItemWithCatalyst(target,name,preview)
+ assert(inGame and target==item and nativeName(name)=='catalyst_damage_uncommon' and preview==false)
+ applyCalls=applyCalls+1
+ if freeMode=='throw' then error('native exception fixture') end
+ if freeMode=='reenter' then FreeTest.button.onClick() end
+ target.Catalysts={name}
+ if freeMode~='unchanged_attributes' then attr.Value.BaseValue=attr.Value.BaseValue+5 end
+ if freeMode=='resource_change' then amounts.iron=amounts.iron-1 end
+ if freeMode=='owned_change' then amounts.catalyst_damage_uncommon=1 end
+ if freeMode=='false_result' then return nil end
+ return target
+end
+FreeTest={mode=function(v)freeMode=v end,calls=function()return applyCalls end,
+ amount=function(k)return amounts[k] end}
+"""
+def free_setup():
+ fresh()
+ lua.execute("f.find(f.render(),'im_cat_cost1').onClick();f.drain();FreeTest.button=f.find(f.render(),'im_cat_apply_free');assert(FreeTest.button and FreeTest.button.enabled~=false,tostring(f.state.catalystStatus)..' / '..tostring(f.state.catalystCost and f.state.catalystCost.id))")
+
+free_setup()
+lua.execute("""
+FreeTest.button.onClick();FreeTest.button.onClick();assert(FreeTest.calls()==0);f.drain()
+assert(FreeTest.calls()==1 and #f.item.Catalysts==1 and f.attr.Value.BaseValue==25)
+assert(FreeTest.amount('catalyst_damage_uncommon')==0 and FreeTest.amount('iron')==100)
+assert(f.state.catalystStatus:find('[OK]',1,true) and not f.state.catalystRequest)
+FreeTest.button.onClick();f.drain();assert(FreeTest.calls()==1)
+""")
+for change in ['f.item.Seed=999','f.inv.address=999','f.item.equipped=true','f.master(false)','f.menu(false)','f.panel.Close()',"f.item.AffixID='affix'",'f.item.InstalledChipIDs={1}']:
+ free_setup()
+ lua.execute("FreeTest.button.onClick();"+change+";f.drain();assert(FreeTest.calls()==0)")
+for mode in ['throw','unchanged_attributes','resource_change','owned_change','false_result','reenter','catalog_change']:
+ free_setup()
+ lua.globals().freeTestMode=mode
+ lua.execute("FreeTest.mode(freeTestMode);FreeTest.button.onClick();f.drain()")
+ if mode=='catalog_change':lua.execute('assert(FreeTest.calls()==0)')
+ elif mode=='reenter':lua.execute("assert(FreeTest.calls()==1 and f.state.catalystStatus:find('[OK]',1,true))")
+ else:lua.execute("assert(FreeTest.calls()==1 and f.state.catalystStatus:find('[WARN]',1,true));FreeTest.button.onClick();f.drain();assert(FreeTest.calls()==1)")
+free_setup()
+lua.execute("ES2CatalystCosts_Read=function()return true,'iron|1\\n','OK' end;FreeTest.button.onClick();f.drain();assert(FreeTest.calls()==0)")
+free_setup()
+lua.execute("f.scheduler(true);FreeTest.button.onClick();assert(FreeTest.calls()==0 and not f.state.catalystRequest and f.pinned()==0)")
+print('PASS actual native-wrapper free application callback: zero-owned success, typed FName/false-preview, attribute/resource readback, duplicate/reentrant suppression, stale/cancel guards, positive-cost refusal, scheduler failure and ambiguous outcomes without retries')

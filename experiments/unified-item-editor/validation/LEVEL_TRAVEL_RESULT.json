@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "installed_source": "bedb97668844b5756189eff6a5783126b815b5fd",
+  "item_name_reported_by_user": "Autocannon",
+  "level_before_reported_by_user": 20,
+  "requested_level": 25,
+  "level_after_map_transition_reported_by_user": 25,
+  "log_evidence": {
+    "local_timestamp": "2026-10-21 21:57:13.6796152",
+    "message": "Level editor: [OK] Equipment level updated to 25."
+  },
+  "conclusions": {
+    "native_level_change": "LOG_CONFIRMED",
+    "map_transition_persistence": "USER_CONFIRMED",
+    "save_reload_persistence": "USER_CONFIRMED",
+    "attribute_override_persistence": "NOT_TESTED",
+    "catalyst_mutations": "NOT_ENABLED"
+  },
+  "limits": "Map-transition and save-reload persistence are explicitly attributed to the user observation of the same Autocannon. No custom-stat or catalyst mutation result follows from this level test.",
+  "level_after_save_reload_reported_by_user": 25
+}

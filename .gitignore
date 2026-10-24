@@ -1,0 +1,22 @@
+# Runtime, configs and game files
+*.log
+*.dmp
+*.sav
+*_state.cfg
+UE4SS-settings.ini
+*.exe
+*.dll
+*.pdb
+*.asi
+*.pak
+*.jmap
+*.usmap
+*.zip
+*.7z
+*.rar
+build/
+.vs/
+.vscode/
+.ue4ss-src/
+.ue4ss-build/
+artifact/
