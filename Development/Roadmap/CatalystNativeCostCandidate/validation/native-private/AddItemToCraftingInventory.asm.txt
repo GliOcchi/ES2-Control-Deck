@@ -1,0 +1,108 @@
+
+Dump of file E:\Programas\Steam\steamapps\common\EVERSPACE™ 2\ES2\Binaries\Win64\ES2-Win64-Shipping.exe
+
+File Type: EXECUTABLE IMAGE
+
+?AddItemToCraftingInventory@UInventoryLib@@SA_NPEAVUItem@@_N@Z:
+  000000014609A78C: 48 8B C4           mov         rax,rsp
+  000000014609A78F: 48 89 58 08        mov         qword ptr [rax+8],rbx
+  000000014609A793: 48 89 68 10        mov         qword ptr [rax+10h],rbp
+  000000014609A797: 48 89 70 18        mov         qword ptr [rax+18h],rsi
+  000000014609A79B: 48 89 78 20        mov         qword ptr [rax+20h],rdi
+  000000014609A79F: 41 56              push        r14
+  000000014609A7A1: 48 83 EC 30        sub         rsp,30h
+  000000014609A7A5: 40 8A EA           mov         bpl,dl
+  000000014609A7A8: 48 8B F9           mov         rdi,rcx
+  000000014609A7AB: E8 74 F3 2F FB     call        ?GetPlayerData@UGameplayLib@@SAPEAVUPlayerData@@XZ
+  000000014609A7B0: 48 8B F0           mov         rsi,rax
+  000000014609A7B3: 48 85 C0           test        rax,rax
+  000000014609A7B6: 0F 84 FC 00 00 00  je          000000014609A8B8
+  000000014609A7BC: 48 85 C9           test        rcx,rcx
+  000000014609A7BF: 0F 84 F3 00 00 00  je          000000014609A8B8
+  000000014609A7C5: E8 E6 81 A0 FB     call        ?IsItemStorableInCraftingInventory@UInventoryLib@@SA_NPEAVUItem@@@Z
+  000000014609A7CA: 84 C0              test        al,al
+  000000014609A7CC: 0F 84 E6 00 00 00  je          000000014609A8B8
+  000000014609A7D2: 4C 8D 77 28        lea         r14,[rdi+28h]
+  000000014609A7D6: 49 8B 1E           mov         rbx,qword ptr [r14]
+  000000014609A7D9: 40 84 ED           test        bpl,bpl
+  000000014609A7DC: 74 29              je          000000014609A807
+  000000014609A7DE: 48 8B 8E A0 02 00  mov         rcx,qword ptr [rsi+2A0h]
+                    00
+  000000014609A7E5: 41 B0 0A           mov         r8b,0Ah
+  000000014609A7E8: 48 8B D3           mov         rdx,rbx
+  000000014609A7EB: E8 D8 37 99 FB     call        ?HasItemOfType@UInventory@@QEAA_NVFName@@V?$TEnumAsByte@W4Type@EInventoryCategory@@@@@Z
+  000000014609A7F0: 84 C0              test        al,al
+  000000014609A7F2: 75 13              jne         000000014609A807
+  000000014609A7F4: 48 8B CB           mov         rcx,rbx
+  000000014609A7F7: E8 2C 5F 00 00     call        ?HasResourceBeenFoundAtLeastOnce@UInventoryLib@@SA_NVFName@@@Z
+  000000014609A7FC: 84 C0              test        al,al
+  000000014609A7FE: 75 07              jne         000000014609A807
+  000000014609A800: 40 88 AF A6 01 00  mov         byte ptr [rdi+1A6h],bpl
+                    00
+  000000014609A807: 48 8B 8E A0 02 00  mov         rcx,qword ptr [rsi+2A0h]
+                    00
+  000000014609A80E: 41 83 C9 FF        or          r9d,0FFFFFFFFh
+  000000014609A812: C6 44 24 28 00     mov         byte ptr [rsp+28h],0
+  000000014609A817: 41 B0 0A           mov         r8b,0Ah
+  000000014609A81A: 48 8B D7           mov         rdx,rdi
+  000000014609A81D: C6 44 24 20 01     mov         byte ptr [rsp+20h],1
+  000000014609A822: E8 31 14 73 FB     call        ?AddItem@UInventory@@QEAAHPEAVUItem@@V?$TEnumAsByte@W4Type@EInventoryCategory@@@@H_N2@Z
+  000000014609A827: 48 8B CF           mov         rcx,rdi
+  000000014609A82A: 8B E8              mov         ebp,eax
+  000000014609A82C: E8 DB 0E 73 FB     call        ?IsStackable@UItem@@QEAA_NXZ
+  000000014609A831: 84 C0              test        al,al
+  000000014609A833: 74 11              je          000000014609A846
+  000000014609A835: 48 8B 8E A0 02 00  mov         rcx,qword ptr [rsi+2A0h]
+                    00
+  000000014609A83C: 45 33 C0           xor         r8d,r8d
+  000000014609A83F: B2 0A              mov         dl,0Ah
+  000000014609A841: E8 92 B2 9E FB     call        ?Consolidate@UInventory@@QEAAXV?$TEnumAsByte@W4Type@EInventoryCategory@@@@_N@Z
+  000000014609A846: 48 8B 15 E3 11 9C  mov         rdx,qword ptr [149A5BA30h]
+                    03
+  000000014609A84D: 48 3B DA           cmp         rbx,rdx
+  000000014609A850: 75 18              jne         000000014609A86A
+  000000014609A852: 48 8B 8E A0 02 00  mov         rcx,qword ptr [rsi+2A0h]
+                    00
+  000000014609A859: E8 E2 1F 73 FB     call        ?GetFirstCargoItemOfType@UInventory@@QEAAPEAVUItem@@VFName@@@Z
+  000000014609A85E: 48 85 C0           test        rax,rax
+  000000014609A861: 74 07              je          000000014609A86A
+  000000014609A863: C6 80 A6 01 00 00  mov         byte ptr [rax+1A6h],1
+                    01
+  000000014609A86A: 85 ED              test        ebp,ebp
+  000000014609A86C: 7E 45              jle         000000014609A8B3
+  000000014609A86E: 48 8D 9E F0 19 00  lea         rbx,[rsi+19F0h]
+                    00
+  000000014609A875: 49 8B D6           mov         rdx,r14
+  000000014609A878: 48 8B CB           mov         rcx,rbx
+  000000014609A87B: E8 08 3C 46 FB     call        ??$IndexOfByKey@VFName@@@?$TArray@VFName@@V?$TSizedDefaultAllocator@$0CA@@@@@QEBAHAEBVFName@@@Z
+  000000014609A880: 83 F8 FF           cmp         eax,0FFFFFFFFh
+  000000014609A883: 75 2C              jne         000000014609A8B1
+  000000014609A885: 8B 43 08           mov         eax,dword ptr [rbx+8]
+  000000014609A888: 4C 8D 43 0C        lea         r8,[rbx+0Ch]
+  000000014609A88C: 41 3B 00           cmp         eax,dword ptr [r8]
+  000000014609A88F: 75 0D              jne         000000014609A89E
+  000000014609A891: B9 08 04 00 00     mov         ecx,408h
+  000000014609A896: 48 8B D3           mov         rdx,rbx
+  000000014609A899: E8 72 18 AB FB     call        ??$ReallocGrow1_DoAlloc_Tiny@$02VForAnyElementType@?$TSizedHeapAllocator@$0CA@UFMemory@@@@@Private@Core@UE@@YAHGAEAVForAnyElementType@?$TSizedHeapAllocator@$0CA@UFMemory@@@@AEAH@Z
+  000000014609A89E: 8D 48 01           lea         ecx,[rax+1]
+  000000014609A8A1: 48 63 D0           movsxd      rdx,eax
+  000000014609A8A4: 89 4B 08           mov         dword ptr [rbx+8],ecx
+  000000014609A8A7: 48 8B 0B           mov         rcx,qword ptr [rbx]
+  000000014609A8AA: 49 8B 06           mov         rax,qword ptr [r14]
+  000000014609A8AD: 48 89 04 D1        mov         qword ptr [rcx+rdx*8],rax
+  000000014609A8B1: 85 ED              test        ebp,ebp
+  000000014609A8B3: 0F 9F C0           setg        al
+  000000014609A8B6: EB 02              jmp         000000014609A8BA
+  000000014609A8B8: 32 C0              xor         al,al
+  000000014609A8BA: 48 8B 5C 24 40     mov         rbx,qword ptr [rsp+40h]
+  000000014609A8BF: 48 8B 6C 24 48     mov         rbp,qword ptr [rsp+48h]
+  000000014609A8C4: 48 8B 74 24 50     mov         rsi,qword ptr [rsp+50h]
+  000000014609A8C9: 48 8B 7C 24 58     mov         rdi,qword ptr [rsp+58h]
+  000000014609A8CE: 48 83 C4 30        add         rsp,30h
+  000000014609A8D2: 41 5E              pop         r14
+  000000014609A8D4: C3                 ret
+  000000014609A8D5: CC CC CC                                         ÌÌÌ
+
+  Summary
+
+     7411000 .text

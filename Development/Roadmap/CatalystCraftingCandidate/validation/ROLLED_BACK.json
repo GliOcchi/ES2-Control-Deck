@@ -1,0 +1,11 @@
+{
+  "status": "ROLLED_BACK_VERIFIED",
+  "restored": "unified_item_editor_r2_audit",
+  "restored_main_sha256": "459aa9d54b9fe4e8d1796471d603a92cfea11e84c99cf42d6947ae7234f5247a",
+  "withdrawn_main_sha256": "1ede30c7443145697fa373633200ae5d6c86e0283204ecf25bce16a1455c785a",
+  "evidence": "D:\\Mods\\Codex\\Everspace 2 Control Deck\\Development\\Roadmap\\CatalystCraftingCandidate\\validation\\crash_2026-10-22_022552",
+  "save_count": 36,
+  "save_sources_unchanged": true,
+  "preserved_mod_files": 11,
+  "native_dll_unchanged": true
+}

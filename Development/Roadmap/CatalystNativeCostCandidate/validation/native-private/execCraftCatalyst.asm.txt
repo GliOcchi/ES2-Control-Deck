@@ -1,0 +1,293 @@
+Microsoft (R) COFF/PE Dumper Version 14.51.36260.0
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+
+Dump of file E:\Programas\Steam\steamapps\common\EVERSPACE™ 2\ES2\Binaries\Win64\ES2-Win64-Shipping.exe
+
+File Type: EXECUTABLE IMAGE
+
+?execCraftCatalyst@UItemLib@@SAXPEAVUObject@@AEAUFFrame@@QEAX@Z:
+  0000000145F89A60: 48 89 5C 24 08     mov         qword ptr [rsp+8],rbx
+  0000000145F89A65: 55                 push        rbp
+  0000000145F89A66: 56                 push        rsi
+  0000000145F89A67: 57                 push        rdi
+  0000000145F89A68: 41 54              push        r12
+  0000000145F89A6A: 41 55              push        r13
+  0000000145F89A6C: 41 56              push        r14
+  0000000145F89A6E: 41 57              push        r15
+  0000000145F89A70: 48 8B EC           mov         rbp,rsp
+  0000000145F89A73: 48 83 EC 40        sub         rsp,40h
+  0000000145F89A77: 33 FF              xor         edi,edi
+  0000000145F89A79: 48 8D B2 88 00 00  lea         rsi,[rdx+88h]
+                    00
+  0000000145F89A80: 4C 8D 72 18        lea         r14,[rdx+18h]
+  0000000145F89A84: 4D 8B E8           mov         r13,r8
+  0000000145F89A87: 48 8B DA           mov         rbx,rdx
+  0000000145F89A8A: 48 89 7D F0        mov         qword ptr [rbp-10h],rdi
+  0000000145F89A8E: 48 8B CA           mov         rcx,rdx
+  0000000145F89A91: 48 89 7A 38        mov         qword ptr [rdx+38h],rdi
+  0000000145F89A95: 48 89 7A 40        mov         qword ptr [rdx+40h],rdi
+  0000000145F89A99: 48 39 7A 20        cmp         qword ptr [rdx+20h],rdi
+  0000000145F89A9D: 74 0E              je          0000000145F89AAD
+  0000000145F89A9F: 49 8B 16           mov         rdx,qword ptr [r14]
+  0000000145F89AA2: 4C 8D 45 F0        lea         r8,[rbp-10h]
+  0000000145F89AA6: E8 45 E1 B4 FB     call        ?Step@FFrame@@QEAAXPEAVUObject@@QEAX@Z
+  0000000145F89AAB: EB 13              jmp         0000000145F89AC0
+  0000000145F89AAD: 4C 8B 06           mov         r8,qword ptr [rsi]
+  0000000145F89AB0: 48 8D 55 F0        lea         rdx,[rbp-10h]
+  0000000145F89AB4: 49 8B 40 18        mov         rax,qword ptr [r8+18h]
+  0000000145F89AB8: 48 89 06           mov         qword ptr [rsi],rax
+  0000000145F89ABB: E8 EC DE 69 FB     call        ?StepExplicitProperty@FFrame@@QEAAXQEAXPEAVFProperty@@@Z
+  0000000145F89AC0: 65 48 8B 04 25 58  mov         rax,qword ptr gs:[58h]
+                    00 00 00
+  0000000145F89AC9: 4C 8D 65 F0        lea         r12,[rbp-10h]
+  0000000145F89ACD: 48 39 7B 38        cmp         qword ptr [rbx+38h],rdi
+  0000000145F89AD1: B9 04 01 00 00     mov         ecx,104h
+  0000000145F89AD6: 4C 0F 45 63 38     cmovne      r12,qword ptr [rbx+38h]
+  0000000145F89ADB: 4C 8B 38           mov         r15,qword ptr [rax]
+  0000000145F89ADE: 40 88 7D 48        mov         byte ptr [rbp+48h],dil
+  0000000145F89AE2: 42 8B 04 39        mov         eax,dword ptr [rcx+r15]
+  0000000145F89AE6: 39 05 C4 2A BE 03  cmp         dword ptr [149B6C5B0h],eax
+  0000000145F89AEC: 7E 62              jle         0000000145F89B50
+  0000000145F89AEE: 48 8D 0D BB 2A BE  lea         rcx,[149B6C5B0h]
+                    03
+  0000000145F89AF5: E8 16 33 48 FC     call        _Init_thread_header
+  0000000145F89AFA: 83 3D AF 2A BE 03  cmp         dword ptr [149B6C5B0h],0FFFFFFFFh
+                    FF
+  0000000145F89B01: 75 4D              jne         0000000145F89B50
+  0000000145F89B03: E8 24 45 BB FD     call        ?StaticClass@FNumericProperty@@SAPEAVFFieldClass@@XZ
+  0000000145F89B08: 48 8D 0D FD F3 B9  lea         rcx,[?Construct@FByteProperty@@SAPEAVFField@@AEBVFFieldVariant@@AEBVFName@@W4EObjectFlags@@@Z]
+                    FD
+  0000000145F89B0F: 41 B9 41 80 00 01  mov         r9d,1008041h
+  0000000145F89B15: 48 89 4C 24 28     mov         qword ptr [rsp+28h],rcx
+  0000000145F89B1A: 48 8D 15 EF C9 59  lea         rdx,[??_C@_1BM@OMEIHOEJ@?$AAF?$AAB?$AAy?$AAt?$AAe?$AAP?$AAr?$AAo?$AAp?$AAe?$AAr?$AAt?$AAy@]
+                    01
+  0000000145F89B21: 48 8D 0D 98 2A BE  lea         rcx,[149B6C5C0h]
+                    03
+  0000000145F89B28: 48 89 44 24 20     mov         qword ptr [rsp+20h],rax
+  0000000145F89B2D: 41 B8 40 00 00 00  mov         r8d,40h
+  0000000145F89B33: E8 1C E1 4F FC     call        ??0FFieldClass@@QEAA@PEB_W_K1PEAV0@P6APEAVFField@@AEBVFFieldVariant@@AEBVFName@@W4EObjectFlags@@@Z@Z
+  0000000145F89B38: 48 8D 0D 91 34 82  lea         rcx,[1437ACFD0h]
+                    FD
+  0000000145F89B3F: E8 6C 35 48 FC     call        atexit
+  0000000145F89B44: 48 8D 0D 65 2A BE  lea         rcx,[149B6C5B0h]
+                    03
+  0000000145F89B4B: E8 54 32 48 FC     call        _Init_thread_footer
+  0000000145F89B50: 48 8B 4B 20        mov         rcx,qword ptr [rbx+20h]
+  0000000145F89B54: 48 8D 15 91 E8 B4  lea         rdx,[?execContext@UObject@@SAXPEAV1@AEAUFFrame@@QEAX@Z]
+                    FB
+  0000000145F89B5B: 4C 8D 05 BE 01 B5  lea         r8,[?execTrue@UObject@@SAXPEAV1@AEAUFFrame@@QEAX@Z]
+                    FB
+  0000000145F89B62: 4C 8D 0D 37 5A 95  lea         r9,[?GNatives@@3PAP6AXPEAVUObject@@AEAUFFrame@@QEAX@ZA]
+                    03
+  0000000145F89B69: 4C 8D 15 90 E8 B4  lea         r10,[?execDoubleConst@UObject@@SAXPEAV1@AEAUFFrame@@QEAX@Z]
+                    FB
+  0000000145F89B70: 48 85 C9           test        rcx,rcx
+  0000000145F89B73: 74 59              je          0000000145F89BCE
+  0000000145F89B75: 0F B6 01           movzx       eax,byte ptr [rcx]
+  0000000145F89B78: 48 FF C1           inc         rcx
+  0000000145F89B7B: 48 89 4B 20        mov         qword ptr [rbx+20h],rcx
+  0000000145F89B7F: 4D 8B 0C C1        mov         r9,qword ptr [r9+rax*8]
+  0000000145F89B83: 4D 3B CA           cmp         r9,r10
+  0000000145F89B86: 75 13              jne         0000000145F89B9B
+  0000000145F89B88: F2 0F 10 01        movsd       xmm0,mmword ptr [rcx]
+  0000000145F89B8C: 48 8D 41 08        lea         rax,[rcx+8]
+  0000000145F89B90: F2 0F 11 45 48     movsd       mmword ptr [rbp+48h],xmm0
+  0000000145F89B95: 48 89 43 20        mov         qword ptr [rbx+20h],rax
+  0000000145F89B99: EB 49              jmp         0000000145F89BE4
+  0000000145F89B9B: 4C 3B CA           cmp         r9,rdx
+  0000000145F89B9E: 75 14              jne         0000000145F89BB4
+  0000000145F89BA0: 49 8B 0E           mov         rcx,qword ptr [r14]
+  0000000145F89BA3: 4C 8D 45 48        lea         r8,[rbp+48h]
+  0000000145F89BA7: 45 33 C9           xor         r9d,r9d
+  0000000145F89BAA: 48 8B D3           mov         rdx,rbx
+  0000000145F89BAD: E8 BE CC B4 FB     call        ?ProcessContextOpcode@UObject@@AEAAXAEAUFFrame@@QEAX_N@Z
+  0000000145F89BB2: EB 30              jmp         0000000145F89BE4
+  0000000145F89BB4: 4D 3B C8           cmp         r9,r8
+  0000000145F89BB7: 75 06              jne         0000000145F89BBF
+  0000000145F89BB9: C6 45 48 01        mov         byte ptr [rbp+48h],1
+  0000000145F89BBD: EB 25              jmp         0000000145F89BE4
+  0000000145F89BBF: 49 8B 0E           mov         rcx,qword ptr [r14]
+  0000000145F89BC2: 4C 8D 45 48        lea         r8,[rbp+48h]
+  0000000145F89BC6: 48 8B D3           mov         rdx,rbx
+  0000000145F89BC9: 41 FF D1           call        r9
+  0000000145F89BCC: EB 16              jmp         0000000145F89BE4
+  0000000145F89BCE: 4C 8B 06           mov         r8,qword ptr [rsi]
+  0000000145F89BD1: 48 8D 55 48        lea         rdx,[rbp+48h]
+  0000000145F89BD5: 48 8B CB           mov         rcx,rbx
+  0000000145F89BD8: 49 8B 40 18        mov         rax,qword ptr [r8+18h]
+  0000000145F89BDC: 48 89 06           mov         qword ptr [rsi],rax
+  0000000145F89BDF: E8 C8 DD 69 FB     call        ?StepExplicitProperty@FFrame@@QEAAXQEAXPEAVFProperty@@@Z
+  0000000145F89BE4: B8 04 01 00 00     mov         eax,104h
+  0000000145F89BE9: 48 89 7D 58        mov         qword ptr [rbp+58h],rdi
+  0000000145F89BED: 42 8B 04 38        mov         eax,dword ptr [rax+r15]
+  0000000145F89BF1: 39 05 99 2C BE 03  cmp         dword ptr [149B6C890h],eax
+  0000000145F89BF7: 7E 62              jle         0000000145F89C5B
+  0000000145F89BF9: 48 8D 0D 90 2C BE  lea         rcx,[149B6C890h]
+                    03
+  0000000145F89C00: E8 0B 32 48 FC     call        _Init_thread_header
+  0000000145F89C05: 83 3D 84 2C BE 03  cmp         dword ptr [149B6C890h],0FFFFFFFFh
+                    FF
+  0000000145F89C0C: 75 4D              jne         0000000145F89C5B
+  0000000145F89C0E: E8 05 DC 71 FB     call        ?StaticClass@FProperty@@SAPEAVFFieldClass@@XZ
+  0000000145F89C13: 48 8D 0D 96 F7 B9  lea         rcx,[?Construct@FNameProperty@@SAPEAVFField@@AEBVFFieldVariant@@AEBVFName@@W4EObjectFlags@@@Z]
+                    FD
+  0000000145F89C1A: 41 B9 01 A0 00 00  mov         r9d,0A001h
+  0000000145F89C20: 48 89 4C 24 28     mov         qword ptr [rsp+28h],rcx
+  0000000145F89C25: 48 8D 15 C4 DB 5A  lea         rdx,[??_C@_1BM@DJAPIOCJ@?$AAF?$AAN?$AAa?$AAm?$AAe?$AAP?$AAr?$AAo?$AAp?$AAe?$AAr?$AAt?$AAy@]
+                    01
+  0000000145F89C2C: 48 8D 0D 6D 2C BE  lea         rcx,[149B6C8A0h]
+                    03
+  0000000145F89C33: 48 89 44 24 20     mov         qword ptr [rsp+20h],rax
+  0000000145F89C38: 41 B8 00 20 00 00  mov         r8d,2000h
+  0000000145F89C3E: E8 11 E0 4F FC     call        ??0FFieldClass@@QEAA@PEB_W_K1PEAV0@P6APEAVFField@@AEBVFFieldVariant@@AEBVFName@@W4EObjectFlags@@@Z@Z
+  0000000145F89C43: 48 8D 0D 76 34 82  lea         rcx,[1437AD0C0h]
+                    FD
+  0000000145F89C4A: E8 61 34 48 FC     call        atexit
+  0000000145F89C4F: 48 8D 0D 3A 2C BE  lea         rcx,[149B6C890h]
+                    03
+  0000000145F89C56: E8 49 31 48 FC     call        _Init_thread_footer
+  0000000145F89C5B: 48 8B 4B 20        mov         rcx,qword ptr [rbx+20h]
+  0000000145F89C5F: 48 85 C9           test        rcx,rcx
+  0000000145F89C62: 74 75              je          0000000145F89CD9
+  0000000145F89C64: 0F B6 01           movzx       eax,byte ptr [rcx]
+  0000000145F89C67: 4C 8D 0D 32 59 95  lea         r9,[?GNatives@@3PAP6AXPEAVUObject@@AEAUFFrame@@QEAX@ZA]
+                    03
+  0000000145F89C6E: 48 FF C1           inc         rcx
+  0000000145F89C71: 48 89 4B 20        mov         qword ptr [rbx+20h],rcx
+  0000000145F89C75: 4D 8B 0C C1        mov         r9,qword ptr [r9+rax*8]
+  0000000145F89C79: 48 8D 05 80 E7 B4  lea         rax,[?execDoubleConst@UObject@@SAXPEAV1@AEAUFFrame@@QEAX@Z]
+                    FB
+  0000000145F89C80: 4C 3B C8           cmp         r9,rax
+  0000000145F89C83: 75 13              jne         0000000145F89C98
+  0000000145F89C85: F2 0F 10 01        movsd       xmm0,mmword ptr [rcx]
+  0000000145F89C89: 48 8D 41 08        lea         rax,[rcx+8]
+  0000000145F89C8D: F2 0F 11 45 58     movsd       mmword ptr [rbp+58h],xmm0
+  0000000145F89C92: 48 89 43 20        mov         qword ptr [rbx+20h],rax
+  0000000145F89C96: EB 57              jmp         0000000145F89CEF
+  0000000145F89C98: 48 8D 05 4D E7 B4  lea         rax,[?execContext@UObject@@SAXPEAV1@AEAUFFrame@@QEAX@Z]
+                    FB
+  0000000145F89C9F: 4C 3B C8           cmp         r9,rax
+  0000000145F89CA2: 75 14              jne         0000000145F89CB8
+  0000000145F89CA4: 49 8B 0E           mov         rcx,qword ptr [r14]
+  0000000145F89CA7: 4C 8D 45 58        lea         r8,[rbp+58h]
+  0000000145F89CAB: 45 33 C9           xor         r9d,r9d
+  0000000145F89CAE: 48 8B D3           mov         rdx,rbx
+  0000000145F89CB1: E8 BA CB B4 FB     call        ?ProcessContextOpcode@UObject@@AEAAXAEAUFFrame@@QEAX_N@Z
+  0000000145F89CB6: EB 37              jmp         0000000145F89CEF
+  0000000145F89CB8: 48 8D 05 61 00 B5  lea         rax,[?execTrue@UObject@@SAXPEAV1@AEAUFFrame@@QEAX@Z]
+                    FB
+  0000000145F89CBF: 4C 3B C8           cmp         r9,rax
+  0000000145F89CC2: 75 06              jne         0000000145F89CCA
+  0000000145F89CC4: C6 45 58 01        mov         byte ptr [rbp+58h],1
+  0000000145F89CC8: EB 25              jmp         0000000145F89CEF
+  0000000145F89CCA: 49 8B 0E           mov         rcx,qword ptr [r14]
+  0000000145F89CCD: 4C 8D 45 58        lea         r8,[rbp+58h]
+  0000000145F89CD1: 48 8B D3           mov         rdx,rbx
+  0000000145F89CD4: 41 FF D1           call        r9
+  0000000145F89CD7: EB 16              jmp         0000000145F89CEF
+  0000000145F89CD9: 4C 8B 06           mov         r8,qword ptr [rsi]
+  0000000145F89CDC: 48 8D 55 58        lea         rdx,[rbp+58h]
+  0000000145F89CE0: 48 8B CB           mov         rcx,rbx
+  0000000145F89CE3: 49 8B 40 18        mov         rax,qword ptr [r8+18h]
+  0000000145F89CE7: 48 89 06           mov         qword ptr [rsi],rax
+  0000000145F89CEA: E8 BD DC 69 FB     call        ?StepExplicitProperty@FFrame@@QEAAXQEAXPEAVFProperty@@@Z
+  0000000145F89CEF: B8 04 01 00 00     mov         eax,104h
+  0000000145F89CF4: 48 89 7D 50        mov         qword ptr [rbp+50h],rdi
+  0000000145F89CF8: 42 8B 04 38        mov         eax,dword ptr [rax+r15]
+  0000000145F89CFC: 39 05 8E 2B BE 03  cmp         dword ptr [149B6C890h],eax
+  0000000145F89D02: 7E 62              jle         0000000145F89D66
+  0000000145F89D04: 48 8D 0D 85 2B BE  lea         rcx,[149B6C890h]
+                    03
+  0000000145F89D0B: E8 00 31 48 FC     call        _Init_thread_header
+  0000000145F89D10: 83 3D 79 2B BE 03  cmp         dword ptr [149B6C890h],0FFFFFFFFh
+                    FF
+  0000000145F89D17: 75 4D              jne         0000000145F89D66
+  0000000145F89D19: E8 FA DA 71 FB     call        ?StaticClass@FProperty@@SAPEAVFFieldClass@@XZ
+  0000000145F89D1E: 48 8D 0D 8B F6 B9  lea         rcx,[?Construct@FNameProperty@@SAPEAVFField@@AEBVFFieldVariant@@AEBVFName@@W4EObjectFlags@@@Z]
+                    FD
+  0000000145F89D25: 41 B9 01 A0 00 00  mov         r9d,0A001h
+  0000000145F89D2B: 48 89 4C 24 28     mov         qword ptr [rsp+28h],rcx
+  0000000145F89D30: 48 8D 15 B9 DA 5A  lea         rdx,[??_C@_1BM@DJAPIOCJ@?$AAF?$AAN?$AAa?$AAm?$AAe?$AAP?$AAr?$AAo?$AAp?$AAe?$AAr?$AAt?$AAy@]
+                    01
+  0000000145F89D37: 48 8D 0D 62 2B BE  lea         rcx,[149B6C8A0h]
+                    03
+  0000000145F89D3E: 48 89 44 24 20     mov         qword ptr [rsp+20h],rax
+  0000000145F89D43: 41 B8 00 20 00 00  mov         r8d,2000h
+  0000000145F89D49: E8 06 DF 4F FC     call        ??0FFieldClass@@QEAA@PEB_W_K1PEAV0@P6APEAVFField@@AEBVFFieldVariant@@AEBVFName@@W4EObjectFlags@@@Z@Z
+  0000000145F89D4E: 48 8D 0D 6B 33 82  lea         rcx,[1437AD0C0h]
+                    FD
+  0000000145F89D55: E8 56 33 48 FC     call        atexit
+  0000000145F89D5A: 48 8D 0D 2F 2B BE  lea         rcx,[149B6C890h]
+                    03
+  0000000145F89D61: E8 3E 30 48 FC     call        _Init_thread_footer
+  0000000145F89D66: 48 8B 4B 20        mov         rcx,qword ptr [rbx+20h]
+  0000000145F89D6A: 48 85 C9           test        rcx,rcx
+  0000000145F89D6D: 74 75              je          0000000145F89DE4
+  0000000145F89D6F: 0F B6 01           movzx       eax,byte ptr [rcx]
+  0000000145F89D72: 48 8D 15 27 58 95  lea         rdx,[?GNatives@@3PAP6AXPEAVUObject@@AEAUFFrame@@QEAX@ZA]
+                    03
+  0000000145F89D79: 48 FF C1           inc         rcx
+  0000000145F89D7C: 48 89 4B 20        mov         qword ptr [rbx+20h],rcx
+  0000000145F89D80: 4C 8B 0C C2        mov         r9,qword ptr [rdx+rax*8]
+  0000000145F89D84: 48 8D 05 75 E6 B4  lea         rax,[?execDoubleConst@UObject@@SAXPEAV1@AEAUFFrame@@QEAX@Z]
+                    FB
+  0000000145F89D8B: 4C 3B C8           cmp         r9,rax
+  0000000145F89D8E: 75 13              jne         0000000145F89DA3
+  0000000145F89D90: F2 0F 10 01        movsd       xmm0,mmword ptr [rcx]
+  0000000145F89D94: 48 8D 41 08        lea         rax,[rcx+8]
+  0000000145F89D98: F2 0F 11 45 50     movsd       mmword ptr [rbp+50h],xmm0
+  0000000145F89D9D: 48 89 43 20        mov         qword ptr [rbx+20h],rax
+  0000000145F89DA1: EB 57              jmp         0000000145F89DFA
+  0000000145F89DA3: 48 8D 05 42 E6 B4  lea         rax,[?execContext@UObject@@SAXPEAV1@AEAUFFrame@@QEAX@Z]
+                    FB
+  0000000145F89DAA: 4C 3B C8           cmp         r9,rax
+  0000000145F89DAD: 75 14              jne         0000000145F89DC3
+  0000000145F89DAF: 49 8B 0E           mov         rcx,qword ptr [r14]
+  0000000145F89DB2: 4C 8D 45 50        lea         r8,[rbp+50h]
+  0000000145F89DB6: 45 33 C9           xor         r9d,r9d
+  0000000145F89DB9: 48 8B D3           mov         rdx,rbx
+  0000000145F89DBC: E8 AF CA B4 FB     call        ?ProcessContextOpcode@UObject@@AEAAXAEAUFFrame@@QEAX_N@Z
+  0000000145F89DC1: EB 37              jmp         0000000145F89DFA
+  0000000145F89DC3: 48 8D 05 56 FF B4  lea         rax,[?execTrue@UObject@@SAXPEAV1@AEAUFFrame@@QEAX@Z]
+                    FB
+  0000000145F89DCA: 4C 3B C8           cmp         r9,rax
+  0000000145F89DCD: 75 06              jne         0000000145F89DD5
+  0000000145F89DCF: C6 45 50 01        mov         byte ptr [rbp+50h],1
+  0000000145F89DD3: EB 25              jmp         0000000145F89DFA
+  0000000145F89DD5: 49 8B 0E           mov         rcx,qword ptr [r14]
+  0000000145F89DD8: 4C 8D 45 50        lea         r8,[rbp+50h]
+  0000000145F89DDC: 48 8B D3           mov         rdx,rbx
+  0000000145F89DDF: 41 FF D1           call        r9
+  0000000145F89DE2: EB 16              jmp         0000000145F89DFA
+  0000000145F89DE4: 4C 8B 06           mov         r8,qword ptr [rsi]
+  0000000145F89DE7: 48 8D 55 50        lea         rdx,[rbp+50h]
+  0000000145F89DEB: 48 8B CB           mov         rcx,rbx
+  0000000145F89DEE: 49 8B 40 18        mov         rax,qword ptr [r8+18h]
+  0000000145F89DF2: 48 89 06           mov         qword ptr [rsi],rax
+  0000000145F89DF5: E8 B2 DB 69 FB     call        ?StepExplicitProperty@FFrame@@QEAAXQEAXPEAVFProperty@@@Z
+  0000000145F89DFA: 48 39 7B 20        cmp         qword ptr [rbx+20h],rdi
+  0000000145F89DFE: 49 8B CC           mov         rcx,r12
+  0000000145F89E01: 4C 8B 4D 50        mov         r9,qword ptr [rbp+50h]
+  0000000145F89E05: 4C 8B 45 58        mov         r8,qword ptr [rbp+58h]
+  0000000145F89E09: 40 0F 95 C7        setne       dil
+  0000000145F89E0D: 48 01 7B 20        add         qword ptr [rbx+20h],rdi
+  0000000145F89E11: 8A 55 48           mov         dl,byte ptr [rbp+48h]
+  0000000145F89E14: E8 6F F0 11 00     call        ?CraftCatalyst@UItemLib@@SAPEAVUItem@@AEAUFRandomStream@@V?$TEnumAsByte@W4Type@EItemRarity@@@@VFName@@2@Z
+  0000000145F89E19: 48 8B 9C 24 80 00  mov         rbx,qword ptr [rsp+80h]
+                    00 00
+  0000000145F89E21: 49 89 45 00        mov         qword ptr [r13],rax
+  0000000145F89E25: 48 83 C4 40        add         rsp,40h
+  0000000145F89E29: 41 5F              pop         r15
+  0000000145F89E2B: 41 5E              pop         r14
+  0000000145F89E2D: 41 5D              pop         r13
+  0000000145F89E2F: 41 5C              pop         r12
+  0000000145F89E31: 5F                 pop         rdi
+  0000000145F89E32: 5E                 pop         rsi
+  0000000145F89E33: 5D                 pop         rbp
+  0000000145F89E34: C3                 ret
+  0000000145F89E35: CC CC CC                                         ÌÌÌ
+
+  Summary
+
+     7411000 .text

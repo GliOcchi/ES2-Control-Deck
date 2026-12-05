@@ -1,0 +1,16 @@
+{
+  "archive": "D:\\Mods\\Codex\\Everspace 2 Control Deck\\Development\\Roadmap\\UnifiedItemEditorCandidate\\deliverables\\ES2_Control_Deck_Unified_Item_Editor_CANDIDATE_r2.zip",
+  "sha256": "ee783bf737d8e3d790d3cc62aee5ae03eddb1b8dceeaabce917b561df110a226",
+  "files": 5,
+  "uncompressed_bytes": 478043,
+  "commit": null,
+  "status": "VERIFIED",
+  "members": {
+    "CheatMenu/Scripts/main.lua": "459aa9d54b9fe4e8d1796471d603a92cfea11e84c99cf42d6947ae7234f5247a",
+    "shared/ES2TrainerUI/ES2TrainerUI.lua": "a6ea0036a83f2041339e6918a5338a0d08ca89d46829449e1434ab4f6a98628a",
+    "README_UNIFIED_ITEM_EDITOR.md": "83a9a5cc87e8d47b4d8eb5b8e3583e19982926d848e68c4237434f221214aeef",
+    "BASELINE_SHA256.txt": "45d6d0ad0e432736aac3a5ce3999a2461241c8384274f600ea3d83d209900356",
+    "SHA256_MANIFEST.txt": "4cb741bed176ede60c194699a8c42da3d7fc5d40f8dbbc4cad5699f9016e51ed"
+  },
+  "installed": false
+}

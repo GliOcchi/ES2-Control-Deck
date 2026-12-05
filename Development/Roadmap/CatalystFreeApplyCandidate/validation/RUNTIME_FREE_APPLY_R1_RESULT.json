@@ -1,0 +1,14 @@
+{
+  "log_sha256": "c9ab842ecb726005e216d88321ff758f1dd0023b1052478db325c5cb270a064d",
+  "user_confirmed_applied": true,
+  "events": [
+    "[2026-10-22 21:53:29.5538539] [Lua] [ES2 Control Deck] CATALYST_APPLY_BEGIN mode=free id=catalyst_damage_uncommon owned=0",
+    "[2026-10-22 21:53:29.5548250] [Lua] [ES2 Control Deck] CATALYST_APPLY_VERIFIED mode=free id=catalyst_damage_uncommon owned_before=0 owned_after=0 observed_resources_unchanged=true attributes_changed=true",
+    "[2026-10-22 21:53:29.5548627] [Lua] [ES2 Control Deck] CATALYST_APPLY_END mode=free ok=true"
+  ],
+  "native_readback_verified": true,
+  "sector_persistence_verified": true,
+  "save_reload_persistence_verified": true,
+  "scope": "one observed free uncommon kinetic first installation; observed recipe ingredients and selected catalyst counts unchanged, not a full inventory audit",
+  "persistence_source": "User confirms everything remains correct after requested sector transition and save reload."
+}

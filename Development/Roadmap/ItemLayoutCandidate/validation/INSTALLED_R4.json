@@ -1,0 +1,15 @@
+{
+  "status": "INSTALLED_VERIFIED",
+  "revision": "r4_outer_overlay_native_widget_icons",
+  "backup": "D:\\Mods\\Codex\\Everspace 2 Control Deck\\Development\\Roadmap\\ItemLayoutCandidate\\backups\\2026-10-21_232019_before_item_layout",
+  "source_commit": "0ff260fad2772f26688ce27af4b0d818d0afbdde",
+  "archive_sha256": "b11eeb8da2055358420dce52328f288df89641309ff93c8beb1b48dd3ac73f70",
+  "installed": {
+    "CheatMenu/Scripts/main.lua": "79f037ba37ee52645a3b0549256f37a3b32a8299b7939e2febe072c43ee994c6",
+    "shared/ES2TrainerUI/ES2TrainerUI.lua": "5f9f927f78881837bf1f589931877c75554eca19eb97730573263740b51df896"
+  },
+  "save_count": 36,
+  "preserved_mod_files": 10,
+  "save_sources_unchanged": true,
+  "exclusive_dll_check": true
+}

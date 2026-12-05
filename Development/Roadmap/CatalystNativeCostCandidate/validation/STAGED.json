@@ -1,0 +1,23 @@
+{
+  "archive": "D:\\Mods\\Codex\\Everspace 2 Control Deck\\Development\\Roadmap\\CatalystNativeCostCandidate\\deliverables\\ES2_Control_Deck_Native_Catalyst_Costs_QUERY_r1.zip",
+  "sha256": "9adf6b39c5533a61e4c615880bb298f69f6ba7fdc663e54ec1890195c3121517",
+  "files": 8,
+  "uncompressed_bytes": 843994,
+  "commit": "86bf17c560b67cd1d940d3f5a7effc0846fb54a9",
+  "status": "VERIFIED",
+  "native_source_commit": "ca21392f08a075f68fdef652667052fcf2001a9d",
+  "ui_source_commit": "86bf17c560b67cd1d940d3f5a7effc0846fb54a9",
+  "ci_artifact_sha256": "5e0a33154e761cfe12a21494cbeea162f4bfae09379cbdca8205065deae8f546",
+  "baseline": {
+    "CheatMenu/Scripts/main.lua": "e2ea944c3d40b8f7b9950e93022cc3aea4aca176a9258d70936092839eb3d008",
+    "shared/ES2TrainerUI/ES2TrainerUI.lua": "62c6ac7e74c9b2ee41b66e012660df12cd2e517926e526d7a0383ef9403d4af5"
+  },
+  "expected": {
+    "CheatMenu/Scripts/main.lua": "455d495e961b04e4020e283392c6a1d5d6fd3ba5060588e48e58383b60076653",
+    "shared/ES2TrainerUI/ES2TrainerUI.lua": "62c6ac7e74c9b2ee41b66e012660df12cd2e517926e526d7a0383ef9403d4af5",
+    "ES2CatalystCostsNative/dlls/main.dll": "366ca21e6375f7613f02511f7b046ac65b718b989029937262d6b5482d8e17f5",
+    "ES2CatalystCostsNative/enabled.txt": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04",
+    "ES2CatalystCostsNative/BUILD_SOURCE.txt": "9e4f24ebd1e91abdda6d6606c4b1bcae50bb9117fb28911d527de79069893095"
+  },
+  "installed": false
+}

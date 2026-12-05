@@ -1,0 +1,108 @@
+    -- ITEM_LAYOUT_BEGIN: compact read-only equipped overview; Cargo editing only.
+    local ItemLayout = {sort="name"}
+    do
+        local slotOrder={PrimaryWeapons=1,SecondaryWeapons=2,EnergyCores=3,Sensors=4,
+            Shields=5,Platings=6,thrusters=7,CargoUnits=8,Consumables=9,Devices=10}
+        local function textCall(item,method)
+            local ok,value=pcall(function() return item[method](item) end)
+            return ok and FTextStr(value) or nil
+        end
+        function ItemLayout.Key(row)
+            local name=tostring(row.name or ""):lower()
+            local category=textCall(row.item,"GetCategoryName") or "Unknown"
+            local sub=textCall(row.item,"GetSubCategoryName") or ""
+            local level=ItemNum(row.item,"ItemLevel")
+            return {name=name,kind=(category.." / "..sub):lower(),level=level,
+                pointer=Addr(row.item),slot=row.idx,category=row.arrName}
+        end
+        function ItemLayout.Less(a,b)
+            local x,y=a.sortKey,b.sortKey
+            if ItemLayout.sort=="type" and x.kind~=y.kind then return x.kind<y.kind end
+            if ItemLayout.sort=="level" and x.level~=y.level then return x.level>y.level end
+            if x.name~=y.name then return x.name<y.name end
+            if x.kind~=y.kind then return x.kind<y.kind end
+            if x.level~=y.level then return x.level>y.level end
+            if x.category~=y.category then return x.category<y.category end
+            if x.slot~=y.slot then return x.slot<y.slot end
+            return x.pointer<y.pointer
+        end
+        function ItemLayout.Sort(mode)
+            if mode~="type" and mode~="level" then return end
+            ItemLayout.sort=ItemLayout.sort==mode and "name" or mode
+            ItemMgr.fp=nil
+            ItemMgr.Tick(true)
+        end
+        local function tile(row)
+            local item=row.item
+            local level=ItemNum(item,"ItemLevel")
+            local amount=ItemNum(item,"Amount")
+            local icon=nil
+            pcall(function()
+                local host=StaticFindObject("/Script/ES2.Default__ItemLib")
+                local template=host:GetItemTemplate(item.ItemTemplateID)
+                icon=template.Icon -- SDK wraps SoftObjectPtr by value, not a target Item pointer.
+            end)
+            local category=textCall(item,"GetSubCategoryName") or row.name
+            if category=="" then category=row.name end
+            local fallback=tostring(category):sub(1,3):upper()
+            return {type="button",id="im_slot_"..row.arrName.."_"..row.idx,label=level>0 and tostring(level) or "",
+                tile=true,icon=icon,tileFallback=fallback,tileQuantity=amount>1 and tostring(amount) or "",
+                rarity=ItemNum(item,"Rarity"),tooltip=row.name..(level>0 and ("  ·  Lv "..level) or ""),
+                variant="secondary",onClick=function() end}
+        end
+        function ItemLayout.Append(items,rows)
+            local equipment,consumables,devices,cargo={},{},{},{}
+            for _,row in ipairs(rows) do
+                if not row.heading then
+                    if row.arrName=="Cargo" then
+                        row.sortKey=ItemLayout.Key(row);cargo[#cargo+1]=row
+                    elseif row.arrName=="Consumables" then consumables[#consumables+1]=row
+                    elseif row.arrName=="Devices" then devices[#devices+1]=row
+                    else equipment[#equipment+1]=row end
+                end
+            end
+            local function slotsLess(a,b)
+                local x,y=slotOrder[a.arrName] or 99,slotOrder[b.arrName] or 99
+                return x~=y and x<y or (x==y and a.idx<b.idx)
+            end
+            local function grid(title,group)
+                if #group==0 then return end
+                table.sort(group,slotsLess)
+                items[#items+1]={type="label",label=title,sectionLabel=true}
+                local controls=nil
+                local previousBand=nil
+                for n,row in ipairs(group) do
+                    local band=(slotOrder[row.arrName] or 99)<=2 and "weapons" or "modules"
+                    if not controls or #controls>=6 or band~=previousBand then
+                        controls={}
+                        items[#items+1]={type="row",id="im_grid_"..title.."_"..n,items=controls}
+                    end
+                    controls[#controls+1]=tile(row)
+                    previousBand=band
+                end
+            end
+            grid("EQUIPMENT",equipment)
+            grid("CONSUMABLES",consumables)
+            grid("DEVICES",devices)
+            table.sort(cargo,ItemLayout.Less)
+            items[#items+1]={type="row",id="im_cargo_sort",items={
+                {type="label",label="CARGO",fill=true},
+                {type="button",id="im_sort_type",label="▦ TYPE",keycap=true,active=ItemLayout.sort=="type",
+                    tooltip="Type first, then name A–Z. Click again for name A–Z only.",onClick=function() ItemLayout.Sort("type") end},
+                {type="button",id="im_sort_level",label="★ LEVEL",keycap=true,active=ItemLayout.sort=="level",
+                    tooltip="Level high to low, then name A–Z. Click again for name A–Z only.",onClick=function() ItemLayout.Sort("level") end},
+            }}
+            for n,row in ipairs(cargo) do
+                local qid="im_cargo_q"..n
+                ViewRows[#ViewRows+1]={item=row.item,qid=qid}
+                items[#items+1]={type="row",id="im_crow"..n,items={
+                    {type="label",label=row.name,fill=true},
+                    {type="label",id=qid,label=CargoText(row.item),width=70},
+                }}
+                local ok,equipped=pcall(function() return row.item:IsEquipped() end)
+                if ok and equipped==false then LevelEditor.Append(items,row,n) end
+            end
+            if #cargo==0 then items[#items+1]={type="label",label="Cargo is empty."} end
+        end
+    end
+    -- ITEM_LAYOUT_END

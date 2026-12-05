@@ -1,0 +1,92 @@
+
+Dump of file E:\Programas\Steam\steamapps\common\EVERSPACE™ 2\ES2\Binaries\Win64\ue4ss\UE4SS.dll
+
+File Type: DLL
+
+  0000000180470440: 48 3B CA           cmp         rcx,rdx
+  0000000180470443: 74 45              je          000000018047048A
+  0000000180470445: E8 36 08 00 00     call        0000000180470C80
+  000000018047044A: 48 63 48 04        movsxd      rcx,dword ptr [rax+4]
+  000000018047044E: C7 44 19 08 00 00  mov         dword ptr [rcx+rbx+8],0
+                    00 00
+  0000000180470456: 48 8B 0C 19        mov         rcx,qword ptr [rcx+rbx]
+  000000018047045A: 48 85 C9           test        rcx,rcx
+  000000018047045D: 74 06              je          0000000180470465
+  000000018047045F: E8 3C 8F FA FF     call        00000001804193A0
+  0000000180470464: 90                 nop
+  0000000180470465: E8 16 08 00 00     call        0000000180470C80
+  000000018047046A: 4C 63 00           movsxd      r8,dword ptr [rax]
+  000000018047046D: 48 8B D7           mov         rdx,rdi
+  0000000180470470: 48 8B CB           mov         rcx,rbx
+  0000000180470473: E8 A6 97 82 00     call        0000000180C99C1E
+  0000000180470478: E8 03 08 00 00     call        0000000180470C80
+  000000018047047D: 4C 63 00           movsxd      r8,dword ptr [rax]
+  0000000180470480: 33 D2              xor         edx,edx
+  0000000180470482: 48 8B CF           mov         rcx,rdi
+  0000000180470485: E8 A0 97 82 00     call        0000000180C99C2A
+  000000018047048A: 48 8B C3           mov         rax,rbx
+  000000018047048D: 48 8B 5C 24 30     mov         rbx,qword ptr [rsp+30h]
+  0000000180470492: 48 83 C4 20        add         rsp,20h
+  0000000180470496: 5F                 pop         rdi
+  0000000180470497: C3                 ret
+  0000000180470498: CC                 int         3
+  0000000180470499: CC                 int         3
+  000000018047049A: CC                 int         3
+  000000018047049B: CC                 int         3
+  000000018047049C: CC                 int         3
+  000000018047049D: CC                 int         3
+  000000018047049E: CC                 int         3
+  000000018047049F: CC                 int         3
+  00000001804704A0: 48 89 5C 24 08     mov         qword ptr [rsp+8],rbx
+  00000001804704A5: 57                 push        rdi
+  00000001804704A6: 48 83 EC 20        sub         rsp,20h
+  00000001804704AA: 48 8B DA           mov         rbx,rdx
+  00000001804704AD: 48 8B F9           mov         rdi,rcx
+  00000001804704B0: 48 3B CA           cmp         rcx,rdx
+  00000001804704B3: 74 34              je          00000001804704E9
+  00000001804704B5: E8 C6 07 00 00     call        0000000180470C80
+  00000001804704BA: 48 8B D3           mov         rdx,rbx
+  00000001804704BD: 48 8B CF           mov         rcx,rdi
+  00000001804704C0: 4C 63 40 04        movsxd      r8,dword ptr [rax+4]
+  00000001804704C4: E8 55 97 82 00     call        0000000180C99C1E
+  00000001804704C9: E8 B2 07 00 00     call        0000000180470C80
+  00000001804704CE: 48 63 48 04        movsxd      rcx,dword ptr [rax+4]
+  00000001804704D2: 48 03 D9           add         rbx,rcx
+  00000001804704D5: E8 A6 07 00 00     call        0000000180470C80
+  00000001804704DA: 48 8B D3           mov         rdx,rbx
+  00000001804704DD: 48 63 48 04        movsxd      rcx,dword ptr [rax+4]
+  00000001804704E1: 48 03 CF           add         rcx,rdi
+  00000001804704E4: E8 F7 3F DC FF     call        00000001802344E0
+  00000001804704E9: 48 8B 5C 24 30     mov         rbx,qword ptr [rsp+30h]
+  00000001804704EE: 48 8B C7           mov         rax,rdi
+  00000001804704F1: 48 83 C4 20        add         rsp,20h
+  00000001804704F5: 5F                 pop         rdi
+  00000001804704F6: C3                 ret
+  00000001804704F7: CC                 int         3
+  00000001804704F8: CC                 int         3
+  00000001804704F9: CC                 int         3
+  00000001804704FA: CC                 int         3
+  00000001804704FB: CC                 int         3
+  00000001804704FC: CC                 int         3
+  00000001804704FD: CC                 int         3
+  00000001804704FE: CC                 int         3
+  00000001804704FF: CC                 int         3
+  0000000180470500: 48 89 54 24 10     mov         qword ptr [rsp+10h],rdx
+  0000000180470505: 53                 push        rbx
+  0000000180470506: 56                 push        rsi
+  0000000180470507: 57                 push        rdi
+  0000000180470508: 41 54              push        r12
+  000000018047050A: 41 55              push        r13
+  000000018047050C: 41 56              push        r14
+  000000018047050E: 41 57              push        r15
+  0000000180470510: 48 83 EC 40        sub         rsp,40h
+  0000000180470514: 48 8B DA           mov         rbx,rdx
+  0000000180470517: 33 C0              xor         eax,eax
+  0000000180470519: 89 02              mov         dword ptr [rdx],eax
+  000000018047051B: 48 8D 72 04        lea         rsi,[rdx+4]
+  000000018047051F: 48
+  0000000180470520: 89
+
+  Summary
+
+      D13000 .text

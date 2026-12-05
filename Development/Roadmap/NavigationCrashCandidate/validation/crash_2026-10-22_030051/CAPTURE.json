@@ -1,0 +1,8 @@
+{
+  "status": "CRASH_PRESERVED_OFFLINE_ANALYSIS",
+  "main_sha256": "23114ea9dd944c95ccad5a02bdf7f1dec1e46979000c240f39900408f25c533e",
+  "log_limit": "Game was restarted before this report; current UE4SS.log belongs to the next session. Do not present its tail as the pre-crash log.",
+  "source_commit": "a63be35c21e08f596cae9bace14f79996dffabed",
+  "user_report": "Crash while clicking left navigation buttons randomly, after cost detail test.",
+  "installed_files_changed": false
+}

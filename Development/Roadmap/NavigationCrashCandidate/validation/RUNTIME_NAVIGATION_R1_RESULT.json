@@ -1,0 +1,27 @@
+{
+  "status": "LIMITED_RUNTIME_PASS",
+  "source_commit": "918b83608df11111b21684853fbbbe32151cf62a",
+  "log_sha256": "4c9364537171dc7d6b2c218474efd5de384a20df83251544dba698a913a6b189",
+  "navigation_events": [
+    "NAV_SELECT Stats -> Config",
+    "NAV_READY Config gen=2",
+    "NAV_SELECT Config -> Diagnostics",
+    "NAV_READY Diagnostics gen=4",
+    "NAV_SELECT Diagnostics -> Config",
+    "NAV_READY Config gen=5",
+    "NAV_SELECT Config -> Stats",
+    "NAV_READY Stats gen=7"
+  ],
+  "control_deck_runtime_errors": [],
+  "user_report": "Done after requested navigation and Diagnostics toggle test",
+  "unobserved_tabs": [
+    "Systems",
+    "Overrides",
+    "Actions",
+    "Items",
+    "Loot"
+  ],
+  "latest_crash_still_previous_session": true,
+  "diagnostics_setting_observed": "show_diagnostics=0",
+  "limitations": "Only four transitions observed; exact crash root cause and all-tab stability remain unproven."
+}

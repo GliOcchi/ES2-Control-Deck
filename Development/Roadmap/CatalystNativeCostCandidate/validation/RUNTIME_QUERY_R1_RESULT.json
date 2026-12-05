@@ -1,0 +1,24 @@
+{
+  "status": "NATIVE_MODULE_LOADED_APPLICATION_QUERY_UNAVAILABLE",
+  "log_sha256": "4b2ea5b20ff6dc319829b82bf6e14defeef8602a09f1ceefeb43e4e86616eba5",
+  "native_ready": true,
+  "audits": [
+    "catalyst_damage_uncommon | owned=0 | application_entries=0 | fabrication_entries=3 | native_application=false | application_materials=nil | fabrication_materials=true",
+    "catalyst_damage_uncommon | owned=0 | application_entries=0 | fabrication_entries=3 | native_application=false | application_materials=nil | fabrication_materials=true",
+    "catalyst_damage_uncommon | owned=0 | application_entries=0 | fabrication_entries=3 | native_application=false | application_materials=nil | fabrication_materials=true",
+    "catalyst_damage_uncommon | owned=0 | application_entries=0 | fabrication_entries=3 | native_application=false | application_materials=nil | fabrication_materials=true",
+    "catalyst_damage_uncommon | owned=0 | application_entries=0 | fabrication_entries=3 | native_application=false | application_materials=nil | fabrication_materials=true",
+    "catalyst_damage_rare | owned=0 | application_entries=0 | fabrication_entries=3 | native_application=false | application_materials=nil | fabrication_materials=false",
+    "catalyst_damage_rare | owned=0 | application_entries=0 | fabrication_entries=3 | native_application=false | application_materials=nil | fabrication_materials=false",
+    "catalyst_damage_uncommon | owned=0 | application_entries=0 | fabrication_entries=3 | native_application=false | application_materials=nil | fabrication_materials=true"
+  ],
+  "unavailable_reasons": [
+    "NATIVE_LAYOUT_OR_COST_UNAVAILABLE"
+  ],
+  "different_kinetic_ids": [
+    "catalyst_damage_uncommon",
+    "catalyst_damage_rare"
+  ],
+  "user_request": "Distinguish catalyst rarities and provide click feedback on buttons",
+  "mutation_enabled": false
+}

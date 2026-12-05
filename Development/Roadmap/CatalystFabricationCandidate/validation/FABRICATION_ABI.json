@@ -1,0 +1,271 @@
+{
+  "/Script/CoreUObject.RandomStream": {
+    "type": "ScriptStruct",
+    "address": "0x7ff41902a830",
+    "vtable": "0x7ff7d2f9b6f0",
+    "object_flags": "RF_Public | RF_Transient",
+    "outer": "/Script/CoreUObject",
+    "class": "/Script/CoreUObject.ScriptStruct",
+    "children": [],
+    "property_values": {},
+    "super_struct": null,
+    "properties": [
+      {
+        "address": "0x1c1118f5170",
+        "name": "InitialSeed",
+        "offset": 0,
+        "array_dim": 1,
+        "size": 4,
+        "type": "IntProperty",
+        "flags": "CPF_Edit | CPF_BlueprintVisible | CPF_ZeroConstructor | CPF_SaveGame | CPF_IsPlainOldData | CPF_NoDestructor | CPF_HasGetValueTypeHash | CPF_NativeAccessSpecifierPublic"
+      },
+      {
+        "address": "0x1c1118f51e0",
+        "name": "Seed",
+        "offset": 4,
+        "array_dim": 1,
+        "size": 4,
+        "type": "IntProperty",
+        "flags": "CPF_ZeroConstructor | CPF_IsPlainOldData | CPF_NoDestructor | CPF_HasGetValueTypeHash | CPF_NativeAccessSpecifierPublic"
+      }
+    ],
+    "properties_size": 8,
+    "min_alignment": 4,
+    "script": "",
+    "struct_flags": "STRUCT_Native | STRUCT_NoExport | STRUCT_CopyNative | STRUCT_ZeroConstructor"
+  },
+  "/Script/Engine.KismetMathLibrary:MakeRandomStream": {
+    "type": "Function",
+    "address": "0x7ff4192b5780",
+    "vtable": "0x7ff7d2af32b8",
+    "object_flags": "RF_Public | RF_Transient",
+    "outer": "/Script/Engine.KismetMathLibrary",
+    "class": "/Script/CoreUObject.Function",
+    "children": [],
+    "property_values": {},
+    "super_struct": null,
+    "properties": [
+      {
+        "address": "0x1c121a49af0",
+        "name": "InitialSeed",
+        "offset": 0,
+        "array_dim": 1,
+        "size": 4,
+        "type": "IntProperty",
+        "flags": "CPF_Parm | CPF_ZeroConstructor | CPF_IsPlainOldData | CPF_NoDestructor | CPF_HasGetValueTypeHash | CPF_NativeAccessSpecifierPublic"
+      },
+      {
+        "address": "0x1c121a52100",
+        "name": "ReturnValue",
+        "offset": 4,
+        "array_dim": 1,
+        "size": 8,
+        "type": "StructProperty",
+        "struct": "/Script/CoreUObject.RandomStream",
+        "flags": "CPF_Parm | CPF_OutParm | CPF_ZeroConstructor | CPF_ReturnParm | CPF_NoDestructor | CPF_NativeAccessSpecifierPublic"
+      }
+    ],
+    "properties_size": 12,
+    "min_alignment": 1,
+    "script": "",
+    "function_flags": "FUNC_Final | FUNC_RequiredAPI | FUNC_Native | FUNC_Static | FUNC_Public | FUNC_HasDefaults | FUNC_BlueprintCallable | FUNC_BlueprintPure",
+    "func": "0x7ff7cd03dd80"
+  },
+  "/Script/ES2.ItemLib:CraftCatalyst": {
+    "type": "Function",
+    "address": "0x7ff4193a89c0",
+    "vtable": "0x7ff7d2af32b8",
+    "object_flags": "RF_Public | RF_Transient",
+    "outer": "/Script/ES2.ItemLib",
+    "class": "/Script/CoreUObject.Function",
+    "children": [],
+    "property_values": {},
+    "super_struct": null,
+    "properties": [
+      {
+        "address": "0x1c121e8fe00",
+        "name": "RandomStream",
+        "offset": 0,
+        "array_dim": 1,
+        "size": 8,
+        "type": "StructProperty",
+        "struct": "/Script/CoreUObject.RandomStream",
+        "flags": "CPF_Parm | CPF_OutParm | CPF_ZeroConstructor | CPF_ReferenceParm | CPF_NoDestructor | CPF_NativeAccessSpecifierPublic"
+      },
+      {
+        "address": "0x1c121e8fe80",
+        "name": "Rarity",
+        "offset": 8,
+        "array_dim": 1,
+        "size": 1,
+        "type": "ByteProperty",
+        "enum": "/Script/ES2.EItemRarity",
+        "flags": "CPF_Parm | CPF_ZeroConstructor | CPF_IsPlainOldData | CPF_NoDestructor | CPF_HasGetValueTypeHash | CPF_NativeAccessSpecifierPublic"
+      },
+      {
+        "address": "0x1c121e9d750",
+        "name": "CategoryID",
+        "offset": 12,
+        "array_dim": 1,
+        "size": 8,
+        "type": "NameProperty",
+        "flags": "CPF_Parm | CPF_ZeroConstructor | CPF_IsPlainOldData | CPF_NoDestructor | CPF_HasGetValueTypeHash | CPF_NativeAccessSpecifierPublic"
+      },
+      {
+        "address": "0x1c121e9d7c0",
+        "name": "TypeID",
+        "offset": 20,
+        "array_dim": 1,
+        "size": 8,
+        "type": "NameProperty",
+        "flags": "CPF_Parm | CPF_ZeroConstructor | CPF_IsPlainOldData | CPF_NoDestructor | CPF_HasGetValueTypeHash | CPF_NativeAccessSpecifierPublic"
+      },
+      {
+        "address": "0x1c121e8ff00",
+        "name": "ReturnValue",
+        "offset": 32,
+        "array_dim": 1,
+        "size": 8,
+        "type": "ObjectProperty",
+        "property_class": "/Script/ES2.Item",
+        "flags": "CPF_Parm | CPF_OutParm | CPF_ZeroConstructor | CPF_ReturnParm | CPF_NoDestructor | CPF_HasGetValueTypeHash | CPF_NativeAccessSpecifierPublic"
+      }
+    ],
+    "properties_size": 40,
+    "min_alignment": 1,
+    "script": "",
+    "function_flags": "FUNC_Final | FUNC_Native | FUNC_Static | FUNC_Public | FUNC_HasOutParms | FUNC_HasDefaults | FUNC_BlueprintCallable",
+    "func": "0x7ff7d1559a60"
+  },
+  "/Script/ES2.Item:GetCategoryID": {
+    "type": "Function",
+    "address": "0x7ff4193580e0",
+    "vtable": "0x7ff7d2af32b8",
+    "object_flags": "RF_Public | RF_Transient",
+    "outer": "/Script/ES2.Item",
+    "class": "/Script/CoreUObject.Function",
+    "children": [],
+    "property_values": {},
+    "super_struct": null,
+    "properties": [
+      {
+        "address": "0x1c121c406a0",
+        "name": "ReturnValue",
+        "offset": 0,
+        "array_dim": 1,
+        "size": 8,
+        "type": "NameProperty",
+        "flags": "CPF_Parm | CPF_OutParm | CPF_ZeroConstructor | CPF_ReturnParm | CPF_IsPlainOldData | CPF_NoDestructor | CPF_HasGetValueTypeHash | CPF_NativeAccessSpecifierPublic"
+      }
+    ],
+    "properties_size": 8,
+    "min_alignment": 1,
+    "script": "",
+    "function_flags": "FUNC_Final | FUNC_Native | FUNC_Public | FUNC_BlueprintCallable | FUNC_BlueprintPure",
+    "func": "0x7ff7ccd9f80c"
+  },
+  "/Script/ES2.ItemLib:IsBlueprintUnlocked": {
+    "type": "Function",
+    "address": "0x7ff4193afd40",
+    "vtable": "0x7ff7d2af32b8",
+    "object_flags": "RF_Public | RF_Transient",
+    "outer": "/Script/ES2.ItemLib",
+    "class": "/Script/CoreUObject.Function",
+    "children": [],
+    "property_values": {},
+    "super_struct": null,
+    "properties": [
+      {
+        "address": "0x1c121eb2540",
+        "name": "ItemId",
+        "offset": 0,
+        "array_dim": 1,
+        "size": 8,
+        "type": "NameProperty",
+        "flags": "CPF_Parm | CPF_ZeroConstructor | CPF_IsPlainOldData | CPF_NoDestructor | CPF_HasGetValueTypeHash | CPF_NativeAccessSpecifierPublic"
+      },
+      {
+        "address": "0x1c121ea5800",
+        "name": "Rarity",
+        "offset": 8,
+        "array_dim": 1,
+        "size": 1,
+        "type": "ByteProperty",
+        "enum": "/Script/ES2.EItemRarity",
+        "flags": "CPF_Parm | CPF_ZeroConstructor | CPF_IsPlainOldData | CPF_NoDestructor | CPF_HasGetValueTypeHash | CPF_NativeAccessSpecifierPublic"
+      },
+      {
+        "address": "0x1c121ea5880",
+        "name": "ReturnValue",
+        "offset": 9,
+        "array_dim": 1,
+        "size": 1,
+        "type": "BoolProperty",
+        "field_size": 1,
+        "byte_offset": 0,
+        "byte_mask": 1,
+        "field_mask": 255,
+        "flags": "CPF_Parm | CPF_OutParm | CPF_ZeroConstructor | CPF_ReturnParm | CPF_IsPlainOldData | CPF_NoDestructor | CPF_HasGetValueTypeHash | CPF_NativeAccessSpecifierPublic"
+      }
+    ],
+    "properties_size": 12,
+    "min_alignment": 1,
+    "script": "",
+    "function_flags": "FUNC_Final | FUNC_Native | FUNC_Static | FUNC_Public | FUNC_BlueprintCallable | FUNC_BlueprintPure",
+    "func": "0x7ff7d156723c"
+  },
+  "/Script/ES2.InventoryLib:AddItemToCraftingInventory": {
+    "type": "Function",
+    "address": "0x7ff4193a2600",
+    "vtable": "0x7ff7d2af32b8",
+    "object_flags": "RF_Public | RF_Transient",
+    "outer": "/Script/ES2.InventoryLib",
+    "class": "/Script/CoreUObject.Function",
+    "children": [],
+    "property_values": {},
+    "super_struct": null,
+    "properties": [
+      {
+        "address": "0x1c121e89580",
+        "name": "Item",
+        "offset": 0,
+        "array_dim": 1,
+        "size": 8,
+        "type": "ObjectProperty",
+        "property_class": "/Script/ES2.Item",
+        "flags": "CPF_Parm | CPF_ZeroConstructor | CPF_NoDestructor | CPF_HasGetValueTypeHash | CPF_NativeAccessSpecifierPublic"
+      },
+      {
+        "address": "0x1c121e89600",
+        "name": "bMarkAsNew",
+        "offset": 8,
+        "array_dim": 1,
+        "size": 1,
+        "type": "BoolProperty",
+        "field_size": 1,
+        "byte_offset": 0,
+        "byte_mask": 1,
+        "field_mask": 255,
+        "flags": "CPF_Parm | CPF_ZeroConstructor | CPF_IsPlainOldData | CPF_NoDestructor | CPF_HasGetValueTypeHash | CPF_NativeAccessSpecifierPublic"
+      },
+      {
+        "address": "0x1c121e89680",
+        "name": "ReturnValue",
+        "offset": 9,
+        "array_dim": 1,
+        "size": 1,
+        "type": "BoolProperty",
+        "field_size": 1,
+        "byte_offset": 0,
+        "byte_mask": 1,
+        "field_mask": 255,
+        "flags": "CPF_Parm | CPF_OutParm | CPF_ZeroConstructor | CPF_ReturnParm | CPF_IsPlainOldData | CPF_NoDestructor | CPF_HasGetValueTypeHash | CPF_NativeAccessSpecifierPublic"
+      }
+    ],
+    "properties_size": 16,
+    "min_alignment": 1,
+    "script": "",
+    "function_flags": "FUNC_Final | FUNC_Native | FUNC_Static | FUNC_Public | FUNC_BlueprintCallable",
+    "func": "0x7ff7d1548738"
+  }
+}

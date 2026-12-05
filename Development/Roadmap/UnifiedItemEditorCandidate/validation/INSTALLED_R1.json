@@ -1,0 +1,15 @@
+{
+  "status": "INSTALLED_VERIFIED",
+  "revision": "unified_item_editor_r1",
+  "backup": "D:\\Mods\\Codex\\Everspace 2 Control Deck\\Development\\Roadmap\\UnifiedItemEditorCandidate\\backups\\2026-10-22_000406_before_unified_editor",
+  "source_commit": "6b17f679f4e14584569b8d8e1eeb565c5bb9a20b",
+  "archive_sha256": "acc580f6bc1687f85ec08a084095fea7e151b5a1e92bf1ee2ce581c1a1452bc5",
+  "installed": {
+    "CheatMenu/Scripts/main.lua": "2d83022b218094843cb54cc2601d1d8f123c1470bde2bf87e6528b6ce2f7c6f4",
+    "shared/ES2TrainerUI/ES2TrainerUI.lua": "a6ea0036a83f2041339e6918a5338a0d08ca89d46829449e1434ab4f6a98628a"
+  },
+  "save_count": 36,
+  "preserved_mod_files": 11,
+  "save_sources_unchanged": true,
+  "exclusive_dll_check": true
+}

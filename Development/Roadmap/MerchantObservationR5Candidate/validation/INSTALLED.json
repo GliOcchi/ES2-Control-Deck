@@ -1,0 +1,18 @@
+{
+  "status": "INSTALLED_VERIFIED",
+  "revision": "merchant_observer_r5",
+  "archive_sha256": "25bf4783c3ba8f507f17489e8852cd1bdef300b15509b8ebd4a24f8003e82ff3",
+  "installed": {
+    "CheatMenu/Scripts/main.lua": "2646c6ed477d01f3d391b2fb64e6a82f3698ffcf3ef39733969e08c0708a1f16",
+    "shared/ES2TrainerUI/ES2TrainerUI.lua": "227a3c0c25bbc2d4f999d5fb85c79367752228d40bc5595a76c567be5be2cda0",
+    "ES2CatalystCostsNative/dlls/main.dll": "aacbc5b628107e4cb6890c19de372e669ff63cb11f52fb543e3205e5374433d7",
+    "ES2CatalystCostsNative/enabled.txt": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04",
+    "ES2CatalystCostsNative/BUILD_SOURCE.txt": "0423fc5ed0be8f5df74317bad49e9e3a735dda6ad0dd940c9b1ab0b1b68a61d7"
+  },
+  "backup": "D:\\Mods\\Codex\\Everspace 2\\Everspace 2 Control Deck\\Development\\Roadmap\\MerchantObservationR5Candidate\\backups\\2026-11-05_044041_before_merchant_observer_r5",
+  "save_count": 38,
+  "save_sources_unchanged": true,
+  "exclusive_exe_and_rewards_dll_check": true,
+  "stable_rewards_unchanged": true,
+  "preserved_mod_files": 14
+}

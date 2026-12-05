@@ -1,0 +1,16 @@
+{
+  "archive": "D:\\Mods\\Codex\\Everspace 2 Control Deck\\Development\\Roadmap\\ItemLayoutCandidate\\deliverables\\ES2_Control_Deck_Item_Layout_CANDIDATE_r5.zip",
+  "sha256": "81a0886a3574b9e6c01a4980d51b78839261950cad4aee81cab44e49ed3d62c5",
+  "files": 5,
+  "uncompressed_bytes": 443348,
+  "commit": null,
+  "status": "VERIFIED",
+  "members": {
+    "CheatMenu/Scripts/main.lua": "72dbed86887f4b84eeeafba04427bdede41650c816625cf28d265db37b6f76ab",
+    "shared/ES2TrainerUI/ES2TrainerUI.lua": "da174cbfc1a686f7bd04b8ab95ec8c38fd0e3ee65beedfda9e26a8c988a0b53a",
+    "README_ITEM_LAYOUT_CANDIDATE.md": "722bad43e28f3d524ca26f1a007c7c8440073f9c11962df4e36c2b1b65a8cd63",
+    "BASELINE_SHA256.txt": "c923eaabb698893cd6e87a52125b58f6031170cff0838288af9abf6d27b741b6",
+    "SHA256_MANIFEST.txt": "c00796134c3b014897bdb3a86ee70d56c3962533e3c3cf574d5a3042e6b15fc4"
+  },
+  "installed": false
+}

@@ -1,0 +1,15 @@
+{
+  "status": "INSTALLED_VERIFIED",
+  "revision": "navigation_r1",
+  "backup": "D:\\Mods\\Codex\\Everspace 2 Control Deck\\Development\\Roadmap\\NavigationCrashCandidate\\backups\\2026-10-22_042927_before_navigation_r1",
+  "source_commit": "918b83608df11111b21684853fbbbe32151cf62a",
+  "archive_sha256": "a5745dad1c008e386abb4c4590f02d3d29d9e215addcc93806f0d69e8f97cf2f",
+  "installed": {
+    "CheatMenu/Scripts/main.lua": "e2ea944c3d40b8f7b9950e93022cc3aea4aca176a9258d70936092839eb3d008",
+    "shared/ES2TrainerUI/ES2TrainerUI.lua": "62c6ac7e74c9b2ee41b66e012660df12cd2e517926e526d7a0383ef9403d4af5"
+  },
+  "save_count": 36,
+  "preserved_mod_files": 10,
+  "save_sources_unchanged": true,
+  "exclusive_dll_check": true
+}

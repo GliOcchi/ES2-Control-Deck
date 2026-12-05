@@ -1,0 +1,20 @@
+{
+  "sdk_commit": "e3ba1016562d6c0868c410d0a71e88bfcdbf691b",
+  "sources": [
+    {
+      "sha": "f21e563fc0a2d69a11752d4eb55bbc3c7984ea7e",
+      "url": "https://github.com/UE4SS-RE/RE-UE4SS/blob/e3ba1016562d6c0868c410d0a71e88bfcdbf691b/UE4SS/src/LuaType/LuaUObject.cpp"
+    },
+    {
+      "sha": "df78b90bff36a41854dfcbc3063c2db99a1c4dc6",
+      "url": "https://github.com/UE4SS-RE/RE-UE4SS/blob/e3ba1016562d6c0868c410d0a71e88bfcdbf691b/UE4SS/src/LuaType/LuaTMap.cpp"
+    }
+  ],
+  "findings": [
+    "Dynamic UFunction binding accepts a table for a nonconst struct reference/out argument and writes reflected fields before ProcessEvent.",
+    "Out struct fields are copied back into the retained table after ProcessEvent; ObjectProperty return is separately forwarded.",
+    "Exact game RandomStream reflection contains InitialSeed int32 at0 and Seed int32 at4, size8 alignment4.",
+    "TMap Find returns GetParam remote value; TMap length reports Num; code unwraps returned int without modifying map."
+  ],
+  "runtime_boundary_validated": false
+}

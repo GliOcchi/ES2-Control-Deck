@@ -1,0 +1,8 @@
+{
+  "source": "E:\\Programas\\Steam\\steamapps\\common\\EVERSPACE\u2122 2\\ES2\\Content\\Paks\\pakchunk6-Windows.utoc",
+  "assets": [
+    "../../../ES2/Content/UI/Images/Icons/Sort/icon_sorting_level_28x28_2x.uasset",
+    "../../../ES2/Content/UI/Images/Icons/Sort/icon_sorting_type_28x28_2x.uasset"
+  ],
+  "method": "Read-only directory index; no package extraction or texture data copy"
+}

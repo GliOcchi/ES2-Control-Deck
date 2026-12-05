@@ -1,0 +1,20 @@
+{
+  "status": "INSTALLED_VERIFIED",
+  "revision": "catalyst_owned_install_r1",
+  "source_commit": "307ecc309dca9f6f2e2275c48eb32529704415ad",
+  "native_source_commit": "e58bf877298d561e8f846c2778f63ca57de32533",
+  "archive_sha256": "f50ef95805054e5ec84463542272203f5567a06a8a83f704b7ed4bb3e276abb7",
+  "installed": {
+    "CheatMenu/Scripts/main.lua": "feef6686f9bd88fee1468b662c4efa331b548933f2f8af704bea51a073b1ca45",
+    "shared/ES2TrainerUI/ES2TrainerUI.lua": "227a3c0c25bbc2d4f999d5fb85c79367752228d40bc5595a76c567be5be2cda0",
+    "ES2CatalystCostsNative/dlls/main.dll": "aacbc5b628107e4cb6890c19de372e669ff63cb11f52fb543e3205e5374433d7",
+    "ES2CatalystCostsNative/enabled.txt": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04",
+    "ES2CatalystCostsNative/BUILD_SOURCE.txt": "0423fc5ed0be8f5df74317bad49e9e3a735dda6ad0dd940c9b1ab0b1b68a61d7"
+  },
+  "backup": "D:\\Mods\\Codex\\Everspace 2 Control Deck\\Development\\Roadmap\\CatalystOwnedInstallCandidate\\backups\\2026-10-23_010231_before_catalyst_owned_install_r1",
+  "save_count": 36,
+  "save_sources_unchanged": true,
+  "exclusive_exe_and_rewards_dll_check": true,
+  "stable_rewards_unchanged": true,
+  "preserved_mod_files": 14
+}

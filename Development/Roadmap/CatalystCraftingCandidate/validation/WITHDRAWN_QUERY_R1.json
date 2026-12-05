@@ -1,0 +1,9 @@
+{
+  "status": "WITHDRAWN_AFTER_NATIVE_CRASH",
+  "archive": "ES2_Control_Deck_Catalyst_Costs_QUERY_r1.zip",
+  "archive_sha256": "66fc1c8df5a236a873156e7688f52bf8ddc5261427a24043de75680b554439ce",
+  "main_sha256": "1ede30c7443145697fa373633200ae5d6c86e0283204ecf25bce16a1455c785a",
+  "source_commit": "ac2f50b121bb66bb8871d67605d4dd2a93986f50",
+  "recovery": "Exact Unified r2 restored and verified; source saves unchanged.",
+  "reason": "R1 used Lua strings for native FName arguments and map keys. Native SDK requires actual FName userdata. Returned cost maps additionally contain RemoteUnrealParam entries; copy get() values before reuse."
+}

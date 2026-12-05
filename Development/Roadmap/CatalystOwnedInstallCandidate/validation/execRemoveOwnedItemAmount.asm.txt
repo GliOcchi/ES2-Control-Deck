@@ -1,0 +1,194 @@
+Microsoft (R) COFF/PE Dumper Version 14.51.36260.0
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+
+Dump of file E:\Programas\Steam\steamapps\common\EVERSPACE™ 2\ES2\Binaries\Win64\ES2-Win64-Shipping.exe
+
+File Type: EXECUTABLE IMAGE
+
+?execRemoveOwnedItemAmount@UInventoryLib@@SAXPEAVUObject@@AEAUFFrame@@QEAX@Z:
+  0000000145F7FA84: 48 89 5C 24 08     mov         qword ptr [rsp+8],rbx
+  0000000145F7FA89: 55                 push        rbp
+  0000000145F7FA8A: 56                 push        rsi
+  0000000145F7FA8B: 57                 push        rdi
+  0000000145F7FA8C: 41 54              push        r12
+  0000000145F7FA8E: 41 55              push        r13
+  0000000145F7FA90: 41 56              push        r14
+  0000000145F7FA92: 41 57              push        r15
+  0000000145F7FA94: 48 8B EC           mov         rbp,rsp
+  0000000145F7FA97: 48 83 EC 30        sub         rsp,30h
+  0000000145F7FA9B: 65 48 8B 04 25 58  mov         rax,qword ptr gs:[58h]
+                    00 00 00
+  0000000145F7FAA4: 33 FF              xor         edi,edi
+  0000000145F7FAA6: 41 BD 04 01 00 00  mov         r13d,104h
+  0000000145F7FAAC: 4D 8B F0           mov         r14,r8
+  0000000145F7FAAF: 48 8B DA           mov         rbx,rdx
+  0000000145F7FAB2: 48 89 7D 48        mov         qword ptr [rbp+48h],rdi
+  0000000145F7FAB6: 48 8B 30           mov         rsi,qword ptr [rax]
+  0000000145F7FAB9: 42 8B 04 2E        mov         eax,dword ptr [rsi+r13]
+  0000000145F7FABD: 39 05 CD CD BE 03  cmp         dword ptr [149B6C890h],eax
+  0000000145F7FAC3: 7E 62              jle         0000000145F7FB27
+  0000000145F7FAC5: 48 8D 0D C4 CD BE  lea         rcx,[149B6C890h]
+                    03
+  0000000145F7FACC: E8 3F D3 48 FC     call        _Init_thread_header
+  0000000145F7FAD1: 83 3D B8 CD BE 03  cmp         dword ptr [149B6C890h],0FFFFFFFFh
+                    FF
+  0000000145F7FAD8: 75 4D              jne         0000000145F7FB27
+  0000000145F7FADA: E8 39 7D 72 FB     call        ?StaticClass@FProperty@@SAPEAVFFieldClass@@XZ
+  0000000145F7FADF: 48 8D 15 CA 98 BA  lea         rdx,[?Construct@FNameProperty@@SAPEAVFField@@AEBVFFieldVariant@@AEBVFName@@W4EObjectFlags@@@Z]
+                    FD
+  0000000145F7FAE6: 41 B9 01 A0 00 00  mov         r9d,0A001h
+  0000000145F7FAEC: 48 89 54 24 28     mov         qword ptr [rsp+28h],rdx
+  0000000145F7FAF1: 48 8D 0D A8 CD BE  lea         rcx,[149B6C8A0h]
+                    03
+  0000000145F7FAF8: 48 8D 15 F1 7C 5B  lea         rdx,[??_C@_1BM@DJAPIOCJ@?$AAF?$AAN?$AAa?$AAm?$AAe?$AAP?$AAr?$AAo?$AAp?$AAe?$AAr?$AAt?$AAy@]
+                    01
+  0000000145F7FAFF: 48 89 44 24 20     mov         qword ptr [rsp+20h],rax
+  0000000145F7FB04: 41 B8 00 20 00 00  mov         r8d,2000h
+  0000000145F7FB0A: E8 45 81 50 FC     call        ??0FFieldClass@@QEAA@PEB_W_K1PEAV0@P6APEAVFField@@AEBVFFieldVariant@@AEBVFName@@W4EObjectFlags@@@Z@Z
+  0000000145F7FB0F: 48 8D 0D AA D5 82  lea         rcx,[1437AD0C0h]
+                    FD
+  0000000145F7FB16: E8 95 D5 48 FC     call        atexit
+  0000000145F7FB1B: 48 8D 0D 6E CD BE  lea         rcx,[149B6C890h]
+                    03
+  0000000145F7FB22: E8 7D D2 48 FC     call        _Init_thread_footer
+  0000000145F7FB27: 48 8B 4B 20        mov         rcx,qword ptr [rbx+20h]
+  0000000145F7FB2B: 48 8D 15 6E FA 95  lea         rdx,[?GNatives@@3PAP6AXPEAVUObject@@AEAUFFrame@@QEAX@ZA]
+                    03
+  0000000145F7FB32: 4C 8D 05 C7 88 B5  lea         r8,[?execDoubleConst@UObject@@SAXPEAV1@AEAUFFrame@@QEAX@Z]
+                    FB
+  0000000145F7FB39: 4C 8D 3D AC 88 B5  lea         r15,[?execContext@UObject@@SAXPEAV1@AEAUFFrame@@QEAX@Z]
+                    FB
+  0000000145F7FB40: 4C 8D 25 D9 A1 B5  lea         r12,[?execTrue@UObject@@SAXPEAV1@AEAUFFrame@@QEAX@Z]
+                    FB
+  0000000145F7FB47: 48 85 C9           test        rcx,rcx
+  0000000145F7FB4A: 74 5B              je          0000000145F7FBA7
+  0000000145F7FB4C: 0F B6 01           movzx       eax,byte ptr [rcx]
+  0000000145F7FB4F: 48 FF C1           inc         rcx
+  0000000145F7FB52: 48 89 4B 20        mov         qword ptr [rbx+20h],rcx
+  0000000145F7FB56: 4C 8B 0C C2        mov         r9,qword ptr [rdx+rax*8]
+  0000000145F7FB5A: 4D 3B C8           cmp         r9,r8
+  0000000145F7FB5D: 75 13              jne         0000000145F7FB72
+  0000000145F7FB5F: F2 0F 10 01        movsd       xmm0,mmword ptr [rcx]
+  0000000145F7FB63: 48 8D 41 08        lea         rax,[rcx+8]
+  0000000145F7FB67: F2 0F 11 45 48     movsd       mmword ptr [rbp+48h],xmm0
+  0000000145F7FB6C: 48 89 43 20        mov         qword ptr [rbx+20h],rax
+  0000000145F7FB70: EB 53              jmp         0000000145F7FBC5
+  0000000145F7FB72: 4D 3B CF           cmp         r9,r15
+  0000000145F7FB75: 75 15              jne         0000000145F7FB8C
+  0000000145F7FB77: 48 8B 4B 18        mov         rcx,qword ptr [rbx+18h]
+  0000000145F7FB7B: 4C 8D 45 48        lea         r8,[rbp+48h]
+  0000000145F7FB7F: 45 33 C9           xor         r9d,r9d
+  0000000145F7FB82: 48 8B D3           mov         rdx,rbx
+  0000000145F7FB85: E8 E6 6C B5 FB     call        ?ProcessContextOpcode@UObject@@AEAAXAEAUFFrame@@QEAX_N@Z
+  0000000145F7FB8A: EB 39              jmp         0000000145F7FBC5
+  0000000145F7FB8C: 4D 3B CC           cmp         r9,r12
+  0000000145F7FB8F: 75 06              jne         0000000145F7FB97
+  0000000145F7FB91: C6 45 48 01        mov         byte ptr [rbp+48h],1
+  0000000145F7FB95: EB 2E              jmp         0000000145F7FBC5
+  0000000145F7FB97: 48 8B 4B 18        mov         rcx,qword ptr [rbx+18h]
+  0000000145F7FB9B: 4C 8D 45 48        lea         r8,[rbp+48h]
+  0000000145F7FB9F: 48 8B D3           mov         rdx,rbx
+  0000000145F7FBA2: 41 FF D1           call        r9
+  0000000145F7FBA5: EB 1E              jmp         0000000145F7FBC5
+  0000000145F7FBA7: 4C 8B 83 88 00 00  mov         r8,qword ptr [rbx+88h]
+                    00
+  0000000145F7FBAE: 48 8D 55 48        lea         rdx,[rbp+48h]
+  0000000145F7FBB2: 48 8B CB           mov         rcx,rbx
+  0000000145F7FBB5: 49 8B 40 18        mov         rax,qword ptr [r8+18h]
+  0000000145F7FBB9: 48 89 83 88 00 00  mov         qword ptr [rbx+88h],rax
+                    00
+  0000000145F7FBC0: E8 E7 7D 6A FB     call        ?StepExplicitProperty@FFrame@@QEAAXQEAXPEAVFProperty@@@Z
+  0000000145F7FBC5: 42 8B 04 2E        mov         eax,dword ptr [rsi+r13]
+  0000000145F7FBC9: 39 05 01 CE BE 03  cmp         dword ptr [149B6C9D0h],eax
+  0000000145F7FBCF: 89 7D 50           mov         dword ptr [rbp+50h],edi
+  0000000145F7FBD2: 7E 62              jle         0000000145F7FC36
+  0000000145F7FBD4: 48 8D 0D F5 CD BE  lea         rcx,[149B6C9D0h]
+                    03
+  0000000145F7FBDB: E8 30 D2 48 FC     call        _Init_thread_header
+  0000000145F7FBE0: 83 3D E9 CD BE 03  cmp         dword ptr [149B6C9D0h],0FFFFFFFFh
+                    FF
+  0000000145F7FBE7: 75 4D              jne         0000000145F7FC36
+  0000000145F7FBE9: E8 3E E4 BB FD     call        ?StaticClass@FNumericProperty@@SAPEAVFFieldClass@@XZ
+  0000000145F7FBEE: 48 8D 15 6F 78 96  lea         rdx,[?Construct@FIntProperty@@SAPEAVFField@@AEBVFFieldVariant@@AEBVFName@@W4EObjectFlags@@@Z]
+                    FB
+  0000000145F7FBF5: 41 B9 81 80 00 01  mov         r9d,1008081h
+  0000000145F7FBFB: 48 89 54 24 28     mov         qword ptr [rsp+28h],rdx
+  0000000145F7FC00: 48 8D 0D D9 CD BE  lea         rcx,[149B6C9E0h]
+                    03
+  0000000145F7FC07: 48 8D 15 AA 5E A7  lea         rdx,[??_C@_1BK@LLHLNMKH@?$AAF?$AAI?$AAn?$AAt?$AAP?$AAr?$AAo?$AAp?$AAe?$AAr?$AAt?$AAy@]
+                    01
+  0000000145F7FC0E: 48 89 44 24 20     mov         qword ptr [rsp+20h],rax
+  0000000145F7FC13: 41 B8 80 00 00 00  mov         r8d,80h
+  0000000145F7FC19: E8 36 80 50 FC     call        ??0FFieldClass@@QEAA@PEB_W_K1PEAV0@P6APEAVFField@@AEBVFFieldVariant@@AEBVFName@@W4EObjectFlags@@@Z@Z
+  0000000145F7FC1E: 48 8D 0D 2B D4 82  lea         rcx,[1437AD050h]
+                    FD
+  0000000145F7FC25: E8 86 D4 48 FC     call        atexit
+  0000000145F7FC2A: 48 8D 0D 9F CD BE  lea         rcx,[149B6C9D0h]
+                    03
+  0000000145F7FC31: E8 6E D1 48 FC     call        _Init_thread_footer
+  0000000145F7FC36: 48 8B 4B 20        mov         rcx,qword ptr [rbx+20h]
+  0000000145F7FC3A: 48 85 C9           test        rcx,rcx
+  0000000145F7FC3D: 74 69              je          0000000145F7FCA8
+  0000000145F7FC3F: 0F B6 01           movzx       eax,byte ptr [rcx]
+  0000000145F7FC42: 4C 8D 0D 57 F9 95  lea         r9,[?GNatives@@3PAP6AXPEAVUObject@@AEAUFFrame@@QEAX@ZA]
+                    03
+  0000000145F7FC49: 48 FF C1           inc         rcx
+  0000000145F7FC4C: 48 89 4B 20        mov         qword ptr [rbx+20h],rcx
+  0000000145F7FC50: 4D 8B 0C C1        mov         r9,qword ptr [r9+rax*8]
+  0000000145F7FC54: 48 8D 05 A5 87 B5  lea         rax,[?execDoubleConst@UObject@@SAXPEAV1@AEAUFFrame@@QEAX@Z]
+                    FB
+  0000000145F7FC5B: 4C 3B C8           cmp         r9,rax
+  0000000145F7FC5E: 75 13              jne         0000000145F7FC73
+  0000000145F7FC60: F2 0F 10 01        movsd       xmm0,mmword ptr [rcx]
+  0000000145F7FC64: 48 8D 41 08        lea         rax,[rcx+8]
+  0000000145F7FC68: F2 0F 11 45 50     movsd       mmword ptr [rbp+50h],xmm0
+  0000000145F7FC6D: 48 89 43 20        mov         qword ptr [rbx+20h],rax
+  0000000145F7FC71: EB 53              jmp         0000000145F7FCC6
+  0000000145F7FC73: 4D 3B CF           cmp         r9,r15
+  0000000145F7FC76: 75 15              jne         0000000145F7FC8D
+  0000000145F7FC78: 48 8B 4B 18        mov         rcx,qword ptr [rbx+18h]
+  0000000145F7FC7C: 4C 8D 45 50        lea         r8,[rbp+50h]
+  0000000145F7FC80: 45 33 C9           xor         r9d,r9d
+  0000000145F7FC83: 48 8B D3           mov         rdx,rbx
+  0000000145F7FC86: E8 E5 6B B5 FB     call        ?ProcessContextOpcode@UObject@@AEAAXAEAUFFrame@@QEAX_N@Z
+  0000000145F7FC8B: EB 39              jmp         0000000145F7FCC6
+  0000000145F7FC8D: 4D 3B CC           cmp         r9,r12
+  0000000145F7FC90: 75 06              jne         0000000145F7FC98
+  0000000145F7FC92: C6 45 50 01        mov         byte ptr [rbp+50h],1
+  0000000145F7FC96: EB 2E              jmp         0000000145F7FCC6
+  0000000145F7FC98: 48 8B 4B 18        mov         rcx,qword ptr [rbx+18h]
+  0000000145F7FC9C: 4C 8D 45 50        lea         r8,[rbp+50h]
+  0000000145F7FCA0: 48 8B D3           mov         rdx,rbx
+  0000000145F7FCA3: 41 FF D1           call        r9
+  0000000145F7FCA6: EB 1E              jmp         0000000145F7FCC6
+  0000000145F7FCA8: 4C 8B 83 88 00 00  mov         r8,qword ptr [rbx+88h]
+                    00
+  0000000145F7FCAF: 48 8D 55 50        lea         rdx,[rbp+50h]
+  0000000145F7FCB3: 48 8B CB           mov         rcx,rbx
+  0000000145F7FCB6: 49 8B 40 18        mov         rax,qword ptr [r8+18h]
+  0000000145F7FCBA: 48 89 83 88 00 00  mov         qword ptr [rbx+88h],rax
+                    00
+  0000000145F7FCC1: E8 E6 7C 6A FB     call        ?StepExplicitProperty@FFrame@@QEAAXQEAXPEAVFProperty@@@Z
+  0000000145F7FCC6: 48 39 7B 20        cmp         qword ptr [rbx+20h],rdi
+  0000000145F7FCCA: 8B 55 50           mov         edx,dword ptr [rbp+50h]
+  0000000145F7FCCD: 48 8B 4D 48        mov         rcx,qword ptr [rbp+48h]
+  0000000145F7FCD1: 40 0F 95 C7        setne       dil
+  0000000145F7FCD5: 48 01 7B 20        add         qword ptr [rbx+20h],rdi
+  0000000145F7FCD9: E8 CE 1D 12 00     call        ?RemoveOwnedItemAmount@UInventoryLib@@SA_NVFName@@H@Z
+  0000000145F7FCDE: 48 8B 5C 24 70     mov         rbx,qword ptr [rsp+70h]
+  0000000145F7FCE3: 41 88 06           mov         byte ptr [r14],al
+  0000000145F7FCE6: 48 83 C4 30        add         rsp,30h
+  0000000145F7FCEA: 41 5F              pop         r15
+  0000000145F7FCEC: 41 5E              pop         r14
+  0000000145F7FCEE: 41 5D              pop         r13
+  0000000145F7FCF0: 41 5C              pop         r12
+  0000000145F7FCF2: 5F                 pop         rdi
+  0000000145F7FCF3: 5E                 pop         rsi
+  0000000145F7FCF4: 5D                 pop         rbp
+  0000000145F7FCF5: C3                 ret
+  0000000145F7FCF6: CC CC                                            ÌÌ
+
+  Summary
+
+     7411000 .text

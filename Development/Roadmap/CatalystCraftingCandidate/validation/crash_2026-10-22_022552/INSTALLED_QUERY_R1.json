@@ -1,0 +1,15 @@
+{
+  "status": "INSTALLED_VERIFIED",
+  "revision": "catalyst_costs_query_r1",
+  "backup": "D:\\Mods\\Codex\\Everspace 2 Control Deck\\Development\\Roadmap\\CatalystCraftingCandidate\\backups\\2026-10-22_022134_before_catalyst_cost_query",
+  "source_commit": "ac2f50b121bb66bb8871d67605d4dd2a93986f50",
+  "archive_sha256": "66fc1c8df5a236a873156e7688f52bf8ddc5261427a24043de75680b554439ce",
+  "installed": {
+    "CheatMenu/Scripts/main.lua": "1ede30c7443145697fa373633200ae5d6c86e0283204ecf25bce16a1455c785a",
+    "shared/ES2TrainerUI/ES2TrainerUI.lua": "a6ea0036a83f2041339e6918a5338a0d08ca89d46829449e1434ab4f6a98628a"
+  },
+  "save_count": 36,
+  "preserved_mod_files": 11,
+  "save_sources_unchanged": true,
+  "exclusive_dll_check": true
+}

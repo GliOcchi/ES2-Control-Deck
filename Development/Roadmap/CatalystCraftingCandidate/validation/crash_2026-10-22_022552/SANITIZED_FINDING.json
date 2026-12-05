@@ -1,0 +1,9 @@
+{
+  "exception_code": "0xc0000005",
+  "fault_module": "UE4SS.dll",
+  "fault_rva": "0x2cacb1",
+  "rax_is_null": true,
+  "instruction": "mov rcx,qword ptr [rax+0x70]",
+  "source_review": "Pinned UE4SS push_nameproperty Set calls get_userdata<FName> without string conversion. Query r1 passes catalyst as Lua string and rebuilds FName-key maps using strings.",
+  "status": "WITHDRAWN_R1_RESTORED_UNIFIED_R2"
+}

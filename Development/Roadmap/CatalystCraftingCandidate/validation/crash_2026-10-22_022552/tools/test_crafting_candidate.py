@@ -1,0 +1,99 @@
+"""Run the real composed UI and read-only native cost callbacks against fixtures."""
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[1]
+base=ROOT.parent/'UnifiedItemEditorCandidate/tools/test_unified_editor.py'
+suite={'__file__':str(Path(__file__).resolve())}
+exec(compile(base.read_text(encoding='utf-8'),str(base),'exec'),suite)
+lua=suite['lua']
+cost_fixture=r'''
+local costMode='success';local costCalls=0
+local compatibleQuery=host.GetCompatibleCatalystsForItem
+function host:GetCompatibleCatalystsForItem(...)
+ if costMode=='incompatible' and queries>0 then local r=object(90);r.Cargo={};return r end
+ return compatibleQuery(self,...)
+end
+function item:GetCraftingActionCount(kind)
+ assert(inGame and kind==7)
+ return costMode=='bad_actions' and -1 or 2
+end
+function inventoryHost:GetCraftingResources(kind,rarity,locked,actions,id)
+ assert(inGame and kind==7 and rarity==2 and locked==0 and actions==2 and id=='cat_test')
+ costCalls=costCalls+1
+ if costMode=='throw' then error('native cost query unavailable') end
+ if costMode=='negative' then return {iron=-1} end
+ if costMode=='fractional' then return {iron=1.5} end
+ if costMode=='duplicate' then return {iron=1,IRON=2} end
+ if costMode=='nan' then return {iron=0/0} end
+ if costMode=='oversized' then local t={};for i=1,129 do t['r'..i]=1 end;return t end
+ if costMode=='cancel_in_query' then ItemPanel.Close() end
+ return {iron=3,copper=2}
+end
+function inventoryHost:GetCombinedCraftingResourcesForCatalyst(id)
+ assert(inGame and id=='cat_test');return {iron=10}
+end
+function inventoryHost:GetTotalOwnedItemAmount(id,storage,otherShips)
+ assert(inGame and id=='cat_test' and storage and otherShips)
+ return costMode=='bad_owned' and -1 or 1
+end
+function inventoryHost:HasCraftingResources(map)
+ assert(inGame and type(map)=='table')
+ return costMode=='bad_affordability' and 'true' or (costMode~='unaffordable')
+end
+'''
+# Define the fixture before component code; the callback resolves ItemMgr's
+# exported closure at execution time, just as the generated lifecycle does.
+cost_fixture=cost_fixture.replace('ItemPanel.Close()', 'ItemMgr.CloseEditor()')
+expose=suite['expose'].replace('return {panel=ItemPanel',
+    'return {costMode=function(v) costMode=v end,costCalls=function() return costCalls end,pinned=function() local n=0;for _ in pairs(PinnedFns) do n=n+1 end;return n end,panel=ItemPanel')
+
+def fresh():
+    result=lua.execute(suite['fixture']+suite['augmentation']+cost_fixture+suite['blocks']+expose)
+    lua.globals().f=result
+    lua.execute('f.open();f.drain()')
+    return result
+
+fresh()
+lua.execute('''
+    local button=f.find(f.render(),'im_cat_cost1');assert(button)
+    button.onClick();button.onClick()
+    assert(f.costCalls()==0 and f.state.catalystRequest)
+    f.drain()
+    assert(f.costCalls()==1 and f.queries()==2 and f.pinned()==0)
+    local c=f.state.catalystCost
+    assert(c and c.id=='cat_test' and c.owned==1 and c.actions==2)
+    assert(c.application[1].name=='copper' and c.application[1].amount==2)
+    assert(c.application[2].name=='iron' and c.fabrication[1].amount==10)
+    assert(c.applicationAffordable==true and c.fabricationAffordable==true)
+    assert(f.attrCalls()==0 and f.levelCalls()==0)
+    f.panel.Close();assert(not f.state.catalystCost)
+''')
+for mode in ['throw','negative','fractional','duplicate','nan','oversized','bad_actions','bad_owned','bad_affordability','incompatible','cancel_in_query']:
+    fresh()
+    lua.globals().testMode=mode
+    lua.execute('''
+        f.costMode(testMode);f.find(f.render(),'im_cat_cost1').onClick();f.drain()
+        assert(not f.state.catalystCost and not f.state.catalystRequest and f.pinned()==0)
+        assert(f.attrCalls()==0 and f.levelCalls()==0)
+    ''')
+for change in ['f.item.Seed=555','f.item.ItemLevel=15','f.item.equipped=true','f.master(false)','f.menu(false)','f.panel.Close()','f.inv.address=777']:
+    fresh()
+    lua.execute("f.find(f.render(),'im_cat_cost1').onClick();"+change+''';f.drain()
+        assert(not f.state.catalystCost and f.costCalls()==0 and f.pinned()==0)
+        assert(f.attrCalls()==0 and f.levelCalls()==0)
+    ''')
+fresh()
+lua.execute('''
+    f.costMode('unaffordable');f.find(f.render(),'im_cat_cost1').onClick();f.drain()
+    assert(f.state.catalystCost and f.state.catalystCost.applicationAffordable==false)
+    assert(f.state.catalystCost.fabricationAffordable==false)
+''')
+fresh()
+lua.execute('''
+    f.scheduler(true);f.find(f.render(),'im_cat_cost1').onClick()
+    assert(not f.state.catalystRequest and f.pinned()==0 and f.costCalls()==0)
+''')
+fragment=(ROOT/'tools/crafting_costs.fragment.lua').read_text(encoding='utf-8')
+for forbidden in [':ModifyItemWithCatalyst(',':CraftCatalyst(',':RemoveCraftingResources(',':SetAttribute(',':SetCustomData(']:
+    assert forbidden not in fragment
+print('PASS native-cost callback/UI, fresh compatibility, exact query arguments, duplicate-click suppression, cost sorting, unavailable resources, malformed replies, cancellation/stale/equipped/closed/master/scheduler cases; zero mutations. Native map ABI still needs a focused live query.')

@@ -1,0 +1,93 @@
+{
+  "/Script/ES2.InventoryLib:AddItemToCraftingInventory": [
+    {
+      "name": "Item",
+      "type": "ObjectProperty",
+      "offset": 0,
+      "size": 8,
+      "flags": "CPF_Parm | CPF_ZeroConstructor | CPF_NoDestructor | CPF_HasGetValueTypeHash | CPF_NativeAccessSpecifierPublic"
+    },
+    {
+      "name": "bMarkAsNew",
+      "type": "BoolProperty",
+      "offset": 8,
+      "size": 1,
+      "flags": "CPF_Parm | CPF_ZeroConstructor | CPF_IsPlainOldData | CPF_NoDestructor | CPF_HasGetValueTypeHash | CPF_NativeAccessSpecifierPublic"
+    },
+    {
+      "name": "ReturnValue",
+      "type": "BoolProperty",
+      "offset": 9,
+      "size": 1,
+      "flags": "CPF_Parm | CPF_OutParm | CPF_ZeroConstructor | CPF_ReturnParm | CPF_IsPlainOldData | CPF_NoDestructor | CPF_HasGetValueTypeHash | CPF_NativeAccessSpecifierPublic"
+    }
+  ],
+  "/Script/ES2.InventoryLib:AddItemToRespectiveInventory": [
+    {
+      "name": "Item",
+      "type": "ObjectProperty",
+      "offset": 0,
+      "size": 8,
+      "flags": "CPF_Parm | CPF_ZeroConstructor | CPF_NoDestructor | CPF_HasGetValueTypeHash | CPF_NativeAccessSpecifierPublic"
+    },
+    {
+      "name": "bMarkAsNew",
+      "type": "BoolProperty",
+      "offset": 8,
+      "size": 1,
+      "flags": "CPF_Parm | CPF_ZeroConstructor | CPF_IsPlainOldData | CPF_NoDestructor | CPF_HasGetValueTypeHash | CPF_NativeAccessSpecifierPublic"
+    },
+    {
+      "name": "ReturnValue",
+      "type": "BoolProperty",
+      "offset": 9,
+      "size": 1,
+      "flags": "CPF_Parm | CPF_OutParm | CPF_ZeroConstructor | CPF_ReturnParm | CPF_IsPlainOldData | CPF_NoDestructor | CPF_HasGetValueTypeHash | CPF_NativeAccessSpecifierPublic"
+    }
+  ],
+  "/Script/ES2.ItemLib:CraftCatalyst": [
+    {
+      "name": "RandomStream",
+      "type": "StructProperty",
+      "offset": 0,
+      "size": 8,
+      "flags": "CPF_Parm | CPF_OutParm | CPF_ZeroConstructor | CPF_ReferenceParm | CPF_NoDestructor | CPF_NativeAccessSpecifierPublic"
+    },
+    {
+      "name": "Rarity",
+      "type": "ByteProperty",
+      "offset": 8,
+      "size": 1,
+      "flags": "CPF_Parm | CPF_ZeroConstructor | CPF_IsPlainOldData | CPF_NoDestructor | CPF_HasGetValueTypeHash | CPF_NativeAccessSpecifierPublic"
+    },
+    {
+      "name": "CategoryID",
+      "type": "NameProperty",
+      "offset": 12,
+      "size": 8,
+      "flags": "CPF_Parm | CPF_ZeroConstructor | CPF_IsPlainOldData | CPF_NoDestructor | CPF_HasGetValueTypeHash | CPF_NativeAccessSpecifierPublic"
+    },
+    {
+      "name": "TypeID",
+      "type": "NameProperty",
+      "offset": 20,
+      "size": 8,
+      "flags": "CPF_Parm | CPF_ZeroConstructor | CPF_IsPlainOldData | CPF_NoDestructor | CPF_HasGetValueTypeHash | CPF_NativeAccessSpecifierPublic"
+    },
+    {
+      "name": "ReturnValue",
+      "type": "ObjectProperty",
+      "offset": 32,
+      "size": 8,
+      "flags": "CPF_Parm | CPF_OutParm | CPF_ZeroConstructor | CPF_ReturnParm | CPF_NoDestructor | CPF_HasGetValueTypeHash | CPF_NativeAccessSpecifierPublic"
+    }
+  ],
+  "player_seed_properties": [
+    {
+      "name": "CraftingSeedsPerRarity",
+      "type": "MapProperty",
+      "offset": 5072,
+      "size": 80
+    }
+  ]
+}

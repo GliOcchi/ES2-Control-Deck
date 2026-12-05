@@ -1,0 +1,3 @@
+# DIA loaded a matching PDB for the supplied executable
+# pattern	rva	length	name
+*execRemoveOwnedItemAmount*	0x5f7fa84	0x272	UInventoryLib::execRemoveOwnedItemAmount

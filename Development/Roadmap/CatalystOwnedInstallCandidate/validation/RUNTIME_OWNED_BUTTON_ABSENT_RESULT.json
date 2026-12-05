@@ -1,0 +1,17 @@
+{
+  "log_sha256": "53fa4f3157c8a06b8548a9f12f362f88456ea4db1e7b564132ca5dd5ae22dfea",
+  "user_reports": "INSTALL OWNED absent; COSTS opened",
+  "audits": [
+    "catalyst_damage_rare | owned=0 | application_entries=0 | fabrication_entries=3 | native_application=true | application_materials=true | fabrication_materials=false",
+    "catalyst_damage_uncommon | owned=1 | application_entries=0 | fabrication_entries=3 | native_application=true | application_materials=true | fabrication_materials=true",
+    "catalyst_damage_uncommon | owned=1 | application_entries=0 | fabrication_entries=3 | native_application=true | application_materials=true | fabrication_materials=true",
+    "catalyst_affix_rapid | owned=0 | application_entries=0 | fabrication_entries=3 | native_application=true | application_materials=true | fabrication_materials=false",
+    "catalyst_damage_uncommon | owned=1 | application_entries=0 | fabrication_entries=3 | native_application=true | application_materials=true | fabrication_materials=true",
+    "catalyst_damage_uncommon | owned=1 | application_entries=0 | fabrication_entries=3 | native_application=true | application_materials=true | fabrication_materials=true",
+    "catalyst_affix_marksman | owned=0 | application_entries=0 | fabrication_entries=3 | native_application=true | application_materials=true | fabrication_materials=true",
+    "catalyst_affix_marksman | owned=0 | application_entries=0 | fabrication_entries=3 | native_application=true | application_materials=true | fabrication_materials=true"
+  ],
+  "apply_events": [],
+  "installed_main_verified": "feef6686f9bd88fee1468b662c4efa331b548933f2f8af704bea51a073b1ca45",
+  "cause": "Not established. Selected equipment eligibility not currently logged. Asked exact item name and explained bare-item test restrictions."
+}

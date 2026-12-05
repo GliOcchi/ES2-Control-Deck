@@ -1,0 +1,12 @@
+{
+  "status": "ROLLED_BACK_VERIFIED",
+  "reason": "Native access violation opening Item Manager",
+  "restored": {
+    "CheatMenu/Scripts/main.lua": "c1e6ee9303413e9d5e8fb9decf4d64d77fd5220e9e8be99e5dcf59c83c990bc5",
+    "shared/ES2TrainerUI/ES2TrainerUI.lua": "601397287d17e9248b69bbc0d3edfad077d4c37ce6712f64bb71064f749a0e4c"
+  },
+  "evidence": "D:\\Mods\\Codex\\Everspace 2 Control Deck\\Development\\Roadmap\\ItemLayoutCandidate\\validation\\crash_2026-10-21_192117",
+  "save_count": 36,
+  "save_sources_unchanged": true,
+  "preserved_mod_files_verified": 10
+}

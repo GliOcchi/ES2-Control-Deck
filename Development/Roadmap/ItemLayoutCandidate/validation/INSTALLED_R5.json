@@ -1,0 +1,15 @@
+{
+  "status": "INSTALLED_VERIFIED",
+  "revision": "r5_dark_slots_native_order_folds",
+  "backup": "D:\\Mods\\Codex\\Everspace 2 Control Deck\\Development\\Roadmap\\ItemLayoutCandidate\\backups\\2026-10-21_233300_before_item_layout",
+  "source_commit": "5b471d1b9c9e18793d098b8c132f15c520d723bc",
+  "archive_sha256": "81a0886a3574b9e6c01a4980d51b78839261950cad4aee81cab44e49ed3d62c5",
+  "installed": {
+    "CheatMenu/Scripts/main.lua": "72dbed86887f4b84eeeafba04427bdede41650c816625cf28d265db37b6f76ab",
+    "shared/ES2TrainerUI/ES2TrainerUI.lua": "da174cbfc1a686f7bd04b8ab95ec8c38fd0e3ee65beedfda9e26a8c988a0b53a"
+  },
+  "save_count": 36,
+  "preserved_mod_files": 10,
+  "save_sources_unchanged": true,
+  "exclusive_dll_check": true
+}

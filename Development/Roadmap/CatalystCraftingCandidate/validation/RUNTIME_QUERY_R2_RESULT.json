@@ -1,0 +1,92 @@
+{
+  "source_commit": "97d59bc5722ce7c2e18fe24abc1fe3dcdbf5aac6",
+  "status": "NATIVE_TYPED_QUERIES_COMPLETED_UI_OUTPUT_MISPLACED_RECIPE_SEMANTICS_REVIEWED",
+  "completed_queries": 8,
+  "cost_row_count": 4,
+  "audits": [
+    {
+      "catalyst": "catalyst_damage_uncommon",
+      "owned": 0,
+      "application_materials_reported_available": true,
+      "fabrication_materials_reported_available": true,
+      "material_rows": []
+    },
+    {
+      "catalyst": "catalyst_damage_uncommon",
+      "owned": 0,
+      "application_materials_reported_available": true,
+      "fabrication_materials_reported_available": true,
+      "material_rows": []
+    },
+    {
+      "catalyst": "catalyst_damage_uncommon",
+      "owned": 0,
+      "application_materials_reported_available": true,
+      "fabrication_materials_reported_available": true,
+      "material_rows": []
+    },
+    {
+      "catalyst": "catalyst_damage_uncommon",
+      "owned": 0,
+      "application_materials_reported_available": true,
+      "fabrication_materials_reported_available": true,
+      "material_rows": []
+    },
+    {
+      "catalyst": "catalyst_damage_uncommon",
+      "owned": 0,
+      "application_materials_reported_available": true,
+      "fabrication_materials_reported_available": true,
+      "material_rows": []
+    },
+    {
+      "catalyst": "catalyst_damage_uncommon",
+      "owned": 0,
+      "application_materials_reported_available": true,
+      "fabrication_materials_reported_available": true,
+      "material_rows": []
+    },
+    {
+      "catalyst": "catalyst_damage_uncommon",
+      "owned": 0,
+      "application_materials_reported_available": true,
+      "fabrication_materials_reported_available": true,
+      "material_rows": []
+    },
+    {
+      "catalyst": "catalyst_damage_rare",
+      "owned": 0,
+      "application_materials_reported_available": true,
+      "fabrication_materials_reported_available": true,
+      "material_rows": [
+        {
+          "kind": "fabrication",
+          "id": "crystal_aetheum_common",
+          "amount": 6
+        },
+        {
+          "kind": "fabrication",
+          "id": "crystal_culver_uncommon",
+          "amount": 4
+        },
+        {
+          "kind": "fabrication",
+          "id": "crystal_mallemite_rare",
+          "amount": 4
+        },
+        {
+          "kind": "fabrication",
+          "id": "ore_clygon_rare",
+          "amount": 6
+        }
+      ]
+    }
+  ],
+  "ui_result_reported_by_user": "Multiple COSTS clicks showed only a scroll jump and return; details were appended below the whole catalyst catalog.",
+  "limitations": [
+    "No catalyst or resource mutation enabled.",
+    "Seven uncommon queries returned no material rows; rare query returned four fabrication rows.",
+    "Native map readback and typed-key affordability call have live evidence on four entries; helper output is not proof of the complete fabrication recipe.",
+    "Empty-map HasCraftingResources=true does not prove affordability or free crafting."
+  ]
+}

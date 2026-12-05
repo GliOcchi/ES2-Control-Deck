@@ -1,0 +1,1 @@
+Bridge-only DEV build. Install ES2RewardsNative and ES2RewardsBridgeTest under ue4ss/Mods. No loot or XP hooks. After launch, search UE4SS.log for [ES2RewardsBridgeTest] PASS. Do not overwrite working UE4SS files.

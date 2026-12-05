@@ -1,0 +1,68 @@
+
+Dump of file E:\Programas\Steam\steamapps\common\EVERSPACE™ 2\ES2\Binaries\Win64\ue4ss\UE4SS.dll
+
+File Type: DLL
+
+  00000001802CB880: E8 2B 1A 00 00     call        00000001802CD2B0
+  00000001802CB885: E9 29 07 00 00     jmp         00000001802CBFB3
+  00000001802CB88A: 8B 56 28           mov         edx,dword ptr [rsi+28h]
+  00000001802CB88D: 48 8B 4E 08        mov         rcx,qword ptr [rsi+8]
+  00000001802CB891: E8 4A EA FD FF     call        00000001802AA2E0
+  00000001802CB896: 48 8B 48 70        mov         rcx,qword ptr [rax+70h]
+  00000001802CB89A: 48 89 0B           mov         qword ptr [rbx],rcx
+  00000001802CB89D: 8B 48 78           mov         ecx,dword ptr [rax+78h]
+  00000001802CB8A0: 89 4B 08           mov         dword ptr [rbx+8],ecx
+  00000001802CB8A3: 48 8D 90 80 00 00  lea         rdx,[rax+0000000000000080h]
+                    00
+  00000001802CB8AA: 48 8D 4B 10        lea         rcx,[rbx+10h]
+  00000001802CB8AE: E8 ED 4B 1A 00     call        00000001804704A0
+  00000001802CB8B3: E9 FB 06 00 00     jmp         00000001802CBFB3
+  00000001802CB8B8: 48 8B 76 08        mov         rsi,qword ptr [rsi+8]
+  00000001802CB8BC: 48 8D 44 24 60     lea         rax,[rsp+60h]
+  00000001802CB8C1: 48 89 44 24 50     mov         qword ptr [rsp+50h],rax
+  00000001802CB8C6: 45 33 FF           xor         r15d,r15d
+  00000001802CB8C9: 4C 89 7C 24 60     mov         qword ptr [rsp+60h],r15
+  00000001802CB8CE: 48 8D 4C 24 60     lea         rcx,[rsp+60h]
+  00000001802CB8D3: E8 38 69 1A 00     call        0000000180472210
+  00000001802CB8D8: 0F 57 C0           xorps       xmm0,xmm0
+  00000001802CB8DB: 33 C0              xor         eax,eax
+  00000001802CB8DD: 0F 11 44 24 70     movups      xmmword ptr [rsp+70h],xmm0
+  00000001802CB8E2: 0F 11 45 80        movups      xmmword ptr [rbp-80h],xmm0
+  00000001802CB8E6: 48 89 45 90        mov         qword ptr [rbp-70h],rax
+  00000001802CB8EA: 48 8D 4C 24 60     lea         rcx,[rsp+60h]
+  00000001802CB8EF: E8 1C 69 1A 00     call        0000000180472210
+  00000001802CB8F4: 48 8D 4C 24 70     lea         rcx,[rsp+70h]
+  00000001802CB8F9: E8 52 55 1A 00     call        0000000180470E50
+  00000001802CB8FE: 90                 nop
+  00000001802CB8FF: 48 8B 03           mov         rax,qword ptr [rbx]
+  00000001802CB902: 48 89 44 24 60     mov         qword ptr [rsp+60h],rax
+  00000001802CB907: 8B 43 08           mov         eax,dword ptr [rbx+8]
+  00000001802CB90A: 89 44 24 68        mov         dword ptr [rsp+68h],eax
+  00000001802CB90E: 48 8D 53 10        lea         rdx,[rbx+10h]
+  00000001802CB912: 48 8D 4C 24 70     lea         rcx,[rsp+70h]
+  00000001802CB917: E8 84 4B 1A 00     call        00000001804704A0
+  00000001802CB91C: 90                 nop
+  00000001802CB91D: 48 8D 44 24 60     lea         rax,[rsp+60h]
+  00000001802CB922: 48 89 44 24 50     mov         qword ptr [rsp+50h],rax
+  00000001802CB927: 48 8D 05 4A 68 E1  lea         rax,[00000001810E2178h]
+                    00
+  00000001802CB92E: 48 89 85 F8 00 00  mov         qword ptr [rbp+00000000000000F8h],rax
+                    00
+  00000001802CB935: 44 88 BD 08 01 00  mov         byte ptr [rbp+0000000000000108h],r15b
+                    00
+  00000001802CB93C: 44 88 BD 18 01 00  mov         byte ptr [rbp+0000000000000118h],r15b
+                    00
+  00000001802CB943: 44 88 BD 28 01 00  mov         byte ptr [rbp+0000000000000128h],r15b
+                    00
+  00000001802CB94A: 44 88 BD 38 01 00  mov         byte ptr [rbp+0000000000000138h],r15b
+                    00
+  00000001802CB951: 44 88 BD 48 01 00  mov         byte ptr [rbp+0000000000000148h],r15b
+                    00
+  00000001802CB958: 44 88 BD 58 01 00  mov         byte ptr [rbp+0000000000000158h],r15b
+                    00
+  00000001802CB95F: 48
+  00000001802CB960: 8D
+
+  Summary
+
+      D13000 .text

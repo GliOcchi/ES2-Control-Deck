@@ -1,0 +1,52 @@
+
+Dump of file E:\Programas\Steam\steamapps\common\EVERSPACE™ 2\ES2\Binaries\Win64\ES2-Win64-Shipping.exe
+
+File Type: EXECUTABLE IMAGE
+
+?AddItemToRespectiveInventory@UInventoryLib@@SA_NPEAVUItem@@_N@Z:
+  000000014609AAB8: 40 53              push        rbx
+  000000014609AABA: 48 83 EC 30        sub         rsp,30h
+  000000014609AABE: 48 8B D9           mov         rbx,rcx
+  000000014609AAC1: 48 85 C9           test        rcx,rcx
+  000000014609AAC4: 74 69              je          000000014609AB2F
+  000000014609AAC6: E8 59 F0 2F FB     call        ?GetPlayerData@UGameplayLib@@SAPEAVUPlayerData@@XZ
+  000000014609AACB: 48 85 C0           test        rax,rax
+  000000014609AACE: 74 5F              je          000000014609AB2F
+  000000014609AAD0: E8 DB 7E A0 FB     call        ?IsItemStorableInCraftingInventory@UInventoryLib@@SA_NPEAVUItem@@@Z
+  000000014609AAD5: 84 C0              test        al,al
+  000000014609AAD7: 74 0F              je          000000014609AAE8
+  000000014609AAD9: B2 01              mov         dl,1
+  000000014609AADB: 48 8B CB           mov         rcx,rbx
+  000000014609AADE: 48 83 C4 30        add         rsp,30h
+  000000014609AAE2: 5B                 pop         rbx
+  000000014609AAE3: E9 A4 FC FF FF     jmp         ?AddItemToCraftingInventory@UInventoryLib@@SA_NPEAVUItem@@_N@Z
+  000000014609AAE8: 48 8B 4B 28        mov         rcx,qword ptr [rbx+28h]
+  000000014609AAEC: E8 37 5F 00 00     call        ?IsItemIDStorableInQuestInventory@UInventoryLib@@SA_NVFName@@@Z
+  000000014609AAF1: 84 C0              test        al,al
+  000000014609AAF3: 74 12              je          000000014609AB07
+  000000014609AAF5: 41 B0 01           mov         r8b,1
+  000000014609AAF8: 33 D2              xor         edx,edx
+  000000014609AAFA: 48 8B CB           mov         rcx,rbx
+  000000014609AAFD: 48 83 C4 30        add         rsp,30h
+  000000014609AB01: 5B                 pop         rbx
+  000000014609AB02: E9 D1 FD FF FF     jmp         ?AddItemToQuestInventory@UInventoryLib@@SA_NPEAVUItem@@_N1@Z
+  000000014609AB07: E8 C4 8F 41 FB     call        ?GetInventoryOfCurrentShip@UInventoryLib@@SAPEAVUInventory@@XZ
+  000000014609AB0C: 41 83 C9 FF        or          r9d,0FFFFFFFFh
+  000000014609AB10: C6 44 24 28 00     mov         byte ptr [rsp+28h],0
+  000000014609AB15: 41 B0 0A           mov         r8b,0Ah
+  000000014609AB18: C6 44 24 20 00     mov         byte ptr [rsp+20h],0
+  000000014609AB1D: 48 8B D3           mov         rdx,rbx
+  000000014609AB20: 48 8B C8           mov         rcx,rax
+  000000014609AB23: E8 30 11 73 FB     call        ?AddItem@UInventory@@QEAAHPEAVUItem@@V?$TEnumAsByte@W4Type@EInventoryCategory@@@@H_N2@Z
+  000000014609AB28: 85 C0              test        eax,eax
+  000000014609AB2A: 0F 9F C0           setg        al
+  000000014609AB2D: EB 02              jmp         000000014609AB31
+  000000014609AB2F: 32 C0              xor         al,al
+  000000014609AB31: 48 83 C4 30        add         rsp,30h
+  000000014609AB35: 5B                 pop         rbx
+  000000014609AB36: C3                 ret
+  000000014609AB37: CC                                               Ì
+
+  Summary
+
+     7411000 .text
